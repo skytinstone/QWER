@@ -52,9 +52,29 @@
    }
   },
   "calib_traces": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 167.07272672653198,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794067656.7677276,
+   "started": 1794067656.7677276,
+   "progress": {
+    "done": 17,
+    "total": 17,
+    "msg": "완료",
+    "t": 1794067823.527623
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794067730.334739
+   },
+   "finished": 1794067823.8530538,
+   "summary": {
+    "stream_tokens": 60666,
+    "acc": 18.8
+   }
   },
   "ptq": {
    "status": "pending",
@@ -113,8 +133,8 @@
   "efficiency": 60
  },
  "state": "running",
- "current": "bf16_eval",
+ "current": "calib_traces",
  "host": "8975d7c0be0f",
  "pid": 2609,
- "heartbeat": 1794067654.8282263
+ "heartbeat": 1794067823.8576179
 }

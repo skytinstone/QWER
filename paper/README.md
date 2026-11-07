@@ -1,12 +1,12 @@
 # QWER 실험 현황 — `smoke`
 
-마지막 갱신: 11-08 01:07 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-08 01:10 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
 | 환경 점검 (`env`) | ✅ 완료 | 0분 | 11-08 01:02 |
 | BF16 기준 평가 (`bf16_eval`) | ✅ 완료 | 4분 | 11-08 01:07 |
-| calibration 트레이스 생성 (`calib_traces`) | ⏳ 대기 | 0분 | - |
+| calibration 트레이스 생성 (`calib_traces`) | ✅ 완료 | 2분 | 11-08 01:10 |
 | PTQ: RTN·GPTQ·QWER-PTQ (`ptq`) | ⏳ 대기 | 0분 | - |
 | QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 대기 | 0분 | - |
 | QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 대기 | 0분 | - |
@@ -42,4 +42,13 @@
 **Output-length distribution of the BF16 model.**
 
 ![bf16_eval_length_hist](figures/bf16_eval_length_hist.png)
+
+
+## calibration 트레이스 생성
+
+**Length of self-generated calibration traces.**
+
+![calib_traces_trace_len](figures/calib_traces_trace_len.png)
+
+Calibration uses 16 windows of 1024 tokens sampled uniformly over 60,666 tokens of self-generated traces on 16 openr1_math problems (BF16 solves 18.8\%, mean trace length 3701 tokens, 75.0\% truncated).
 

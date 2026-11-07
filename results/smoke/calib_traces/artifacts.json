@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "figure",
+  "name": "calib_traces_trace_len",
+  "caption": "Length of self-generated calibration traces.",
+  "block": "main",
+  "width": "0.6\\linewidth"
+ },
+ {
+  "kind": "note",
+  "name": "note1",
+  "text": "Calibration uses 16 windows of 1024 tokens sampled uniformly over 60,666 tokens of self-generated traces on 16 openr1_math problems (BF16 solves 18.8\\%, mean trace length 3701 tokens, 75.0\\% truncated).",
+  "block": "main"
+ }
+]

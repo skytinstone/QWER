@@ -1,0 +1,16 @@
+{"key": "openr1_math-0", "answer": "a = b = c = 2", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-1", "answer": "2021", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-2", "answer": "2017", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-3", "answer": "n=3n=4", "samples": [{"ok": true, "ntok": 2328, "trunc": false, "pred": "4"}]}
+{"key": "openr1_math-4", "answer": "\\sqrt{^2+n^2}", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-5", "answer": "\\overline{AC}=32\\mathrm{~},\\overline{BC}=24\\mathrm{~}", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-6", "answer": "n \\geq 3", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-7", "answer": "6", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-8", "answer": "101", "samples": [{"ok": true, "ntok": 2022, "trunc": false, "pred": "101"}]}
+{"key": "openr1_math-9", "answer": "1001, 101", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-10", "answer": "4", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-11", "answer": "D", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-12", "answer": "2", "samples": [{"ok": true, "ntok": 2069, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-13", "answer": "2+2\\sqrt{2}-\\sqrt{3}", "samples": [{"ok": false, "ntok": 3652, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-14", "answer": "\\sqrt{\\frac{5\\sqrt{5}-11}{2}}", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
+{"key": "openr1_math-15", "answer": "20, 40, 2, 2 \\text{ or } 10, 20, 22, 32", "samples": [{"ok": false, "ntok": 4096, "trunc": true, "pred": null}]}
