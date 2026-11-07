@@ -10,7 +10,8 @@
   {
    "start": 1794070131.5510354,
    "host": "5c7091daa137",
-   "pid": 2768
+   "pid": 2768,
+   "end": 1794070409.109081
   }
  ],
  "stages": {
@@ -188,9 +189,10 @@
   "qwer_e2e": 600,
   "efficiency": 60
  },
- "state": "running",
- "current": "efficiency",
+ "state": "partial",
+ "current": null,
  "host": "5c7091daa137",
  "pid": 2768,
- "heartbeat": 1794070407.1288137
+ "heartbeat": 1794070409.1091053,
+ "ended": 1794070409.1090777
 }
