@@ -12,5 +12,6 @@
   "bits": [4, 3],
   "eval": {"benchmarks": ["math500"], "samples": {"math500": 1}, "limit": {"math500": 20}, "max_tokens": 4096},
   "calib": {"n_problems": 16, "max_tokens": 4096, "n_windows": 16, "seq_len": 1024},
-  "ptq": {"methods": [{"name": "gptq", "alpha": 0.0}, {"name": "qwer_ptq", "alpha": 2.0}]}
+  "ptq": {"methods": [{"name": "gptq", "alpha": 0.0}, {"name": "qwer_ptq", "alpha": 2.0}]},
+  "bt": {"bits": [3], "epochs_block": 1, "epochs_e2e": 1}
 }

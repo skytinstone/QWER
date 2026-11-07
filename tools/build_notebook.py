@@ -17,6 +17,7 @@ CODE_FILES = [
     ("qwer/monitor.py", "모니터링 화면"),
     ("qwer/pipeline.py", "단계 실행기"),
     ("qwer/quant.py", "RTN·GPTQ·QWER-PTQ"),
+    ("qwer/bt.py", "QWER-BT 학습 (Block-AP → E2E-QP)"),
     ("qwer/grading.py", "벤치마크·채점"),
     ("qwer/eval_worker.py", "vLLM 생성·속도 측정 작업자"),
     ("qwer/stages/__init__.py", "단계 패키지"),

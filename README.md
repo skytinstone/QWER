@@ -27,8 +27,9 @@
 ## 단계
 
 1. `env` 환경 점검 → 2. `bf16_eval` BF16 기준 평가 → 3. `calib_traces` 자기생성 calibration 트레이스
-→ 4. `ptq` RTN·GPTQ·QWER-PTQ × W4/W3/W2 → 5. `qwer_bt` (구현 대기) → 6. `qwer_e2e` (구현 대기)
-→ 7. `quant_eval` 양자화 모델 평가 (정확도, 길이, CTIR) → 8. `efficiency` 속도·해결한 문제당 비용
+→ 4. `ptq` RTN·GPTQ·QWER-PTQ × W4/W3/W2 → 5. `quant_eval` 양자화 모델 평가 (정확도, 길이, CTIR)
+→ 6. `qwer_bt` QWER-BT 학습(Block-AP → 종료/망설임 정합 E2E-QP, `qwer/bt.py`)과 평가 → 7. `qwer_e2e` (구현 대기)
+→ 8. `efficiency` 속도·해결한 문제당 비용
 
 ## 터미널에서
 

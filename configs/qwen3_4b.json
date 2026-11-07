@@ -39,5 +39,16 @@
     "mb": 4
   },
 
+  "bt": {
+    "bits": [3],
+    "alpha": 2.0,
+    "lambda": 1.0,
+    "epochs_block": 2,
+    "lr_w": 2e-5,
+    "lr_s": 1e-4,
+    "epochs_e2e": 2,
+    "lr_e2e": 2e-5
+  },
+
   "speed_tokens": 512
 }

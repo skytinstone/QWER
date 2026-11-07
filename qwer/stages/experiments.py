@@ -1,7 +1,7 @@
 """QWER 실제 실험 파이프라인 (A100 + vLLM + transformers).
 
-단계: 환경 점검 → BF16 기준 평가 → calibration 트레이스 → PTQ(RTN·GPTQ·QWER-PTQ) → [QWER-BT] → [QWER-E2E]
-      → 양자화 모델 평가 → 효율·CPS.  [ ] 는 아직 구현 대기(보류로 표시되고 논문 자리는 TBD 로 남음).
+단계: 환경 점검 → BF16 기준 평가 → calibration 트레이스 → PTQ(RTN·GPTQ·QWER-PTQ) → 양자화 모델 평가
+      → QWER-BT(학습 + 평가) → [QWER-E2E] → 효율·CPS.  [ ] 는 아직 구현 대기(보류로 표시되고 논문 자리는 TBD 로 남음).
 
 재개 단위: 평가는 문제 하나, PTQ 는 디코더 층 하나, 효율은 비트 하나.
 git 에는 요약(정답 여부·길이), calibration 창(약 1MB), 엔트로피, 그림·표만 올라가고
@@ -347,6 +347,126 @@ def not_ready(reason):
     return fn
 
 
+def _bt_cfg(ctx):
+    c = {"lambda": 1.0, "alpha": 2.0, "epochs_block": 2, "lr_w": 2e-5, "lr_s": 1e-4, "mb": 2,
+         "epochs_e2e": 2, "lr_e2e": 2e-5, "ckpt_every": 50, "grad_checkpointing": True}
+    c.update(ctx.cfg.get("bt", {}))
+    bits = ctx.cfg.get("bits", [4, 3, 2])
+    c.setdefault("bits", [3] if 3 in bits else [min(bits)])
+    c.setdefault("variants", [{"name": "qwer_bt", "lambda": c["lambda"]}])
+    return c
+
+
+def _bt_train_unit(ctx, v, b, c):
+    """QWER-BT 한 설정을 학습해 models_dir/<key> 에 저장. Block-AP 는 블록마다, E2E-QP 는 일정 step 마다 재개."""
+    import gc
+
+    import torch
+    from transformers import AutoTokenizer
+
+    from .. import bt
+
+    key = f"{v['name']}_w{b}g{_group(ctx, b)}"
+    out = ctx.paths.models / key
+    if (out / "QUANT_DONE").exists():
+        return key, None
+    cfg = {**c, **v}
+    windows = torch.load(ctx.paths.results / "calib_traces" / "windows.pt").long()
+    weights = None
+    if cfg["alpha"]:
+        ent = _entropy(ctx, windows)
+        weights = 1 + cfg["alpha"] * ent / ent.mean()
+    ck = ctx.paths.work / "ckpt" / key
+    t0 = time.time()
+    model = _load_fp(ctx)
+    codes = bt.block_ap(model, windows, weights, b, _group(ctx, b), cfg, ck / "block_ap",
+                        progress=lambda j, n, dt: ctx.progress(j, n, f"{key} · Block-AP 블록 {j}/{n} ({dt / 60:.1f}분)"),
+                        log=ctx.log)
+    teacher = _load_fp(ctx)
+    tok = AutoTokenizer.from_pretrained(ctx.cfg["model"])
+    model = bt.e2e_qp(model, teacher, codes, windows, weights, tok, cfg, ck / "e2e.pt",
+                      progress=lambda j, n, loss, dt: ctx.progress(j, n, f"{key} · E2E-QP {j}/{n} 손실 {loss:.4f}"),
+                      log=ctx.log)
+    del teacher
+    tmp = out.with_name(out.name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    model.save_pretrained(tmp, safe_serialization=True)
+    tok.save_pretrained(tmp)
+    (tmp / "QUANT_DONE").write_text(json.dumps({"key": key, "bits": b, **v}))
+    shutil.rmtree(out, ignore_errors=True)
+    tmp.rename(out)
+    shutil.rmtree(ck, ignore_errors=True)
+    del model
+    gc.collect()
+    torch.cuda.empty_cache()
+    return key, time.time() - t0
+
+
+def qwer_bt(ctx):
+    """QWER-BT 학습 → 평가 → 같은 비트의 GPTQ·QWER-PTQ 와 비교하는 표·그림."""
+    c = _bt_cfg(ctx)
+    ev = _ev(ctx)
+    benches = ev["benchmarks"]
+    store = ctx.units()
+    done = store.done()
+    units = [(v, b) for v in c["variants"] for b in c["bits"]]
+    for v, b in units:
+        key = f"{v['name']}_w{b}g{_group(ctx, b)}"
+        if key in done:
+            continue
+        ctx.step(f"{key} 학습 (Block-AP → E2E-QP)")
+        key, secs = _bt_train_unit(ctx, v, b, c)
+        store.add(key, bits=b, group=_group(ctx, b), seconds=secs, **v)
+    keys = [r["key"] for r in store.records()]
+    per = _n_problems(ctx)
+    for i, key in enumerate(keys):
+        complete = all(len(UnitStore(ctx.results / key / f"{bn}.jsonl").done())
+                       >= _problems(ctx, bn, ev["limit"].get(bn))[1] for bn in benches)
+        if complete:
+            ctx.progress((i + 1) * per, per * len(keys), f"{key} 평가 완료됨")
+            continue
+        if not (ctx.paths.models / key / "QUANT_DONE").exists():
+            v, b = next((v, b) for v, b in units if f"{v['name']}_w{b}g{_group(ctx, b)}" == key)
+            ctx.step(f"{key} 모델이 없어 다시 학습")
+            _bt_train_unit(ctx, v, b, c)
+        _eval_model(ctx, ctx.paths.models / key, key, i * per, per * len(keys))
+    # ---- 표·그림: BF16, 같은 비트의 GPTQ·QWER-PTQ(있으면), QWER-BT
+    bf = {bn: _stats(ctx.paths.results / "bf16_eval" / "bf16" / f"{bn}.jsonl") for bn in benches}
+    hb = _hardest(benches)
+    qe = ctx.paths.results / "quant_eval"
+    rows, curves = [], [("BF16", bf[hb])]
+    rows.append(["BF16", "16"] + [bf[bn]["acc"] for bn in benches]
+                + [statistics.mean(bf[bn]["acc"] for bn in benches), 0.0])
+    for b in c["bits"]:
+        cand = [(name, qe / f"{name}_w{b}g{_group(ctx, b)}") for name in ("gptq", "qwer_ptq")]
+        cand += [(r["name"], ctx.results / r["key"]) for r in store.records() if r["bits"] == b]
+        for name, d in cand:
+            ss = {bn: _stats(d / f"{bn}.jsonl") for bn in benches}
+            if None in ss.values():
+                continue
+            label = name.upper().replace("_", "-")
+            rows.append([label, str(b)] + [ss[bn]["acc"] for bn in benches]
+                        + [statistics.mean(ss[bn]["acc"] for bn in benches), 100 * (ss[hb]["mean"] / bf[hb]["mean"] - 1)])
+            if b == min(c["bits"]):
+                curves.append((f"{label} W{b}", ss[hb]))
+    ctx.table(["Method", "Bits"] + benches + ["Avg.", f"CTIR {hb} (%)"], rows, "results",
+              "QWER-BT against PTQ at the same bit-width: accuracy (pass@1, \\%) and chain-of-thought inflation "
+              "over BF16. All methods use the same calibration windows.")
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(4.5, 3))
+    for name, s in curves:
+        ax.plot(s["toks"], [(j + 1) / len(s["toks"]) for j in range(len(s["toks"]))], label=name)
+    ax.set_xlabel(f"Generated tokens ({hb})")
+    ax.set_ylabel("CDF")
+    ax.legend()
+    ctx.figure(fig, "length_cdf", f"Output-length CDF on {hb}: BF16, PTQ and QWER-BT at W{min(c['bits'])}.",
+               width=r"0.6\linewidth")
+    plt.close("all")
+    ctx.metrics(qwer_bt={k: {bn: {kk: vv for kk, vv in (_stats(ctx.results / k / f"{bn}.jsonl") or {}).items()
+                                  if kk != "toks"} for bn in benches} for k in keys})
+    return {"keys": keys}
+
+
 def quant_eval(ctx):
     ev = _ev(ctx)
     benches = ev["benchmarks"]
@@ -493,10 +613,10 @@ def specs(cfg):
         StageSpec("bf16_eval", "BF16 기준 평가", bf16_eval, 180, ["env"]),
         StageSpec("calib_traces", "calibration 트레이스 생성", calib_traces, 60, ["env"]),
         StageSpec("ptq", "PTQ: RTN·GPTQ·QWER-PTQ", ptq, 90, ["calib_traces"]),
-        StageSpec("qwer_bt", "QWER-BT 블록 튜닝", not_ready(
-            "구현 대기: qwer/stages/experiments.py 의 qwer_bt 를 채우면 다음 실행 때 자동 진행"), 300, ["calib_traces"]),
+        StageSpec("quant_eval", "양자화 모델 평가", quant_eval, 1200, ["ptq", "bf16_eval"]),
+        # 평가 결과(같은 비트의 GPTQ·QWER-PTQ)와 비교하므로 quant_eval 뒤에 둔다
+        StageSpec("qwer_bt", "QWER-BT 블록 튜닝", qwer_bt, 360, ["calib_traces", "bf16_eval"]),
         StageSpec("qwer_e2e", "QWER-E2E W2 자기증류", not_ready(
             "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행"), 600, ["calib_traces"]),
-        StageSpec("quant_eval", "양자화 모델 평가", quant_eval, 1200, ["ptq", "bf16_eval"]),
         StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval"]),
     ]
