@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `smoke`
 
-마지막 갱신: 11-08 01:21 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-08 01:29 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -8,9 +8,9 @@
 | BF16 기준 평가 (`bf16_eval`) | ✅ 완료 | 4분 | 11-08 01:07 |
 | calibration 트레이스 생성 (`calib_traces`) | ✅ 완료 | 2분 | 11-08 01:10 |
 | PTQ: RTN·GPTQ·QWER-PTQ (`ptq`) | ✅ 완료 | 10분 | 11-08 01:21 |
-| QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 대기 | 0분 | - |
-| QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 대기 | 0분 | - |
-| 양자화 모델 평가 (`quant_eval`) | ⏳ 대기 | 0분 | - |
+| QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 보류 | 0분 | - |
+| QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 보류 | 0분 | - |
+| 양자화 모델 평가 (`quant_eval`) | ✅ 완료 | 8분 | 11-08 01:29 |
 | 효율·CPS (`efficiency`) | ⏳ 대기 | 0분 | - |
 
 ## 환경 점검
@@ -68,4 +68,39 @@ Calibration uses 16 windows of 1024 tokens sampled uniformly over 60,666 tokens 
 **Layer-wise relative reconstruction error at W3 (Hessian-weighted; QWER-PTQ uses the entropy-weighted Hessian).**
 
 ![ptq_layer_error](figures/ptq_layer_error.png)
+
+
+## 양자화 모델 평가
+
+**Accuracy (pass@1, \%) of weight-only quantized models. All methods share the same self-generated reasoning calibration data.**
+
+| Method | math500 | Avg. |
+|---|---|---|
+| BF16 | 65.0 | 65.0 |
+| GPTQ W4 | 65.0 | 65.0 |
+| GPTQ W3 | 65.0 | 65.0 |
+| QWER-PTQ W4 | 60.0 | 60.0 |
+| QWER-PTQ W3 | 55.0 | 55.0 |
+
+
+**Output length on math500. CTIR is the relative increase of mean CoT length over BF16.**
+
+| Method | Mean tok. | Median | P90 | Trunc. (%) | CTIR (%) | Mean tok. (correct) |
+|---|---|---|---|---|---|---|
+| BF16 | 2998.1 | 2881.0 | 4096 | 40.0 | 0.0 | 2406.8 |
+| GPTQ W4 | 2814.4 | 2388.5 | 4096 | 40.0 | -6.1 | 2124.4 |
+| GPTQ W3 | 2997.2 | 3123.0 | 4096 | 40.0 | -0.0 | 2491.5 |
+| QWER-PTQ W4 | 3041.2 | 3472.0 | 4096 | 45.0 | 1.4 | 2338.1 |
+| QWER-PTQ W3 | 3042.8 | 3102.5 | 4096 | 40.0 | 1.5 | 2366.2 |
+
+
+**Average accuracy versus weight bit-width.**
+
+![quant_eval_acc_vs_bits](figures/quant_eval_acc_vs_bits.png)
+
+**Output-length CDF on math500 at W3. Mass at the right edge is truncation.**
+
+![quant_eval_length_cdf](figures/quant_eval_length_cdf.png)
+
+On math500, CTIR ranges from -6\% to 1\%; the most accurate quantized setting is GPTQ W4.
 

@@ -1,0 +1,18 @@
+% 자동 생성: quant_eval 단계 (11-08 01:29 KST). 손으로 고치지 말고 단계를 다시 돌릴 것.
+\begin{table}[t]
+\centering
+\small
+\caption{Output length on math500. CTIR is the relative increase of mean CoT length over BF16.}
+\label{tab:quant-eval-length}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/quant_eval_length.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/quant_eval_length_cdf.pdf}
+\caption{Output-length CDF on math500 at W3. Mass at the right edge is truncation.}
+\label{fig:quant-eval-length-cdf}
+\end{figure}
+On math500, CTIR ranges from -6\% to 1\%; the most accurate quantized setting is GPTQ W4.
+

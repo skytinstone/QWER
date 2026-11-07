@@ -101,19 +101,46 @@
    }
   },
   "qwer_bt": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.018431425094604492,
+   "reason": "구현 대기: qwer/stages/experiments.py 의 qwer_bt 를 채우면 다음 실행 때 자동 진행",
+   "error": null,
+   "attempt_started": 1794068489.8297172,
+   "started": 1794068489.8297172
   },
   "qwer_e2e": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.032587289810180664,
+   "reason": "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행",
+   "error": null,
+   "attempt_started": 1794068489.8571105,
+   "started": 1794068489.8571105
   },
   "quant_eval": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 483.1864650249481,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794068489.8988073,
+   "started": 1794068489.8988073,
+   "progress": {
+    "done": 80,
+    "total": 80,
+    "msg": "qwer_ptq_w3g128 · math500 완료",
+    "t": 1794068972.6060593
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794068499.9238708
+   },
+   "finished": 1794068973.0963628,
+   "summary": {
+    "keys": 4
+   }
   },
   "efficiency": {
    "status": "pending",
@@ -152,8 +179,8 @@
   "efficiency": 60
  },
  "state": "running",
- "current": "ptq",
+ "current": "quant_eval",
  "host": "8975d7c0be0f",
  "pid": 2609,
- "heartbeat": 1794068486.4490292
+ "heartbeat": 1794068973.1011705
 }

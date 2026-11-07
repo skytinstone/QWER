@@ -1,0 +1,34 @@
+[
+ {
+  "kind": "table",
+  "name": "quant_eval_accuracy",
+  "caption": "Accuracy (pass@1, \\%) of weight-only quantized models. All methods share the same self-generated reasoning calibration data.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "quant_eval_length",
+  "caption": "Output length on math500. CTIR is the relative increase of mean CoT length over BF16.",
+  "block": "length"
+ },
+ {
+  "kind": "figure",
+  "name": "quant_eval_acc_vs_bits",
+  "caption": "Average accuracy versus weight bit-width.",
+  "block": "main",
+  "width": "0.6\\linewidth"
+ },
+ {
+  "kind": "figure",
+  "name": "quant_eval_length_cdf",
+  "caption": "Output-length CDF on math500 at W3. Mass at the right edge is truncation.",
+  "block": "length",
+  "width": "0.6\\linewidth"
+ },
+ {
+  "kind": "note",
+  "name": "note4",
+  "text": "On math500, CTIR ranges from -6\\% to 1\\%; the most accurate quantized setting is GPTQ W4.",
+  "block": "length"
+ }
+]
