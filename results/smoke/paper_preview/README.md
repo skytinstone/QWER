@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `smoke`
 
-마지막 갱신: 11-08 01:35 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-08 01:53 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -8,10 +8,10 @@
 | BF16 기준 평가 (`bf16_eval`) | ✅ 완료 | 4분 | 11-08 01:07 |
 | calibration 트레이스 생성 (`calib_traces`) | ✅ 완료 | 2분 | 11-08 01:10 |
 | PTQ: RTN·GPTQ·QWER-PTQ (`ptq`) | ✅ 완료 | 10분 | 11-08 01:21 |
-| QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 보류 | 0분 | - |
-| QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 보류 | 0분 | - |
 | 양자화 모델 평가 (`quant_eval`) | ✅ 완료 | 8분 | 11-08 01:29 |
-| 효율·CPS (`efficiency`) | ⏳ 실패 | 5분 | - |
+| QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 실패 | 2분 | - |
+| QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 보류 | 0분 | - |
+| 효율·CPS (`efficiency`) | ✅ 완료 | 1분 | 11-08 01:53 |
 
 ## 환경 점검
 
@@ -103,4 +103,29 @@ Calibration uses 16 windows of 1024 tokens sampled uniformly over 60,666 tokens 
 ![quant_eval_length_cdf](figures/quant_eval_length_cdf.png)
 
 On math500, CTIR ranges from -6\% to 1\%; the most accurate quantized setting is GPTQ W4.
+
+
+## 효율·CPS
+
+**Decoding speed on the experiment GPU (vLLM, 512 generated tokens). n/a: vLLM has no kernel for this GPTQ configuration.**
+
+| Format | Weights (GiB) | tok/s (batch 1) | tok/s (batch 32) |
+|---|---|---|---|
+| bf16 | -- | 254.5 | 7761.7 |
+| w4g128 | 1.5 | 372.8 | 9388.8 |
+| w3g128 | 1.4 | n/a | n/a |
+
+
+**End-to-end cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only).**
+
+| Method | Acc. (%) | Tokens / solved | Seconds / solved | GiB·s / solved |
+|---|---|---|---|---|
+| BF16 | 65.0 | 4612.4 | 18.1 | -- |
+| gptq_w4g128 | 65.0 | 4329.9 | 11.6 | 17.5 |
+| qwer_ptq_w4g128 | 60.0 | 5068.8 | 13.6 | 20.5 |
+
+
+**Accuracy versus cost per solved problem. Lower-right is worse; quantization that inflates CoT length moves points to the right.**
+
+![efficiency_pareto](figures/efficiency_pareto.png)
 

@@ -1,0 +1,16 @@
+% 자동 생성: efficiency 단계 (11-08 01:53 KST). 손으로 고치지 말고 단계를 다시 돌릴 것.
+\begin{table}[t]
+\centering
+\small
+\caption{End-to-end cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only).}
+\label{tab:efficiency-cps}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/efficiency_cps.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/efficiency_pareto.pdf}
+\caption{Accuracy versus cost per solved problem. Lower-right is worse; quantization that inflates CoT length moves points to the right.}
+\label{fig:efficiency-pareto}
+\end{figure}

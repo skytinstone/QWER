@@ -1,0 +1,21 @@
+[
+ {
+  "kind": "table",
+  "name": "efficiency_speed",
+  "caption": "Decoding speed on the experiment GPU (vLLM, 512 generated tokens). n/a: vLLM has no kernel for this GPTQ configuration.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "efficiency_cps",
+  "caption": "End-to-end cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only).",
+  "block": "pareto"
+ },
+ {
+  "kind": "figure",
+  "name": "efficiency_pareto",
+  "caption": "Accuracy versus cost per solved problem. Lower-right is worse; quantization that inflates CoT length moves points to the right.",
+  "block": "pareto",
+  "width": "0.7\\linewidth"
+ }
+]

@@ -1,2 +1,3 @@
 {"key": "bf16", "bits": 16, "gib": null, "tok_s_b1": 254.5164296791528, "tok_s_b32": 7761.724617741753}
 {"key": "w4g128", "bits": 4, "gib": 1.5055868476629257, "tok_s_b1": 372.7830131165071, "tok_s_b32": 9388.762163984067}
+{"key": "w3g128", "bits": 3, "gib": 1.3518682420253754, "unsupported": "pydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig"}

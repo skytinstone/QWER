@@ -5,8 +5,12 @@
   {
    "start": 1794067372.4430852,
    "host": "8975d7c0be0f",
-   "pid": 2609,
-   "end": 1794069330.0120015
+   "pid": 2609
+  },
+  {
+   "start": 1794070131.5510354,
+   "host": "5c7091daa137",
+   "pid": 2768
   }
  ],
  "stages": {
@@ -86,10 +90,10 @@
    "attempt_started": 1794067827.2243156,
    "started": 1794067827.2243156,
    "progress": {
-    "done": 4,
+    "done": 1.0,
     "total": 4,
-    "msg": "qwer_ptq_w3g128 완료",
-    "t": 1794068485.9959867
+    "msg": "gptq_w4g128 · 층 28/28 (2.5분)",
+    "t": 1794067979.8721297
    },
    "rate_base": {
     "attempt": 1,
@@ -97,70 +101,60 @@
     "t": 1794067837.2408373
    },
    "finished": 1794068486.444622,
-   "summary": {
-    "units": 4
-   }
+   "restored_from_git": true
   },
   "qwer_bt": {
-   "status": "blocked",
+   "status": "failed",
    "attempts": 1,
-   "active_seconds": 0.018431425094604492,
-   "reason": "구현 대기: qwer/stages/experiments.py 의 qwer_bt 를 채우면 다음 실행 때 자동 진행",
-   "error": null,
-   "attempt_started": 1794068489.8297172,
-   "started": 1794068489.8297172
-  },
-  "qwer_e2e": {
-   "status": "blocked",
-   "attempts": 1,
-   "active_seconds": 0.032587289810180664,
-   "reason": "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행",
-   "error": null,
-   "attempt_started": 1794068489.8571105,
-   "started": 1794068489.8571105
-  },
-  "quant_eval": {
-   "status": "done",
-   "attempts": 1,
-   "active_seconds": 483.1864650249481,
+   "active_seconds": 163.68240785598755,
    "reason": null,
-   "error": null,
-   "attempt_started": 1794068489.8988073,
-   "started": 1794068489.8988073,
+   "error": "Traceback (most recent call last):\n  File \"/content/QWER/qwer/pipeline.py\", line 106, in run\n    summary = spec.fn(ctx) or {}\n              ~~~~~~~^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 433, in qwer_bt\n    _eval_model(ctx, ctx.paths.models / key, key, i * per, per * len(keys))\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 98, in _eval_model\n    _worker(ctx, \"gen\", model, out, base, grand_total, f\"{tag} · {bench}\", problems=ppath,\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            text_out=text_out, n=ev[\"samples\"].get(bench, 1), max_tokens=ev[\"max_tokens\"],\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            max_model_len=ev[\"max_tokens\"] + 2048, temperature=ev[\"temperature\"], top_p=ev[\"top_p\"],\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            top_k=ev[\"top_k\"], chunk=ev[\"chunk\"], tp=ev[\"tp\"], gpu_util=ev[\"gpu_util\"])\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 86, in _worker\n    raise RuntimeError(f\"작업자 실패 (code {proc.returncode}):\\n{tail}\")\nRuntimeError: 작업자 실패 (code 1):\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/utils.py\", line 1393, in launch_core_engines\n    wait_for_engine_startup(\n    ~~~~~~~~~~~~~~~~~~~~~~~^\n        handshake_socket,\n        ^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        launch,\n        ^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/utils.py\", line 1473, in wait_for_engine_startup\n    raise RuntimeError(\n    ...<8 lines>...\n    )\nRuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}\n\n",
+   "attempt_started": 1794070132.7962987,
+   "started": 1794070132.7962987,
    "progress": {
-    "done": 80,
-    "total": 80,
-    "msg": "qwer_ptq_w3g128 · math500 완료",
-    "t": 1794068972.6060593
+    "done": 0,
+    "total": 20,
+    "msg": "qwer_bt_w3g128 · math500 (0문제 완료)",
+    "t": 1794070296.4637716
    },
    "rate_base": {
     "attempt": 1,
     "done": 0,
-    "t": 1794068499.9238708
-   },
-   "finished": 1794068973.0963628,
-   "summary": {
-    "keys": 4
+    "t": 1794070243.5941277
    }
   },
-  "efficiency": {
-   "status": "failed",
+  "qwer_e2e": {
+   "status": "blocked",
    "attempts": 1,
-   "active_seconds": 353.2880175113678,
+   "active_seconds": 0.01708364486694336,
+   "reason": "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행",
+   "error": null,
+   "attempt_started": 1794070296.4871686,
+   "started": 1794070296.4871686
+  },
+  "quant_eval": {
+   "status": "done",
+   "attempts": 0,
+   "active_seconds": 483.1864650249481,
+   "finished": 1794068973.0963628,
+   "restored_from_git": true
+  },
+  "efficiency": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 110.58237051963806,
    "reason": null,
-   "error": "Traceback (most recent call last):\n  File \"/content/QWER/qwer/pipeline.py\", line 106, in run\n    summary = spec.fn(ctx) or {}\n              ~~~~~~~^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 449, in efficiency\n    _worker(ctx, \"speed\", path, out, max_tokens=ctx.cfg.get(\"speed_tokens\", 512), max_model_len=4096)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 86, in _worker\n    raise RuntimeError(f\"작업자 실패 (code {proc.returncode}):\\n{tail}\")\nRuntimeError: 작업자 실패 (code 1):\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py\", line 183, in from_engine_args\n    vllm_config = engine_args.create_engine_config(usage_context)\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/engine/arg_utils.py\", line 2883, in create_engine_config\n    config = VllmConfig(\n        model_config=model_config,\n    ...<30 lines>...\n        shutdown_timeout=self.shutdown_timeout,\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/pydantic/_internal/_dataclasses.py\", line 121, in __init__\n    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig\n  Value error, Unsupported quantization config: bits=3, sym=True [type=value_error, input_value=ArgsKwargs((), {'model_co... 'shutdown_timeout': 0}), input_type=ArgsKwargs]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\n\n",
-   "attempt_started": 1794068976.7142086,
-   "started": 1794068976.7142086,
+   "error": null,
+   "attempt_started": 1794070296.5136795,
+   "started": 1794070296.5136795,
    "progress": {
-    "done": 2,
-    "total": 3,
-    "msg": "w3g128 속도 측정",
-    "t": 1794069271.791118
+    "done": 0,
+    "total": 0,
+    "msg": "w3g128 속도 측정"
    },
-   "rate_base": {
-    "attempt": 1,
-    "done": 1,
-    "t": 1794069099.504701
+   "finished": 1794070407.123027,
+   "summary": {
+    "targets": 3
    }
   }
  },
@@ -169,9 +163,9 @@
   "bf16_eval",
   "calib_traces",
   "ptq",
+  "quant_eval",
   "qwer_bt",
   "qwer_e2e",
-  "quant_eval",
   "efficiency"
  ],
  "titles": {
@@ -179,9 +173,9 @@
   "bf16_eval": "BF16 기준 평가",
   "calib_traces": "calibration 트레이스 생성",
   "ptq": "PTQ: RTN·GPTQ·QWER-PTQ",
+  "quant_eval": "양자화 모델 평가",
   "qwer_bt": "QWER-BT 블록 튜닝",
   "qwer_e2e": "QWER-E2E W2 자기증류",
-  "quant_eval": "양자화 모델 평가",
   "efficiency": "효율·CPS"
  },
  "est_minutes": {
@@ -189,15 +183,14 @@
   "bf16_eval": 180,
   "calib_traces": 60,
   "ptq": 90,
-  "qwer_bt": 300,
-  "qwer_e2e": 600,
   "quant_eval": 1200,
+  "qwer_bt": 360,
+  "qwer_e2e": 600,
   "efficiency": 60
  },
- "state": "partial",
- "current": null,
- "host": "8975d7c0be0f",
- "pid": 2609,
- "heartbeat": 1794069330.0120256,
- "ended": 1794069330.0119991
+ "state": "running",
+ "current": "efficiency",
+ "host": "5c7091daa137",
+ "pid": 2768,
+ "heartbeat": 1794070407.1288137
 }
