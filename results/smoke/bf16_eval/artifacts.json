@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "table",
+  "name": "bf16_eval_reference",
+  "caption": "BF16 reference of DeepSeek-R1-Distill-Qwen-1.5B (pass@1, sampled).",
+  "block": "main"
+ },
+ {
+  "kind": "figure",
+  "name": "bf16_eval_length_hist",
+  "caption": "Output-length distribution of the BF16 model.",
+  "block": "main",
+  "width": "\\linewidth"
+ }
+]

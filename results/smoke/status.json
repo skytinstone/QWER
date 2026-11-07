@@ -28,9 +28,28 @@
    }
   },
   "bf16_eval": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 276.29844546318054,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794067378.5169806,
+   "started": 1794067378.5169806,
+   "progress": {
+    "done": 20,
+    "total": 20,
+    "msg": "bf16 · math500 완료",
+    "t": 1794067653.692141
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794067398.1085546
+   },
+   "finished": 1794067654.8240294,
+   "summary": {
+    "math500": 65.0
+   }
   },
   "calib_traces": {
    "status": "pending",
@@ -94,8 +113,8 @@
   "efficiency": 60
  },
  "state": "running",
- "current": "env",
+ "current": "bf16_eval",
  "host": "8975d7c0be0f",
  "pid": 2609,
- "heartbeat": 1794067376.921471
+ "heartbeat": 1794067654.8282263
 }

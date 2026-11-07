@@ -1,11 +1,11 @@
 # QWER 실험 현황 — `smoke`
 
-마지막 갱신: 11-08 01:02 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-08 01:07 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
 | 환경 점검 (`env`) | ✅ 완료 | 0분 | 11-08 01:02 |
-| BF16 기준 평가 (`bf16_eval`) | ⏳ 대기 | 0분 | - |
+| BF16 기준 평가 (`bf16_eval`) | ✅ 완료 | 4분 | 11-08 01:07 |
 | calibration 트레이스 생성 (`calib_traces`) | ⏳ 대기 | 0분 | - |
 | PTQ: RTN·GPTQ·QWER-PTQ (`ptq`) | ⏳ 대기 | 0분 | - |
 | QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 대기 | 0분 | - |
@@ -28,4 +28,18 @@
 | transformers | 5.20.2 |
 | gptqmodel | 7.6.0 |
 
+
+
+## BF16 기준 평가
+
+**BF16 reference of DeepSeek-R1-Distill-Qwen-1.5B (pass@1, sampled).**
+
+| Benchmark | Acc. (%) | Mean tok. | Median tok. | P90 tok. | Trunc. (%) |
+|---|---|---|---|---|---|
+| math500 | 65.0 | 2998.1 | 2881.0 | 4096 | 40.0 |
+
+
+**Output-length distribution of the BF16 model.**
+
+![bf16_eval_length_hist](figures/bf16_eval_length_hist.png)
 
