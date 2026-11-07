@@ -107,6 +107,7 @@ class Paths:
     work: Path      # 큰 파일·진행 중 상태 (Colab 이면 Google Drive)
     repo: Path      # git 으로 올라가는 저장소
     models: Path    # 양자화 모델 (용량 큼, 다시 만들 수 있음)
+    to_paper: bool = True  # False(시험 실행)면 그림·표를 논문이 아니라 results/<run>/paper_preview 에
 
     @property
     def status(self):
@@ -122,7 +123,7 @@ class Paths:
 
     @property
     def paper(self):
-        return self.repo / "paper"
+        return self.repo / "paper" if self.to_paper else self.results / "paper_preview"
 
     @classmethod
     def from_config(cls, cfg, config_path):
@@ -135,7 +136,7 @@ class Paths:
         run = cfg["run_name"]
         work = resolve(cfg.get("work_dir"), "work") / run
         return cls(run=run, work=work, repo=resolve(cfg.get("repo_dir"), "."),
-                   models=resolve(cfg.get("models_dir"), str(work / "models")))
+                   models=resolve(cfg.get("models_dir"), str(work / "models")), to_paper=cfg.get("paper", True))
 
 
 class RunState:

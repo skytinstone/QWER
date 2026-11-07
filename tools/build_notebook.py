@@ -141,13 +141,17 @@ from qwer.monitor import watch
 watch(CONFIG, refresh=10)
 '''))
     cells.append(code('''
-# ⑦ 논문 현황: 단계별 상태표 + 지금까지 저장된 그림 (표는 paper/tables, 원고는 paper/main.tex)
-import glob, os
+# ⑦ 논문 현황: 단계별 상태표 + 지금까지 저장된 그림
+#    본 실험(main)은 paper/ 에, 시험 실행(smoke, "paper": false)은 results/<run>/paper_preview/ 에 저장됨
+import glob, json, os
 from IPython.display import Image, Markdown, display
-if os.path.exists("paper/README.md"):
-    display(Markdown(open("paper/README.md", encoding="utf-8").read().split("\\n## ")[0]))
-for p in sorted(glob.glob("paper/figures/*.png")):
-    display(Markdown(f"**{p}**"), Image(p, width=600))
+from qwer.runtime import Paths
+P = Paths.from_config(json.load(open(CONFIG, encoding="utf-8")), CONFIG).paper
+print("저장 위치:", P)
+if (P / "README.md").exists():
+    display(Markdown((P / "README.md").read_text(encoding="utf-8").split("\\n## ")[0]))
+for p in sorted(glob.glob(str(P / "figures" / "*.png"))):
+    display(Markdown(f"**{os.path.basename(p)}**"), Image(p, width=600))
 '''))
     cells.append(code('''
 # ⑧ 실험 멈추기: STOP = True 로 바꾸고 이 셀만 실행. 상태를 저장하고 멈추며, ⑤ 셀로 이어서 진행할 수 있음.

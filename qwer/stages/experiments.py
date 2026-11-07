@@ -565,15 +565,22 @@ def efficiency(ctx):
                 torch.cuda.empty_cache()
         ctx.step(f"{tag} 속도 측정")
         out = ctx.work / f"speed_{tag}.json"
-        _worker(ctx, "speed", path, out, max_tokens=ctx.cfg.get("speed_tokens", 512), max_model_len=4096)
-        sp = json.loads(out.read_text())
         size = sum(f.stat().st_size for f in Path(path).glob("*.safetensors")) / 2**30 if Path(path).exists() else None
-        store.add(tag, bits=b or 16, gib=size, **sp)
+        try:
+            _worker(ctx, "speed", path, out, max_tokens=ctx.cfg.get("speed_tokens", 512), max_model_len=4096)
+        except RuntimeError as e:
+            # 예: vLLM 은 3-bit GPTQ 를 지원하지 않음 ("Unsupported quantization config: bits=3")
+            reason = next((l.strip() for l in str(e).splitlines() if "Unsupported" in l or "Error" in l), "vLLM 실패")
+            ctx.log(f"{tag}: vLLM 에서 측정 불가 → 미지원으로 기록하고 계속 ({reason[:160]})")
+            store.add(tag, bits=b or 16, gib=size, unsupported=reason[:300])
+            continue
+        store.add(tag, bits=b or 16, gib=size, **json.loads(out.read_text()))
         ctx.progress(i + 1, len(targets), f"{tag} 측정 완료")
-    speed = {r["bits"]: r for r in store.records()}
+    speed = {r["bits"]: r for r in store.records() if "tok_s_b1" in r}
     ctx.table(["Format", "Weights (GiB)", "tok/s (batch 1)", "tok/s (batch 32)"],
-              [[r["key"], r["gib"], r["tok_s_b1"], r["tok_s_b32"]] for r in store.records()], "speed",
-              "Decoding speed on the experiment GPU (vLLM, 512 generated tokens).")
+              [[r["key"], r["gib"], r.get("tok_s_b1", "n/a"), r.get("tok_s_b32", "n/a")] for r in store.records()],
+              "speed", "Decoding speed on the experiment GPU (vLLM, 512 generated tokens). n/a: vLLM has no kernel "
+                       "for this GPTQ configuration.")
     # CPS: 정답 하나에 드는 토큰·시간·메모리×시간 (batch-1 지연 관점, KV 메모리는 제외한 근사)
     ev = _ev(ctx)
     qe = ctx.paths.results / "quant_eval"

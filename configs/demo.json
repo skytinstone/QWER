@@ -1,6 +1,7 @@
 {
   "run_name": "demo",
   "pipeline": "demo",
+  "paper": false,
   "work_dir": "work",
   "repo_dir": "work/demo_repo",
   "demo_unit_seconds": 0.3,

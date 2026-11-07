@@ -1,6 +1,7 @@
 {
   "run_name": "smoke",
   "pipeline": "experiments",
+  "paper": false,
   "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
   "model_key": "r1-1.5b",
 
