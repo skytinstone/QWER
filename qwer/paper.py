@@ -2,10 +2,16 @@
 
 main.tex 의 \\stageblock{<단계>-<블록>}{TBD 설명} 은 조각 파일이 있으면 그것을, 없으면 노란 TBD 상자를 보여 준다.
 """
+import re
 import time
 from collections import defaultdict
 
 from .runtime import fmt_ts
+
+
+def _tex(text):
+    """자동 생성 문장·캡션의 밑줄(데이터셋·설정 이름 등)을 LaTeX 에서 깨지지 않게. 이미 \\_ 인 것은 그대로."""
+    return re.sub(r"(?<!\\)_", r"\\_", text)
 
 STATUS_KO = {"done": "완료", "running": "진행 중", "pending": "대기", "failed": "실패",
              "blocked": "보류", "waiting": "선행 단계 대기", "interrupted": "중단됨(재개 대기)"}
@@ -24,14 +30,14 @@ def write_stage(paths, spec, artifacts):
             if a["kind"] == "figure":
                 out += [r"\begin{figure}[t]", r"\centering",
                         rf"\includegraphics[width={a['width']}]{{figures/{a['name']}.pdf}}",
-                        rf"\caption{{{a['caption']}}}", rf"\label{{fig:{label}}}", r"\end{figure}"]
+                        rf"\caption{{{_tex(a['caption'])}}}", rf"\label{{fig:{label}}}", r"\end{figure}"]
             elif a["kind"] == "table":
                 out += [r"\begin{table}[t]", r"\centering", r"\small",
-                        rf"\caption{{{a['caption']}}}", rf"\label{{tab:{label}}}",
+                        rf"\caption{{{_tex(a['caption'])}}}", rf"\label{{tab:{label}}}",
                         r"\begin{adjustbox}{max width=\linewidth}",
                         rf"\input{{tables/{a['name']}.tex}}", r"\end{adjustbox}", r"\end{table}"]
             else:
-                out += [a["text"], ""]
+                out += [_tex(a["text"]), ""]
         (gen / f"{spec.name}-{block}.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
