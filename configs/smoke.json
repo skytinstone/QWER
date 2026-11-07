@@ -1,0 +1,16 @@
+{
+  "run_name": "smoke",
+  "pipeline": "experiments",
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "model_key": "r1-1.5b",
+
+  "work_dir": "/content/drive/MyDrive/qwer_work",
+  "models_dir": "/content/qwer_models",
+  "repo_dir": ".",
+  "git": {"enabled": true, "remote": "origin", "branch": "main", "push": true},
+
+  "bits": [4, 3],
+  "eval": {"benchmarks": ["math500"], "samples": {"math500": 1}, "limit": {"math500": 20}, "max_tokens": 4096},
+  "calib": {"n_problems": 16, "max_tokens": 4096, "n_windows": 16, "seq_len": 1024},
+  "ptq": {"methods": [{"name": "gptq", "alpha": 0.0}, {"name": "qwer_ptq", "alpha": 2.0}]}
+}

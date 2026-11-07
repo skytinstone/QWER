@@ -1,0 +1,21 @@
+name: paper
+
+# paper/ 가 바뀔 때마다 main.tex 를 컴파일해 PDF 를 Actions 산출물로 올린다 (실험이 단계 결과를 push 할 때도 실행됨).
+on:
+  push:
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QWER-paper
+          path: paper/main.pdf

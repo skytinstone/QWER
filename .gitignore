@@ -1,0 +1,14 @@
+# 큰 파일·진행 중 상태는 git 에 올리지 않는다 (work_dir, models_dir 은 보통 저장소 밖에 둔다)
+work/
+*.safetensors
+*.bin
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# LaTeX 빌드 산출물
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/main.pdf

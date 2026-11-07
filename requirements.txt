@@ -1,0 +1,8 @@
+vllm
+transformers
+accelerate
+datasets
+matplotlib
+math-verify
+# 효율(속도) 단계용. 없으면 그 단계만 보류된다.
+gptqmodel
