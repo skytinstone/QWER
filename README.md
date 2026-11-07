@@ -2,12 +2,20 @@
 
 추론 LLM 가중치 양자화 실험 코드와 논문 원고.
 
+## 실행: 노트북 하나로
+
+1. Colab 에서 `QWER.ipynb` 를 열고 A100 런타임 선택, 보안 비밀에 `GH_TOKEN`(repo 권한 GitHub 토큰) 추가
+2. ① 설정 셀에서 `RUN = "smoke"`(10~20분 시험) 또는 `"main"`(본 실험) 선택
+3. **런타임 → 모두 실행**. 세션이 끊기면 다시 **모두 실행**하면 이어서 진행
+
+노트북에는 코드 전체가 들어 있다(실행 시 아래 파일들을 다시 만든다). 코드를 고친 뒤 `python tools/build_notebook.py` 로 노트북을 갱신.
+
 ## 구성
 
 | 경로 | 내용 |
 |---|---|
 | `check_env.py` | GPU·RAM·디스크로 어떤 모델·실험이 가능한지 판단 (`--preset a100-80 --ram 512` 로 다른 장비 가정) |
-| `QWER_run.ipynb` | Colab 실행 노트북: 시작·재개, 모니터링, 논문 현황 |
+| `QWER.ipynb` | 실행 노트북 (설정 + 코드 전체 + 시작·재개, 모니터링, 논문 현황). `tools/build_notebook.py` 로 생성 |
 | `qwer/pipeline.py` | 단계 실행기 (재개, 자동 재시작, 단계 완료 시 논문 조각 생성 + git push) |
 | `qwer/monitor.py` | 진행 상황 (현재 단계, 진행률, 시작·종료 예정 시각) |
 | `qwer/stages/experiments.py` | 실제 실험 단계 |
