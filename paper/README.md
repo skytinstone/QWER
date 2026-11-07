@@ -1,0 +1,31 @@
+# QWER 실험 현황 — `smoke`
+
+마지막 갱신: 11-08 01:02 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+
+| 단계 | 상태 | 소요 | 완료 시각 |
+|---|---|---|---|
+| 환경 점검 (`env`) | ✅ 완료 | 0분 | 11-08 01:02 |
+| BF16 기준 평가 (`bf16_eval`) | ⏳ 대기 | 0분 | - |
+| calibration 트레이스 생성 (`calib_traces`) | ⏳ 대기 | 0분 | - |
+| PTQ: RTN·GPTQ·QWER-PTQ (`ptq`) | ⏳ 대기 | 0분 | - |
+| QWER-BT 블록 튜닝 (`qwer_bt`) | ⏳ 대기 | 0분 | - |
+| QWER-E2E W2 자기증류 (`qwer_e2e`) | ⏳ 대기 | 0분 | - |
+| 양자화 모델 평가 (`quant_eval`) | ⏳ 대기 | 0분 | - |
+| 효율·CPS (`efficiency`) | ⏳ 대기 | 0분 | - |
+
+## 환경 점검
+
+**Hardware and software used for all experiments.**
+
+| Component | Version / spec |
+|---|---|
+| GPU | NVIDIA A100-SXM4-80GB x1 |
+| GPU memory | 81920 MiB |
+| Driver | 580.82.07 |
+| PyTorch | 2.14.0+cu130 |
+| CUDA | 13.0 |
+| vllm | 0.33.0 |
+| transformers | 5.20.2 |
+| gptqmodel | 7.6.0 |
+
+

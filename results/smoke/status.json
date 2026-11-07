@@ -1,0 +1,101 @@
+{
+ "run": "smoke",
+ "created": 1794067372.4428484,
+ "sessions": [
+  {
+   "start": 1794067372.4430852,
+   "host": "8975d7c0be0f",
+   "pid": 2609
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.450699806213379,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794067372.4574585,
+   "started": 1794067372.4574585,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794067376.9173534,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-80GB, 81920 MiB, 580.82.07"
+   }
+  },
+  "bf16_eval": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "calib_traces": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "ptq": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "qwer_bt": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "qwer_e2e": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "quant_eval": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "efficiency": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "bf16_eval",
+  "calib_traces",
+  "ptq",
+  "qwer_bt",
+  "qwer_e2e",
+  "quant_eval",
+  "efficiency"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "bf16_eval": "BF16 기준 평가",
+  "calib_traces": "calibration 트레이스 생성",
+  "ptq": "PTQ: RTN·GPTQ·QWER-PTQ",
+  "qwer_bt": "QWER-BT 블록 튜닝",
+  "qwer_e2e": "QWER-E2E W2 자기증류",
+  "quant_eval": "양자화 모델 평가",
+  "efficiency": "효율·CPS"
+ },
+ "est_minutes": {
+  "env": 2,
+  "bf16_eval": 180,
+  "calib_traces": 60,
+  "ptq": 90,
+  "qwer_bt": 300,
+  "qwer_e2e": 600,
+  "quant_eval": 1200,
+  "efficiency": 60
+ },
+ "state": "running",
+ "current": "env",
+ "host": "8975d7c0be0f",
+ "pid": 2609,
+ "heartbeat": 1794067376.921471
+}

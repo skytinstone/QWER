@@ -1,0 +1,8 @@
+{
+ "finished": 1794067376.9173534,
+ "active_seconds": 4.450699806213379,
+ "attempts": 1,
+ "summary": {
+  "gpu": "NVIDIA A100-SXM4-80GB, 81920 MiB, 580.82.07"
+ }
+}
