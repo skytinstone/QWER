@@ -9,29 +9,31 @@
   "repo_dir": ".",
   "git": {"enabled": true, "remote": "origin", "branch": "main", "push": true},
 
-  "bits": [4, 3, 2],
+  "max_gpu_hours": 18,
+
+  "bits": [3],
   "group": {"4": 128, "3": 128, "2": 64},
   "keep_models": true,
 
   "eval": {
     "benchmarks": ["math500", "aime24", "aime25"],
-    "samples": {"math500": 1, "aime24": 8, "aime25": 8},
+    "samples": {"math500": 1, "aime24": 4, "aime25": 4},
     "limit": {},
     "max_tokens": 32768,
     "temperature": 0.6,
     "top_p": 0.95,
     "top_k": 20,
     "chunk": 64,
+    "stream": 1,
     "tp": 1,
     "gpu_util": 0.9,
     "save_text": false
   },
 
-  "calib": {"source": "openr1_math", "n_problems": 512, "max_tokens": 16384, "n_windows": 128, "seq_len": 2048, "seed": 0},
+  "calib": {"source": "openr1_math", "n_problems": 256, "max_tokens": 16384, "n_windows": 128, "seq_len": 2048, "seed": 0},
 
   "ptq": {
     "methods": [
-      {"name": "rtn"},
       {"name": "gptq", "alpha": 0.0},
       {"name": "qwer_ptq", "alpha": 2.0}
     ],
@@ -50,5 +52,6 @@
     "lr_e2e": 2e-5
   },
 
+  "efficiency_bits": [4],
   "speed_tokens": 512
 }

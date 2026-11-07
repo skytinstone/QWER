@@ -27,7 +27,7 @@ HARD_FIRST = ["aime25", "aime24", "math500"]
 def _ev(ctx):
     e = {"benchmarks": ["math500", "aime24", "aime25"], "samples": {"math500": 1, "aime24": 8, "aime25": 8},
          "limit": {}, "max_tokens": 32768, "temperature": 0.6, "top_p": 0.95, "top_k": -1, "chunk": 64,
-         "tp": 1, "gpu_util": 0.9, "save_text": False}
+         "tp": 1, "gpu_util": 0.9, "save_text": False, "stream": 1}
     e.update(ctx.cfg.get("eval", {}))
     return e
 
@@ -97,7 +97,7 @@ def _eval_model(ctx, model, tag, base, grand_total):
             _worker(ctx, "gen", model, out, base, grand_total, f"{tag} · {bench}", problems=ppath,
                     text_out=text_out, n=ev["samples"].get(bench, 1), max_tokens=ev["max_tokens"],
                     max_model_len=ev["max_tokens"] + 2048, temperature=ev["temperature"], top_p=ev["top_p"],
-                    top_k=ev["top_k"], chunk=ev["chunk"], tp=ev["tp"], gpu_util=ev["gpu_util"])
+                    top_k=ev["top_k"], chunk=ev["chunk"], tp=ev["tp"], gpu_util=ev["gpu_util"], stream=ev["stream"])
         base += n
         ctx.progress(base, grand_total, f"{tag} · {bench} 완료")
     return base
@@ -190,7 +190,7 @@ def calib_traces(ctx):
         ctx.step("calibration 트레이스 생성")
         _worker(ctx, "gen", ctx.cfg["model"], out, 0, n + 1, "트레이스", problems=ppath, text_out=text_out, n=1,
                 max_tokens=c["max_tokens"], max_model_len=c["max_tokens"] + 2048, temperature=0.6, top_p=0.95,
-                chunk=_ev(ctx)["chunk"], tp=_ev(ctx)["tp"], gpu_util=_ev(ctx)["gpu_util"])
+                chunk=_ev(ctx)["chunk"], tp=_ev(ctx)["tp"], gpu_util=_ev(ctx)["gpu_util"], stream=_ev(ctx)["stream"])
     ctx.step("calibration 창 만들기")
     tok = AutoTokenizer.from_pretrained(ctx.cfg["model"])
     ok = {r["key"]: r["samples"][0]["ok"] for r in UnitStore(out).records()}
@@ -544,7 +544,8 @@ def efficiency(ctx):
         raise StageNotReady("gptqmodel 미설치 (pip install gptqmodel) → 설치 후 다시 실행하면 이어서 진행")
     import torch
 
-    bits = ctx.cfg.get("bits", [4, 3, 2])
+    # 속도는 형식(비트·그룹)에만 달려서, vLLM 커널이 있는 비트만 따로 지정할 수 있다 (예: [4])
+    bits = ctx.cfg.get("efficiency_bits", ctx.cfg.get("bits", [4, 3, 2]))
     store = ctx.units("speed")
     done = store.done()
     targets = [("bf16", None)] + [(f"w{b}g{_group(ctx, b)}", b) for b in bits]
@@ -589,12 +590,13 @@ def efficiency(ctx):
     tags += [(r["key"], qe / r["key"], r["bits"]) for r in UnitStore(ctx.paths.results / "ptq" / "units.jsonl").records()]
     for name, d, b in tags:
         ss = [_stats(d / f"{bn}.jsonl") for bn in ev["benchmarks"]]
-        if None in ss or b not in speed:
+        if None in ss:
             continue
         tok, cor, n = sum(s["total_tok"] for s in ss), sum(s["n_correct"] for s in ss), sum(s["n"] for s in ss)
         tps = tok / cor if cor else None
-        sec = tps / speed[b]["tok_s_b1"] if tps else None
-        rows.append([name, 100 * cor / n, tps, sec, sec * speed[b]["gib"] if sec and speed[b]["gib"] else None])
+        sp = speed.get(b)  # 속도를 못 잰 비트(vLLM 미지원)는 토큰 수만 보고
+        sec = tps / sp["tok_s_b1"] if tps and sp else None
+        rows.append([name, 100 * cor / n, tps, sec, sec * sp["gib"] if sec and sp.get("gib") else None])
         pts.append((name, 100 * cor / n, sec))
     ctx.table(["Method", "Acc. (%)", "Tokens / solved", "Seconds / solved", "GiB·s / solved"], rows, "cps",
               "End-to-end cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only).",

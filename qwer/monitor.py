@@ -69,7 +69,7 @@ def summarize(status):
         "run": status["run"], "state": status.get("state"), "alive": alive, "hb_age": now - hb if hb else None,
         "overall": done_w / total_w if total_w else 0, "run_start": sessions[0]["start"] if sessions else None,
         "run_eta": now + remaining if alive else None, "remaining": remaining, "factor": factor,
-        "sessions": len(sessions), "current": current, "rows": rows,
+        "sessions": len(sessions), "current": current, "rows": rows, "budget_stop": status.get("budget_stop"),
         "cur_title": status["titles"].get(current) if current else None,
         "cur_index": order.index(current) + 1 if current else None, "n_stages": len(order),
         "cur_progress": (cur or {}).get("progress") or {},
@@ -102,6 +102,8 @@ def tail(path, n=8):
 def _state_text(s):
     if s["alive"]:
         return "🟢 실행 중"
+    if s.get("budget_stop"):
+        return "⏹ GPU 예산 상한(max_gpu_hours) 도달로 멈춤 → 상한을 올리고 ⑤ 셀로 이어서"
     return {"finished": "🏁 전체 완료", "partial": "🟡 종료 (보류·실패 단계 있음)",
             "interrupted": "⏹ 중단됨 → launch 셀로 재개", "crashed": "🔴 비정상 종료 → 자동 재시작 대기/재개 필요"}.get(
         s["state"], f"🔴 응답 없음 (마지막 신호 {fmt_dur(s['hb_age'])} 전) → launch 셀로 재개")

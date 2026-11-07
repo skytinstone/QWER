@@ -33,6 +33,25 @@ def gen(a):
         return
     llm = _llm(a)
     tok = llm.get_tokenizer()
+
+    def finish(p, prompt, outputs):
+        samples = []
+        for s in outputs:
+            pred = extract_boxed(s.text)
+            samples.append({"ok": is_correct(pred, p["answer"]), "ntok": len(s.token_ids),
+                            "trunc": s.finish_reason == "length", "pred": pred})
+        if texts:
+            texts.add(p["id"], prompt=prompt, responses=[s.text for s in outputs])
+        store.add(p["id"], answer=p["answer"], samples=samples)
+
+    if a.stream:
+        try:
+            _gen_stream(llm, tok, todo, a, finish)
+            return
+        except _StreamUnsupported as e:
+            print(f"[worker] 연속 제출 불가({e}) → 묶음 방식으로", flush=True)
+            done = store.done()
+            todo = [p for p in todo if p["id"] not in done]
     for c in range(0, len(todo), a.chunk):
         batch = todo[c:c + a.chunk]
         prompts = [tok.apply_chat_template([{"role": "user", "content": p["problem"] + PROMPT_SUFFIX}],
@@ -43,15 +62,68 @@ def gen(a):
         t0 = time.time()
         outs = llm.generate(prompts, params, use_tqdm=False)
         for p, prompt, o in zip(batch, prompts, outs):
-            samples = []
-            for s in o.outputs:
-                pred = extract_boxed(s.text)
-                samples.append({"ok": is_correct(pred, p["answer"]), "ntok": len(s.token_ids),
-                                "trunc": s.finish_reason == "length", "pred": pred})
-            if texts:
-                texts.add(p["id"], prompt=prompt, responses=[s.text for s in o.outputs])
-            store.add(p["id"], answer=p["answer"], samples=samples)
+            finish(p, prompt, o.outputs)
         print(f"[worker] {min(c + a.chunk, len(todo))}/{len(todo)} ({time.time() - t0:.0f}s)", flush=True)
+
+
+class _StreamUnsupported(Exception):
+    pass
+
+
+def _gen_stream(llm, tok, todo, a, finish):
+    """모든 문제를 엔진에 한꺼번에 넣고, 끝나는 문제부터 바로 저장한다.
+
+    묶음 방식은 묶음마다 가장 긴(32k) 시퀀스 하나가 끝날 때까지 GPU 가 거의 놀지만, 이 방식은 끝까지 꽉 찬다.
+    엔진 API 가 다르면 아무것도 쓰기 전에 _StreamUnsupported 를 던져 묶음 방식으로 돌아가게 한다.
+    """
+    from vllm import SamplingParams
+
+    try:
+        from vllm.sampling_params import RequestOutputKind
+    except ImportError:
+        RequestOutputKind = None
+    eng = getattr(llm, "llm_engine", None)
+    if eng is None or not all(hasattr(eng, f) for f in ("add_request", "step", "has_unfinished_requests")):
+        raise _StreamUnsupported("llm_engine 에 add_request/step 없음")
+    meta = {}
+    try:
+        for p in todo:
+            prompt = tok.apply_chat_template([{"role": "user", "content": p["problem"] + PROMPT_SUFFIX}],
+                                             tokenize=False, add_generation_prompt=True)
+            sp = SamplingParams(n=a.n, temperature=a.temperature, top_p=a.top_p, top_k=a.top_k,
+                                max_tokens=a.max_tokens, seed=zlib.crc32(p["id"].encode()))
+            if RequestOutputKind is not None:
+                sp.output_kind = RequestOutputKind.FINAL_ONLY
+            eng.add_request(p["id"], prompt, sp)
+            meta[p["id"]] = (p, prompt, {})
+    except Exception as e:  # noqa: BLE001 — 버전마다 다른 예외
+        if hasattr(eng, "abort_request"):
+            try:
+                eng.abort_request(list(meta))
+            except Exception:  # noqa: BLE001
+                pass
+        raise _StreamUnsupported(repr(e)[:200])
+    print(f"[worker] {len(todo)}문제를 한꺼번에 제출 (연속 배치)", flush=True)
+    t0, written = time.time(), 0
+    while eng.has_unfinished_requests():
+        for o in eng.step():
+            if not getattr(o, "finished", False):
+                continue
+            rid = o.request_id if o.request_id in meta else next((k for k in meta if o.request_id.startswith(k)), None)
+            if rid is None:
+                continue
+            p, prompt, comps = meta[rid]
+            for c in o.outputs:
+                comps[c.index] = c
+            if len(comps) >= a.n:
+                finish(p, prompt, [comps[k] for k in sorted(comps)])
+                del meta[rid]
+                written += 1
+                if written % 10 == 0:
+                    print(f"[worker] {written}/{len(todo)} ({time.time() - t0:.0f}s)", flush=True)
+    for p, prompt, comps in meta.values():  # 혹시 n 개가 다 모이지 않은 문제
+        if comps:
+            finish(p, prompt, [comps[k] for k in sorted(comps)])
 
 
 def speed(a):
@@ -88,6 +160,7 @@ def main():
     p.add_argument("--chunk", type=int, default=64)
     p.add_argument("--tp", type=int, default=1)
     p.add_argument("--gpu-util", type=float, default=0.9)
+    p.add_argument("--stream", type=int, default=1, help="1: 전체 연속 제출(기본), 0: 묶음 방식")
     a = p.parse_args()
     gen(a) if a.mode == "gen" else speed(a)
 

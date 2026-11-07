@@ -6,6 +6,7 @@
 
 노트북에서는 launch() 로 백그라운드 실행하고 qwer.monitor.watch() 로 지켜본다.
 """
+import _thread
 import argparse
 import importlib
 import json
@@ -13,6 +14,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -81,6 +83,35 @@ def run(config_path, redo=()):
 
     signal.signal(signal.SIGTERM, on_term)
     log(f"=== {paths.run} 실행 (세션 {len(state.data['sessions'])}) ===")
+
+    limit = cfg.get("max_gpu_hours")
+
+    def used_hours():
+        now = time.time()
+        return sum(st.get("active_seconds", 0) + (now - st["attempt_started"] if st["status"] == "running" else 0)
+                   for st in state.data["stages"].values()) / 3600
+
+    if limit:
+        log(f"GPU 예산: 지금까지 {used_hours():.1f}시간 사용 / 상한 {limit}시간")
+
+        def budget_guard():
+            # 상한을 넘으면 메인 스레드에 중단을 걸어 Ctrl+C 와 같은 경로로 상태를 저장하고 멈춘다
+            while not stop_beat.wait(30):
+                if used_hours() >= limit:
+                    state.data["budget_stop"] = True
+                    log(f"GPU 예산 상한 {limit}시간 도달 → 저장 후 멈춤 (configs 의 max_gpu_hours 를 올리면 이어서 진행)")
+                    _thread.interrupt_main()
+                    return
+
+        threading.Thread(target=budget_guard, daemon=True).start()
+        if used_hours() >= limit:
+            state.data["budget_stop"] = True
+            log(f"이미 GPU 예산 상한 {limit}시간을 썼음 → 시작하지 않음")
+            stop_beat.set()
+            state.data.update(state="interrupted")
+            state.save()
+            return EXIT_INTERRUPTED
+    state.data["budget_stop"] = False
     final = "finished"
     try:
         for spec in specs:
