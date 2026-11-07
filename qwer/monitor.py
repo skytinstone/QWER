@@ -164,7 +164,8 @@ def render_html(s, log_lines=(), gpu=None):
     for r in s["rows"]:
         note = r["reason"] or (r["error"][0] if r["error"] else "")
         note = f'<div style="color:#b45309;font-size:12px">{esc(note)}</div>' if note else ""
-        weight = "font-weight:600;background:#eff6ff" if r["name"] == s["current"] else ""
+        # 반투명 강조: 밝은·어두운 테마 모두에서 글자색을 그대로 두고 읽히게
+        weight = "font-weight:600;background:rgba(59,130,246,0.18)" if r["name"] == s["current"] else ""
         rows.append(f'<tr style="{weight}"><td {td}>{r["i"]}</td><td {td}>{esc(r["title"])}{note}</td>'
                     f'<td {td}>{ICON.get(r["status"], "?")} {STATUS_KO.get(r["status"], r["status"])}</td>'
                     f'<td {td} style="width:20%">{bar(r["frac"], "#10b981" if r["status"] == "done" else "#3b82f6")}</td>'
