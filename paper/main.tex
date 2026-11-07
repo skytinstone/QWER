@@ -39,25 +39,25 @@ chain-of-thought inflation of GPTQ from \tbd{x}\% to \tbd{y}\%, lowering the cos
 
 A reasoning model answers a hard question by writing thousands of tokens before it writes the answer.
 DeepSeek-R1 and Qwen3 in thinking mode routinely produce 5k to 30k tokens per problem on competition
-mathematics~\citep{deepseek2025r1,qwen2025qwen3}, so their serving cost is dominated by autoregressive decoding,
+mathematics~\citep{deepseek2025r1,yang2025qwen3}, so their serving cost is dominated by autoregressive decoding,
 which is bound by memory bandwidth. Weight-only quantization addresses exactly this bottleneck: storing
 weights in four bits instead of sixteen cuts the bytes read per token by almost four, and kernels such as
-Marlin turn that into a 2.8$\times$ end-to-end speed-up in vLLM~\citep{frantar2024marlin,kwon2023vllm}.
+Marlin turn that into a 2.8$\times$ end-to-end speed-up in vLLM~\citep{frantar2025marlin,kwon2023vllm}.
 
 For reasoning models the saving is not as simple as it looks. Four-bit weight-only quantization with GPTQ or AWQ
-keeps accuracy within a few points of BF16~\citep{liu2025quanthurts}, but at three bits accuracy falls sharply,
+keeps accuracy within a few points of BF16~\citep{liu2025quantizationhurts}, but at three bits accuracy falls sharply,
 and the way it falls is telling: on DeepSeek-R1-Distill-Qwen-1.5B, three-bit AWQ lowers MATH-500 accuracy from
-85.6\% to 47.0\% while the mean chain of thought grows from 5.2k to 23.4k tokens~\citep{lotfi2026think}.
+85.6\% to 47.0\% while the mean chain of thought grows from 5.2k to 23.4k tokens~\citep{lotfi2026quantizedthinklonger}.
 More than half of the quantized failures reach the correct intermediate answer and then fail to commit to it.
-Even at four bits, where accuracy holds, outputs grow by 8--43\%, and on BBH the INT4 model takes longer
-end to end than BF16 despite faster kernels~\citep{ctir2026}. The number that a user experiences, the time to a
+Even at four bits, where accuracy holds, outputs grow by 5--43\%, and on BBH the INT4 model takes longer
+end to end than BF16 despite faster kernels~\citep{lian2026quantizationinflates}. The number that a user experiences, the time to a
 correct answer, can therefore get worse when the time per token gets better.
 
 Existing remedies act after quantization: a logit penalty on hesitation tokens at inference
-time~\citep{lotfi2026think}, or a diagnostic metric for the inflation~\citep{ctir2026}. Methods that quantize
+time~\citep{lotfi2026quantizedthinklonger}, or a diagnostic metric for the inflation~\citep{lian2026quantizationinflates}. Methods that quantize
 reasoning models more carefully focus on calibration data and long contexts: self-generated reasoning traces as
-calibration data~\citep{ayot2026}, long-prefix calibration~\citep{recap2026}, and layer-wise lookahead
-objectives~\citep{laquant2026}. None of them puts the length of reasoning into the quantization objective itself.
+calibration data~\citep{wang2026ayot}, long-prefix calibration~\citep{ruan2026recap}, and layer-wise lookahead
+objectives~\citep{choi2026laquant}. None of them puts the length of reasoning into the quantization objective itself.
 
 \begin{table}[t]
 \centering\small
@@ -80,7 +80,7 @@ QWER-E2E       & 2  & \tbd{} & \tbd{} & \tbd{} \\
 This paper asks how to quantize the weights of a reasoning model so that it stays both correct \emph{and}
 concise. Our answer starts from a simple observation: the token-level divergence between a quantized model and
 its full-precision teacher is concentrated at high-entropy positions, the branch points where the model decides
-whether to continue, revise or stop~\citep{lotfi2026think}. A reconstruction objective that treats every
+whether to continue, revise or stop~\citep{lotfi2026quantizedthinklonger}. A reconstruction objective that treats every
 calibration token equally spends most of its capacity on formulaic tokens whose outcome is never in doubt.
 Our contributions are:
 \begin{itemize}
@@ -119,33 +119,42 @@ Section~\ref{sec:discussion} states limitations. Proofs and full tables are in t
 \label{sec:related}
 
 \paragraph{Weight-only post-training quantization} GPTQ quantizes one column at a time and compensates the error
-with the inverse Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}; AWQ rescales salient
-channels before rounding~\citep{lin2024awq}. Incoherence processing and vector or trellis codes push the
+with the inverse Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}, an efficient form of
+Optimal Brain Surgeon~\citep{hassibi1993obs,frantar2022obc}; AWQ rescales salient channels before
+rounding~\citep{lin2024awq}, and OmniQuant learns clipping and equivalent transformations
+block by block~\citep{shao2024omniquant}. Incoherence processing and vector or trellis codes push the
 frontier to two bits: QuIP\#~\citep{tseng2024quipsharp}, AQLM~\citep{egiazarian2024aqlm} and
 QTIP~\citep{tseng2024qtip}, with PV-Tuning fine-tuning the codes end to end~\citep{malinovskii2024pvtuning}.
 Rotations remove outliers for weight and activation quantization~\citep{ashkboos2024quarot,liu2025spinquant}.
 GPTAQ calibrates each layer against the full-precision activations~\citep{li2025gptaq}, HIGGS relates layer-wise
 error to perplexity~\citep{malinovskii2025higgs}, and SliM-LLM allocates bits by
-salience~\citep{huang2025slimllm}. All of these measure success with perplexity and short zero-shot tasks.
+salience~\citep{huang2025slimllm}. These methods are evaluated mainly with perplexity and short zero-shot tasks,
+not with long generations.
 
-\paragraph{Quantization-aware training} EfficientQAT trains each block and then only the quantization step
+\paragraph{Quantization-aware training} LLM-QAT distills a quantized model on data generated by the
+full-precision model~\citep{liu2024llmqat} and BitDistiller combines QAT with self-distillation at sub-four
+bits~\citep{du2024bitdistiller}. EfficientQAT trains each block and then only the quantization step
 sizes~\citep{chen2025efficientqat}; ParetoQ finds a transition between two and three bits below which the
 representation is relearned rather than adjusted~\citep{liu2025paretoq}. We reuse the block-then-end-to-end
 structure of EfficientQAT for QWER-BT.
 
 \paragraph{Quantized reasoning models} An empirical study of quantized reasoning models found four-bit weights
-nearly lossless and three bits harmful, with harder tasks degrading more~\citep{liu2025quanthurts}. Later work
-showed that quantization lengthens chains of thought~\citep{lotfi2026think,ctir2026} and that errors concentrate
-at hesitation markers and cascade from the first wrong step~\citep{lotfi2026think,quantmeets2025}.
-Method papers calibrate on self-generated traces~\citep{ayot2026}, on long prefixes regenerated with the current
-quantizer~\citep{recap2026}, train layer-wise with a lookahead loss~\citep{laquant2026}, or combine distillation
-and reinforcement learning~\citep{reasoningqat2026}. ParoQuant targets reasoning models with rotations and is
-the strongest PTQ baseline reported in this line~\citep{paroquant2025}. QWER differs in putting the
+nearly lossless and three bits harmful, with harder tasks degrading more~\citep{liu2025quantizationhurts}, a
+pattern also reported for PTQ baselines on Ascend NPUs~\citep{luo2026ptqascend}. Later work
+showed that quantization lengthens chains of thought~\citep{lotfi2026quantizedthinklonger,lian2026quantizationinflates} and that errors concentrate
+at hesitation markers and cascade from the first wrong step~\citep{lotfi2026quantizedthinklonger,li2025quantizationmeetsreasoning}.
+Method papers calibrate on self-generated traces~\citep{wang2026ayot}, on long prefixes regenerated with the current
+quantizer~\citep{ruan2026recap}, train layer-wise with a lookahead loss~\citep{choi2026laquant}, or combine distillation
+and reinforcement learning~\citep{lv2026lowbitqatreasoning}. ParoQuant targets reasoning models with rotations and is
+the strongest PTQ baseline reported in this line~\citep{liang2026paroquant}. QWER differs in putting the
 \emph{decision} structure of reasoning (where the model branches, commits and hesitates) into the objective.
 
-\paragraph{Efficient reasoning} Under a fixed memory budget, a larger quantized model can outperform a smaller
-full-precision one, but four-bit models were never on the latency Pareto frontier because they generate more
-tokens~\citep{notallbits2025}. We adopt this end-to-end view and report cost per solved problem.
+\paragraph{Efficient reasoning} Reasoning models often spend far more tokens than a problem needs, a behaviour
+studied as overthinking~\citep{chen2025overthinking,sui2025stopoverthinking}, and the accuracy obtained from extra
+test-time compute depends on how that compute is spent~\citep{snell2025scaling}. Under a fixed memory budget, a
+larger quantized model can outperform a smaller full-precision one, but four-bit models were never on the latency
+Pareto frontier because they generate more tokens~\citep{kim2025notallbits}. We adopt this end-to-end view and report
+cost per solved problem.
 
 \paragraph{Scope} We quantize weights only; activations and the KV cache stay in BF16. KV-cache quantization is
 complementary and is studied separately in our earlier work on hybrid models~\citep{shin2026hybridquant}.
@@ -156,39 +165,45 @@ complementary and is studied separately in our earlier work on hybrid models~\ci
 
 \subsection{Layer-wise reconstruction}
 For a linear layer with weights $W\in\mathbb{R}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$ and calibration inputs
-$X=[x_1,\dots,x_n]$, post-training quantization chooses a quantized $\hat W$ that minimizes the output
-reconstruction error
+$X=[x_1,\dots,x_n]\in\mathbb{R}^{d_{\mathrm{in}}\times n}$, post-training quantization chooses $\hat W$ on the
+quantization grid to minimize the output reconstruction error
 \begin{equation}
-\min_{\hat W}\;\bigl\|WX-\hat WX\bigr\|_F^2 = \operatorname{tr}\!\bigl(\Delta H\Delta^\top\bigr),\quad
-H = 2XX^\top = 2\sum_{t=1}^{n}x_tx_t^\top,
+\mathcal{E}(\hat W)=\bigl\|WX-\hat WX\bigr\|_F^2=\tfrac12\operatorname{tr}\bigl(\Delta H\Delta^\top\bigr),
 \label{eq:recon}
 \end{equation}
-with $\Delta=W-\hat W$. GPTQ minimizes \eqref{eq:recon} greedily, column by column, using $H^{-1}$ to spread each
-column's rounding error over the columns not yet quantized~\citep{frantar2023gptq}. We use asymmetric uniform
-quantization with one scale and zero point per group of $g$ input channels,
+where $\Delta=W-\hat W$ and $H=2XX^\top=2\sum_{t=1}^{n}x_tx_t^\top$ is the Hessian of $\mathcal{E}$ with respect to
+each row of $\hat W$. Following Optimal Brain Surgeon~\citep{hassibi1993obs} and Optimal Brain
+Compression~\citep{frantar2022obc}, GPTQ minimizes \eqref{eq:recon} greedily, column by column, using $H^{-1}$ to
+spread each column's rounding error over the columns not yet quantized~\citep{frantar2023gptq}. We use asymmetric
+uniform quantization with one scale and zero point per group of $g$ consecutive input channels,
 \begin{equation}
-Q_b(w)=s\bigl(\operatorname{clamp}(\lfloor w/s\rceil+z,0,2^b-1)-z\bigr),\quad
-s=\frac{\max w-\min w}{2^b-1}.
+\begin{gathered}
+Q_b(w)=s\bigl(\operatorname{clamp}(\lfloor w/s\rceil+z,\,0,\,2^b-1)-z\bigr),\\
+s=\frac{w_{\max}-w_{\min}}{2^b-1},\qquad z=\lfloor -w_{\min}/s\rceil,
+\end{gathered}
 \label{eq:quantizer}
 \end{equation}
+where $w_{\max}=\max(\max_i w_i,0)$ and $w_{\min}=\min(\min_i w_i,0)$ over the group, so that zero is exactly
+representable, and $\lfloor\cdot\rceil$ rounds to the nearest integer.
 
 \subsection{The cost of a reasoning answer}
 Decoding reads every weight once per generated token, so at batch size one the time per token is approximately
-$\tau(b)\approx(\frac{b}{8}N_w + M_{\mathrm{KV}})/\mathrm{BW}$ for $N_w$ weights at $b$ bits and memory bandwidth
-$\mathrm{BW}$. The time to answer a question is $T_{\mathrm{out}}\,\tau(b)$, where $T_{\mathrm{out}}$ is the number
-of generated tokens. Quantization lowers $\tau$ but can raise $T_{\mathrm{out}}$; the product is what matters.
+$\tau(b)\approx(\frac{b}{8}N_w+M_{\mathrm{KV}})/\mathrm{BW}$ for $N_w$ weights at $b$ bits, $M_{\mathrm{KV}}$
+bytes of KV cache read per token and memory bandwidth $\mathrm{BW}$ (scales and zero points add
+$32/g$ bits per weight and are omitted here). The time to answer a question is $T_{\mathrm{out}}\,\tau(b)$, where
+$T_{\mathrm{out}}$ is the number of generated tokens. Quantization lowers $\tau$ but can raise $T_{\mathrm{out}}$; the product is what matters.
 The KV cache makes this worse for long reasoning: for Qwen3-4B at four bits the weights take 2.49\,GB while the KV
-cache of a 30k-token generation takes 4.12\,GB~\citep{notallbits2025}, so every extra token also costs memory.
+cache of a 30k-token generation takes 4.12\,GB~\citep{kim2025notallbits}, so every extra token also costs memory.
 
 % ============================================================================
 \section{Method}
 \label{sec:method}
 
-\subsection{Entropy-weighted reconstruction (QWER-PTQ)}
+\subsection{Entropy-weighted reconstruction}
 \label{sec:ptq}
 Let $p_t=p^{\mathrm{FP}}(\cdot\mid x_{<t})$ be the next-token distribution of the full-precision model at
 position $t$ of a calibration sequence and $\Hfp_t=-\sum_v p_t(v)\log p_t(v)$ its entropy. QWER-PTQ replaces the
-Hessian of \eqref{eq:recon} by
+Hessian $H$ of \eqref{eq:recon} by
 \begin{equation}
 H_w = \frac{2}{\sum_t w_t}\sum_t w_t\,x_tx_t^\top,\qquad
 w_t = 1+\alpha\,\frac{\Hfp_t}{\overline{\Hfp}},
@@ -203,23 +218,31 @@ from the teacher is governed by the Fisher information of the softmax:
 
 \begin{proposition}[Logit perturbation cost]
 \label{prop:fisher}
-Let $p=\operatorname{softmax}(z)$ and $p'=\operatorname{softmax}(z+\delta)$. Then
-$\KL(p\,\|\,p')=\tfrac12\,\delta^\top F\delta+O(\|\delta\|^3)$ with $F=\operatorname{diag}(p)-pp^\top$, and
-$\operatorname{tr}F = 1-\|p\|_2^2$, which is $0$ for a one-hot $p$ and maximal for the uniform distribution.
+Let $p=\operatorname{softmax}(z)$ and $p'=\operatorname{softmax}(z+\delta)$ for $z,\delta\in\mathbb{R}^V$. Then
+\begin{equation*}
+\KL(p\,\|\,p')=\tfrac12\,\delta^\top F\delta+O(\|\delta\|^3),\qquad F=\operatorname{diag}(p)-pp^\top,
+\end{equation*}
+and $\operatorname{tr}F=1-\|p\|_2^2$, which is $0$ for a one-hot $p$ and maximal, $1-1/V$, for the uniform
+distribution.
 \end{proposition}
 
-For isotropic logit perturbations, the expected divergence is proportional to $1-\|p_t\|_2^2$, a monotone
-proxy of how undecided the model is; entropy is a smoother measure of the same quantity and correlates with the
-measured token-level KL of quantized reasoning models at Spearman $\rho=0.92$~\citep{lotfi2026think}.
-Weighting \eqref{eq:recon} by $w_t$ therefore spends the reconstruction budget where an error can change the
-next decision, which in a reasoning trace means the branch points that decide whether the model continues,
-revises or stops. Algorithm~\ref{alg:qwerptq} summarizes the procedure.
+If $\delta_t$ has zero mean and covariance $\sigma^2I$, the expected divergence is
+$\tfrac12\sigma^2(1-\|p_t\|_2^2)$. The factor $1-\|p_t\|_2^2$ is the order-2 Tsallis entropy of $p_t$, which, like
+the Shannon entropy $\Hfp_t$, is zero for a decided model and grows as probability spreads; we use the Shannon
+entropy because it is the quantity measured to correlate with the token-level KL of quantized reasoning models
+(Spearman $\rho=0.92$~\citep{lotfi2026quantizedthinklonger}), and compare both in the ablations. The weight $w_t$ attributes the
+output error at position $t$ to the layer inputs at the same position, a heuristic, since an error at $t$ also
+reaches later positions through attention. Weighting \eqref{eq:recon} by $w_t$ therefore spends the
+reconstruction budget where an error can change the next decision, which in a reasoning trace means the branch
+points that decide whether the model continues, revises or stops. Algorithm~\ref{alg:qwerptq} summarizes the
+procedure.
 
 \begin{algorithm}[t]
 \caption{QWER-PTQ}
 \label{alg:qwerptq}
 \small
-\KwIn{FP model with decoder layers $1..L$; calibration windows $\mathcal{X}$; bit-width $b$, group $g$, $\alpha$}
+\KwIn{FP model with decoder layers $1,\dots,L$; calibration windows $\mathcal{X}$; bit-width $b$; group size $g$; $\alpha$}
+\KwOut{model with all linear layers of every block quantized to $b$ bits}
 compute $\Hfp_t$ for every position of $\mathcal{X}$ with the FP model; $w_t\leftarrow 1+\alpha\Hfp_t/\overline{\Hfp}$\;
 \For{$\ell=1$ \KwTo $L$}{
   run the model on $\mathcal{X}$ up to layer $\ell$ (layers $<\ell$ already quantized)\;
@@ -231,50 +254,60 @@ compute $\Hfp_t$ for every position of $\mathcal{X}$ with the FP model; $w_t\lef
 }
 \end{algorithm}
 
-\subsection{Commit and hesitation matching (QWER-BT)}
+\subsection{Commit and hesitation matching}
 \label{sec:bt}
-With a training budget we follow the two-stage structure of EfficientQAT~\citep{chen2025efficientqat}: each
-block is trained to reconstruct its full-precision output with the token weights $w_t$, then the quantization
-step sizes are trained end to end with
+With a training budget (QWER-BT) we follow the two-stage structure of EfficientQAT~\citep{chen2025efficientqat}:
+each block is trained to reconstruct its full-precision output with the token weights $w_t$, then the
+quantization step sizes are trained end to end with
 \begin{equation}
-\mathcal{L}_{\mathrm{BT}}=\sum_t w_t\,\KL\bigl(p^{\mathrm{FP}}_t\,\|\,p^{Q}_t\bigr)
-+\lambda\sum_t\Bigl[\BKL\bigl(\pi^{C,\mathrm{FP}}_t\,\|\,\pi^{C,Q}_t\bigr)+\BKL\bigl(\pi^{M,\mathrm{FP}}_t\,\|\,\pi^{M,Q}_t\bigr)\Bigr],
+\begin{split}
+\mathcal{L}_{\mathrm{BT}}={}&\sum_t w_t\,\KL\bigl(p^{\mathrm{FP}}_t\,\|\,p^{Q}_t\bigr)\\
+&+\lambda\sum_t\Bigl[\BKL\bigl(\pi^{C,\mathrm{FP}}_t\,\|\,\pi^{C,Q}_t\bigr)\\
+&\qquad\quad+\BKL\bigl(\pi^{M,\mathrm{FP}}_t\,\|\,\pi^{M,Q}_t\bigr)\Bigr],
+\end{split}
 \label{eq:bt}
 \end{equation}
-where $\pi^{C}_t=\sum_{v\in C}p_t(v)$ is the probability of a commit token ($C$: \texttt{</think>}, end of
-sequence, the first token of \texttt{\textbackslash boxed}), $\pi^{M}_t$ the probability of a hesitation marker
-($M$: ``Wait'', ``But'', ``Alternatively'', \dots), and $\BKL(a\|b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$.
+where $p^{Q}_t$ is the next-token distribution of the quantized model, $\pi^{C}_t=\sum_{v\in C}p_t(v)$ the
+probability of a commit token ($C$: \texttt{</think>}, end of sequence, the first token of
+\texttt{\textbackslash boxed}), $\pi^{M}_t=\sum_{v\in M}p_t(v)$ the probability of a hesitation marker
+($M$: ``Wait'', ``But'', ``Alternatively'', \dots), $\lambda\ge0$ a weight, and
+$\BKL(a\|b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ the KL divergence between Bernoulli distributions.
 The full-vocabulary KL dilutes these two binary decisions over a vocabulary of $1.5\times10^5$ tokens; the
-Bernoulli terms match their hazard directly. Unlike an inference-time penalty~\citep{lotfi2026think}, which
+Bernoulli terms match their hazard directly. Unlike an inference-time penalty~\citep{lotfi2026quantizedthinklonger}, which
 also shortens the BF16 model, \eqref{eq:bt} preserves the teacher's length distribution.
 
-\subsection{On-policy prefix distillation (QWER-E2E)}
+\subsection{On-policy prefix distillation}
 \label{sec:e2e}
-At two bits the representation must be relearned~\citep{liu2025paretoq}, and a model trained only on teacher
-prefixes never sees the prefixes it produces itself, such as a hesitation loop. QWER-E2E draws a fraction
-$\rho$ of training prefixes from the current quantized model and distills the teacher on them,
+At two bits the representation must be relearned~\citep{liu2025paretoq}, and a model distilled~\citep{hinton2015kd}
+only on teacher prefixes never sees the prefixes it produces itself, such as a hesitation loop; this is the
+exposure bias of teacher forcing~\citep{bengio2015scheduled}. QWER-E2E builds each training prefix from the
+current quantized model with probability $\rho$ and from the teacher otherwise (distribution $\mathcal{D}_\rho$,
+re-sampled every $K$ steps, no gradient through sampling), and distills the teacher on it,
 \begin{equation}
-\mathcal{L}_{\mathrm{E2E}}=\mathbb{E}_{x_{<t}\sim\rho\,p^{Q}+(1-\rho)\,p^{\mathrm{FP}}}\;
-\KL\bigl(p^{\mathrm{FP}}(\cdot\mid x_{<t})\,\|\,p^{Q}(\cdot\mid x_{<t})\bigr),
+\mathcal{L}_{\mathrm{E2E}}=\mathbb{E}_{x_{<t}\sim\mathcal{D}_\rho}\,
+\KL\bigl(p^{\mathrm{FP}}(\cdot\mid x_{<t})\,\big\|\,p^{Q}(\cdot\mid x_{<t})\bigr),
 \label{eq:e2e}
 \end{equation}
 in the spirit of on-policy distillation~\citep{agarwal2024gkd} and of the dynamic prefixes of
-RECAP~\citep{recap2026}, applied to weight-only quantization.
+RECAP~\citep{ruan2026recap}, applied to weight-only quantization.
 
 \subsection{Metrics}
 \label{sec:metrics}
 Accuracy is pass@1 averaged over $k$ samples per problem. For output length we report the mean, median and 90th
 percentile of generated tokens, the truncation rate at the generation budget, and the chain-of-thought inflation
-ratio~\citep{ctir2026}
+ratio~\citep{lian2026quantizationinflates}
 \begin{equation}
 \CTIR = \bar T_{\mathrm{out}}^{Q}/\bar T_{\mathrm{out}}^{\mathrm{FP}}-1 .
 \label{eq:ctir}
 \end{equation}
-Combining length with measured decoding speed $r$ (tokens/s at batch one) and weight memory $M_w$, we define
+where $\bar T_{\mathrm{out}}$ is the mean number of generated tokens over all samples. Combining length with
+measured decoding speed $r$ (tokens/s at batch one) and weight memory $M_w$ (GiB), we define, over all samples
+$i$ with $T_i$ generated tokens,
 \begin{equation}
-\mathrm{TPS}=\frac{\sum_i T_i}{\sum_i\mathbf{1}[\text{correct}_i]},\qquad
-\mathrm{CPS}=\frac{\mathrm{TPS}}{r},\qquad
-\mathrm{CPS}_{M}=M_w\cdot\mathrm{CPS},
+\begin{aligned}
+\mathrm{TPS}&=\frac{\sum_i T_i}{\sum_i\mathbf{1}[\text{sample $i$ correct}]},\\
+\mathrm{CPS}&=\mathrm{TPS}/r,\qquad \mathrm{CPS}_{M}=M_w\cdot\mathrm{CPS},
+\end{aligned}
 \label{eq:cps}
 \end{equation}
 the tokens, seconds and GiB$\cdot$s spent per correct answer. Truncated generations count towards the cost.
@@ -284,21 +317,24 @@ the tokens, seconds and GiB$\cdot$s spent per correct answer. Truncated generati
 \label{sec:setup}
 
 \paragraph{Models} \tbd{Qwen3-4B-Thinking-2507} as the main model, with DeepSeek-R1-Distill-Qwen
-\tbd{1.5B/7B/14B} for scale~\citep{qwen2025qwen3,deepseek2025r1}.
+\tbd{1.5B/7B/14B} for scale~\citep{yang2025qwen3,deepseek2025r1}.
 
 \paragraph{Benchmarks and sampling} MATH-500~\citep{lightman2024verify,hendrycks2021math} (one sample per
-problem), AIME 2024 and AIME 2025 (eight samples per problem), temperature 0.6, top-$p$ 0.95, top-$k$ 20, at most
-32,768 generated tokens, prompt ``Please reason step by step, and put your final answer within
-\texttt{\textbackslash boxed\{\}}.'' Answers are checked with math-verify.
+problem), AIME 2024 and AIME 2025~\citep{maa_aime} (30 problems each, eight samples per problem), temperature
+0.6, top-$p$ 0.95, top-$k$ 20, at most 32,768 generated tokens, prompt ``Please reason step by step, and put your
+final answer within \texttt{\textbackslash boxed\{\}}.'' The last boxed expression is compared with the reference
+answer by math-verify~\citep{mathverify}.
 
 \paragraph{Calibration} The BF16 model solves 512 problems from OpenR1-Math~\citep{openr1}; 128 windows of
 2,048 tokens are drawn uniformly from the concatenated traces, so calibration covers late positions of long
 chains of thought. Every method, including the baselines, uses the same windows.
 
 \paragraph{Baselines and grid} RTN, GPTQ and QWER-PTQ ($\alpha=\tbd{2}$) at W4 ($g=128$), W3 ($g=128$) and
-W2 ($g=64$); QWER-BT and QWER-E2E at \tbd{bits}. Accuracy is measured with fake-quantized weights (exact for
-uniform weight-only quantization); speed is measured with packed GPTQ checkpoints of the same bit-width and group
-size in vLLM.
+W2 ($g=64$); QWER-BT and QWER-E2E at \tbd{bits}. Accuracy is measured with fake-quantized weights, i.e.\ the
+dequantized values of \eqref{eq:quantizer} stored in BF16, which matches a packed weight-only kernel up to the
+BF16 rounding of the dequantized weights; speed is measured with packed GPTQ checkpoints of the same bit-width and
+group size in vLLM~\citep{kwon2023vllm} with Hugging Face Transformers~\citep{wolf2020transformers} for
+quantization.
 
 \stageblock{env-main}{hardware and software table}
 \stageblock{calib_traces-main}{calibration trace statistics and length histogram}
@@ -363,9 +399,11 @@ more efficient LLM inference in general.
 
 \section*{Reproducibility and Data Availability}
 All configurations, raw results and the scripts that regenerate every table and figure are available at
-\url{https://github.com/skytinstone/QWER}. The whole pipeline runs with
-\texttt{python -m qwer.pipeline --config configs/<name>.json}; every table and figure in Sections~\ref{sec:setup}
-to~\ref{sec:analysis} is written by the stage that produces it. All datasets used are public (MATH-500, AIME
+\url{https://github.com/skytinstone/QWER}. The whole pipeline runs from the single notebook
+\texttt{QWER.ipynb}, or with
+\begin{center}\small\texttt{python -m qwer.pipeline --config configs/<name>.json}\end{center}
+and every table and figure in Sections~\ref{sec:setup} to~\ref{sec:analysis} is written by the stage that
+produces it. All datasets used are public (MATH-500, AIME
 2024/2025, OpenR1-Math). The author declares no conflict of interest and no external funding.
 
 \bibliographystyle{plainnat}
@@ -389,13 +427,19 @@ Finally $\operatorname{tr}(\operatorname{diag}(p)-pp^\top)=\sum_vp_v-\sum_vp_v^2
 Symbol & Meaning \\
 \midrule
 $W,\hat W,\Delta$ & full-precision and quantized weights, $\Delta=W-\hat W$ \\
+$X,\,x_t$ & calibration inputs of a linear layer, input at position $t$ \\
 $H,\,H_w$ & GPTQ Hessian and entropy-weighted Hessian, Eqs.~\eqref{eq:recon}, \eqref{eq:hw} \\
 $Q_b(\cdot),\,g$ & $b$-bit group quantizer and group size, Eq.~\eqref{eq:quantizer} \\
-$p_t,\,\Hfp_t$ & next-token distribution of the FP model and its entropy \\
+$s,\,z$ & scale and zero point of a group \\
+$N_w,\,M_{\mathrm{KV}},\,\mathrm{BW}$ & number of weights, KV bytes read per token, memory bandwidth \\
+$p_t,\,p^{Q}_t$ & next-token distribution of the FP and of the quantized model \\
+$\lambda$ & weight of the commit/hesitation terms, Eq.~\eqref{eq:bt} \\
+$r,\,M_w$ & decoding speed at batch one (tokens/s), weight memory (GiB) \\
+$\Hfp_t,\,\overline{\Hfp}$ & entropy of $p_t$ and its mean over the calibration set \\
 $w_t,\,\alpha$ & token weight and its strength \\
 $C,\,M$ & commit and hesitation token sets \\
 $\pi^{C}_t,\,\pi^{M}_t$ & probability mass on $C$ and $M$ \\
-$\rho$ & fraction of on-policy prefixes, Eq.~\eqref{eq:e2e} \\
+$\rho,\,\mathcal{D}_\rho$ & fraction of on-policy prefixes and the resulting prefix distribution, Eq.~\eqref{eq:e2e} \\
 $T_{\mathrm{out}}$ & generated tokens per problem \\
 $\CTIR$, TPS, CPS & inflation ratio, tokens / seconds per solved problem, Eqs.~\eqref{eq:ctir}, \eqref{eq:cps} \\
 \bottomrule

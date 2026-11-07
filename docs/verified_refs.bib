@@ -1,0 +1,394 @@
+% =====================================================================
+% verified_refs.bib -- generated 2026-11-08
+% Source of truth: arXiv API (export.arxiv.org, = arxiv.org/abs/<id>
+% metadata): title, full author list in arXiv order, first-version year.
+% Venues: from the arXiv Comments / Journal-ref field, or confirmed via
+% proceedings pages (NeurIPS/ICML/ICLR/ACL Anthology/PPoPP) by web search.
+%
+% ITEMS NOT FULLY VERIFIED
+%   - None of the 38 arXiv IDs failed: all resolved and metadata is exact.
+%   - du2024bitdistiller: venue "ACL 2024 (main)" taken from an author's
+%     publication page; the ACL Anthology entry itself was not seen.
+%   - lightman2024verify: venue ICLR 2024 confirmed only via ML Anthology
+%     (iclr.cc / OpenReview page not opened).
+%   - liang2026paroquant: ICLR 2026 stated only in the arXiv Comments field.
+%   - maa_aime: maa.org returned HTTP 403 to automated fetches; the URL
+%     points at the MAA AMC program page found by search, and the AoPS wiki
+%     (also 403 to curl) is the usual public archive of the problems.
+%     Please open both in a browser before final submission.
+%   - "arXiv only" (no venue found / none listed on arXiv): 2606.00206,
+%     2606.25519, 2505.11574, 2605.08755, 2601.14888, 2610.15259,
+%     2608.01078, 2510.10964, 2602.17693, Qwen3 (2505.09388).
+%
+% NOTE: deepseek2025r1 keeps the full arXiv author list (DeepSeek-AI +
+% ~200 names; arXiv itself lists "Shengfeng Ye" and "Yanhong Xu" twice).
+% Consider replacing with author = {{DeepSeek-AI}} for readability.
+% =====================================================================
+
+@misc{mathverify,
+  title = {{Math-Verify}},
+  author = {{Hugging Face}},
+  year = {2025},
+  howpublished = {\url{https://github.com/huggingface/Math-Verify}},
+  note = {GitHub repository}
+}
+
+@misc{openr1,
+  title = {{Open R1}: Fully Open Reproduction of {DeepSeek-R1}},
+  author = {{Hugging Face}},
+  year = {2025},
+  howpublished = {\url{https://github.com/huggingface/open-r1}},
+  note = {GitHub repository}
+}
+
+@misc{maa_aime,
+  title = {{American Invitational Mathematics Examination (AIME)}},
+  author = {{Mathematical Association of America}},
+  howpublished = {\url{https://maa.org/student-programs/amc/}},
+  note = {Problems also archived at \url{https://artofproblemsolving.com/wiki/index.php/AIME_Problems_and_Solutions}}
+}
+
+@inproceedings{frantar2023gptq,
+  title = {{GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers}},
+  author = {Elias Frantar and Saleh Ashkboos and Torsten Hoefler and Dan Alistarh},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2023},
+  note = {arXiv:2210.17323 (first version 2022)},
+  url = {https://arxiv.org/abs/2210.17323}
+}
+
+@inproceedings{lin2024awq,
+  title = {{AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration}},
+  author = {Ji Lin and Jiaming Tang and Haotian Tang and Shang Yang and Wei-Ming Chen and Wei-Chen Wang and Guangxuan Xiao and Xingyu Dang and Chuang Gan and Song Han},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year = {2024},
+  note = {arXiv:2306.00978 (first version 2023)},
+  url = {https://arxiv.org/abs/2306.00978}
+}
+
+@inproceedings{tseng2024quipsharp,
+  title = {{QuIP\#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks}},
+  author = {Albert Tseng and Jerry Chee and Qingyao Sun and Volodymyr Kuleshov and De Sa, Christopher},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year = {2024},
+  note = {arXiv:2402.04396 (first version 2024)},
+  url = {https://arxiv.org/abs/2402.04396}
+}
+
+@inproceedings{tseng2024qtip,
+  title = {{QTIP: Quantization with Trellises and Incoherence Processing}},
+  author = {Albert Tseng and Qingyao Sun and David Hou and De Sa, Christopher},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2024},
+  note = {arXiv:2406.11235 (first version 2024)},
+  url = {https://arxiv.org/abs/2406.11235}
+}
+
+@inproceedings{egiazarian2024aqlm,
+  title = {{Extreme Compression of Large Language Models via Additive Quantization}},
+  author = {Vage Egiazarian and Andrei Panferov and Denis Kuznedelev and Elias Frantar and Artem Babenko and Dan Alistarh},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year = {2024},
+  note = {arXiv:2401.06118 (first version 2024)},
+  url = {https://arxiv.org/abs/2401.06118}
+}
+
+@inproceedings{malinovskii2024pvtuning,
+  title = {{PV-Tuning: Beyond Straight-Through Estimation for Extreme LLM Compression}},
+  author = {Vladimir Malinovskii and Denis Mazur and Ivan Ilin and Denis Kuznedelev and Konstantin Burlachenko and Kai Yi and Dan Alistarh and Peter Richtarik},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2024},
+  note = {arXiv:2405.14852 (first version 2024)},
+  url = {https://arxiv.org/abs/2405.14852}
+}
+
+@inproceedings{chen2025efficientqat,
+  title = {{EfficientQAT: Efficient Quantization-Aware Training for Large Language Models}},
+  author = {Mengzhao Chen and Wenqi Shao and Peng Xu and Jiahao Wang and Peng Gao and Kaipeng Zhang and Ping Luo},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2025},
+  note = {arXiv:2407.11062 (first version 2024)},
+  url = {https://arxiv.org/abs/2407.11062}
+}
+
+@inproceedings{liu2025paretoq,
+  title = {{ParetoQ: Improving Scaling Laws in Extremely Low-bit LLM Quantization}},
+  author = {Zechun Liu and Changsheng Zhao and Hanxian Huang and Sijia Chen and Jing Zhang and Jiawei Zhao and Scott Roy and Lisa Jin and Yunyang Xiong and Yangyang Shi and Lin Xiao and Yuandong Tian and Bilge Soran and Raghuraman Krishnamoorthi and Tijmen Blankevoort and Vikas Chandra},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2025},
+  note = {arXiv:2502.02631 (first version 2025)},
+  url = {https://arxiv.org/abs/2502.02631}
+}
+
+@inproceedings{ashkboos2024quarot,
+  title = {{QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs}},
+  author = {Saleh Ashkboos and Amirkeivan Mohtashami and Maximilian L. Croci and Bo Li and Pashmina Cameron and Martin Jaggi and Dan Alistarh and Torsten Hoefler and James Hensman},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2024},
+  note = {arXiv:2404.00456 (first version 2024)},
+  url = {https://arxiv.org/abs/2404.00456}
+}
+
+@inproceedings{liu2025spinquant,
+  title = {{SpinQuant: LLM quantization with learned rotations}},
+  author = {Zechun Liu and Changsheng Zhao and Igor Fedorov and Bilge Soran and Dhruv Choudhary and Raghuraman Krishnamoorthi and Vikas Chandra and Yuandong Tian and Tijmen Blankevoort},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  note = {arXiv:2405.16406 (first version 2024)},
+  url = {https://arxiv.org/abs/2405.16406}
+}
+
+@inproceedings{li2025gptaq,
+  title = {{GPTAQ: Efficient Finetuning-Free Quantization for Asymmetric Calibration}},
+  author = {Yuhang Li and Ruokai Yin and Donghyun Lee and Shiting Xiao and Priyadarshini Panda},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year = {2025},
+  note = {arXiv:2504.02692 (first version 2025)},
+  url = {https://arxiv.org/abs/2504.02692}
+}
+
+@inproceedings{malinovskii2025higgs,
+  title = {{Pushing the Limits of Large Language Model Quantization via the Linearity Theorem}},
+  author = {Vladimir Malinovskii and Andrei Panferov and Ivan Ilin and Han Guo and Peter Richt{\'a}rik and Dan Alistarh},
+  booktitle = {Proceedings of the Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics (NAACL)},
+  year = {2025},
+  note = {NAACL proceedings title: ``HIGGS: Pushing the Limits of Large Language Model Quantization via the Linearity Theorem''; arXiv:2411.17525 (first version 2024)},
+  url = {https://arxiv.org/abs/2411.17525}
+}
+
+@inproceedings{huang2025slimllm,
+  title = {{SliM-LLM: Salience-Driven Mixed-Precision Quantization for Large Language Models}},
+  author = {Wei Huang and Haotong Qin and Yangdong Liu and Yawei Li and Qinshuo Liu and Xianglong Liu and Luca Benini and Michele Magno and Shiming Zhang and Xiaojuan Qi},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year = {2025},
+  note = {arXiv:2405.14917 (first version 2024)},
+  url = {https://arxiv.org/abs/2405.14917}
+}
+
+@inproceedings{frantar2025marlin,
+  title = {{MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models}},
+  author = {Elias Frantar and Roberto L. Castro and Jiale Chen and Torsten Hoefler and Dan Alistarh},
+  booktitle = {Proceedings of the ACM SIGPLAN Annual Symposium on Principles and Practice of Parallel Programming (PPoPP)},
+  year = {2025},
+  note = {DOI 10.1145/3710848.3710871; arXiv:2408.11743 (first version 2024)},
+  url = {https://arxiv.org/abs/2408.11743}
+}
+
+@inproceedings{shao2024omniquant,
+  title = {{OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models}},
+  author = {Wenqi Shao and Mengzhao Chen and Zhaoyang Zhang and Peng Xu and Lirui Zhao and Zhiqian Li and Kaipeng Zhang and Peng Gao and Yu Qiao and Ping Luo},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  note = {arXiv:2308.13137 (first version 2023)},
+  url = {https://arxiv.org/abs/2308.13137}
+}
+
+@inproceedings{frantar2022obc,
+  title = {{Optimal Brain Compression: A Framework for Accurate Post-Training Quantization and Pruning}},
+  author = {Elias Frantar and Sidak Pal Singh and Dan Alistarh},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year = {2022},
+  note = {arXiv:2208.11580 (first version 2022)},
+  url = {https://arxiv.org/abs/2208.11580}
+}
+
+@inproceedings{liu2024llmqat,
+  title = {{LLM-QAT: Data-Free Quantization Aware Training for Large Language Models}},
+  author = {Zechun Liu and Barlas Oguz and Changsheng Zhao and Ernie Chang and Pierre Stock and Yashar Mehdad and Yangyang Shi and Raghuraman Krishnamoorthi and Vikas Chandra},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year = {2024},
+  note = {arXiv:2305.17888 (first version 2023)},
+  url = {https://arxiv.org/abs/2305.17888}
+}
+
+@inproceedings{du2024bitdistiller,
+  title = {{BitDistiller: Unleashing the Potential of Sub-4-Bit LLMs via Self-Distillation}},
+  author = {Dayou Du and Yijia Zhang and Shijie Cao and Jiaqi Guo and Ting Cao and Xiaowen Chu and Ningyi Xu},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2024},
+  note = {arXiv:2402.10631 (first version 2024)},
+  url = {https://arxiv.org/abs/2402.10631}
+}
+
+@inproceedings{liu2025quantizationhurts,
+  title = {{Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models}},
+  author = {Ruikang Liu and Yuxuan Sun and Manyi Zhang and Haoli Bai and Xianzhi Yu and Tiezheng Yu and Chun Yuan and Lu Hou},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year = {2025},
+  note = {arXiv:2504.04823 (first version 2025)},
+  url = {https://arxiv.org/abs/2504.04823}
+}
+
+@article{lotfi2026quantizedthinklonger,
+  title = {{Quantized Reasoning Models Think They Need to Think Longer, but They Do Not}},
+  author = {Sanae Lotfi and Polina Kirichenko and Steven Li and Zechun Liu},
+  journal = {arXiv preprint arXiv:2606.00206},
+  year = {2026},
+  note = {arXiv:2606.00206},
+  url = {https://arxiv.org/abs/2606.00206}
+}
+
+@article{lian2026quantizationinflates,
+  title = {{Quantization Inflates Reasoning: Token Inflation as a Hidden Cost of Low-Bit Reasoning Models}},
+  author = {Xinyu Lian and Walid Krichene and Beichen Huang and Masahiro Tanaka and Olatunji Ruwase and Li Zhang and Minjia Zhang},
+  journal = {arXiv preprint arXiv:2606.25519},
+  year = {2026},
+  note = {arXiv:2606.25519},
+  url = {https://arxiv.org/abs/2606.25519}
+}
+
+@article{li2025quantizationmeetsreasoning,
+  title = {{Quantization Meets Reasoning: Exploring and Mitigating Degradation of Low-Bit LLMs in Mathematical Reasoning}},
+  author = {Zhen Li and Yupeng Su and Songmiao Wang and Runming Yang and Congkai Xie and Aofan Liu and Ming Li and Jiannong Cao and Yuan Xie and Ngai Wong and Hongxia Yang},
+  journal = {arXiv preprint arXiv:2505.11574},
+  year = {2025},
+  note = {arXiv:2505.11574},
+  url = {https://arxiv.org/abs/2505.11574}
+}
+
+@article{choi2026laquant,
+  title = {{LAQuant: A Simple Overhead-free Large Reasoning Model Quantization by Layer-wise Lookahead Loss}},
+  author = {Euntae Choi and Sumin Song and Sungjoo Yoo},
+  journal = {arXiv preprint arXiv:2605.08755},
+  year = {2026},
+  note = {arXiv:2605.08755},
+  url = {https://arxiv.org/abs/2605.08755}
+}
+
+@article{lv2026lowbitqatreasoning,
+  title = {{What Makes Low-Bit Quantization-Aware Training Work for Reasoning LLMs? A Systematic Study}},
+  author = {Keyu Lv and Manyi Zhang and Xiaobo Xia and Jingchen Ni and Shannan Yan and Xianzhi Yu and Lu Hou and Chun Yuan and Haoli Bai},
+  journal = {arXiv preprint arXiv:2601.14888},
+  year = {2026},
+  note = {arXiv:2601.14888},
+  url = {https://arxiv.org/abs/2601.14888}
+}
+
+@article{ruan2026recap,
+  title = {{RECAP: Calibrating Low-Bit Reasoning Models on the History They Read}},
+  author = {Chi Ruan and Yujie Chen and Zixiang Zhao and Jingcai Guo and Haotong Qin},
+  journal = {arXiv preprint arXiv:2610.15259},
+  year = {2026},
+  note = {arXiv:2610.15259},
+  url = {https://arxiv.org/abs/2610.15259}
+}
+
+@article{wang2026ayot,
+  title = {{Attend to Your Own Thoughts: Breaking the Barrier for Post-Training Quantization of Reasoning LLMs through the Lens of 1.58-Bit Quantization}},
+  author = {Shigeng Wang and Chao Li and Yangyuxuan Kang and Jiawei Fan and Anbang Yao},
+  journal = {arXiv preprint arXiv:2608.01078},
+  year = {2026},
+  note = {arXiv:2608.01078},
+  url = {https://arxiv.org/abs/2608.01078}
+}
+
+@article{kim2025notallbits,
+  title = {{Not All Bits Are Equal: Scale-Dependent Memory Optimization Strategies for Reasoning Models}},
+  author = {Junhyuck Kim and Ethan Ewer and Taehong Moon and Jongho Park and Dimitris Papailiopoulos},
+  journal = {arXiv preprint arXiv:2510.10964},
+  year = {2025},
+  note = {arXiv:2510.10964},
+  url = {https://arxiv.org/abs/2510.10964}
+}
+
+@inproceedings{liang2026paroquant,
+  title = {{ParoQuant: Pairwise Rotation Quantization for Efficient Reasoning LLM Inference}},
+  author = {Yesheng Liang and Haisheng Chen and Zihan Zhang and Song Han and Zhijian Liu},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2026},
+  note = {venue per arXiv Comments field; arXiv:2511.10645 (first version 2025)},
+  url = {https://arxiv.org/abs/2511.10645}
+}
+
+@article{luo2026ptqascend,
+  title = {{A Case Study of Selected PTQ Baselines for Reasoning LLMs on Ascend NPU}},
+  author = {Yuchen Luo and Fangyue Zhu and Ruining Zhou and Mingzhe Huang and Jian Zhu and Fanyu Fan and Wei Shao},
+  journal = {arXiv preprint arXiv:2602.17693},
+  year = {2026},
+  note = {arXiv:2602.17693},
+  url = {https://arxiv.org/abs/2602.17693}
+}
+
+@article{deepseek2025r1,
+  title = {{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}},
+  author = {{DeepSeek-AI} and Daya Guo and Dejian Yang and Haowei Zhang and Junxiao Song and Peiyi Wang and Qihao Zhu and Runxin Xu and Ruoyu Zhang and Shirong Ma and Xiao Bi and Xiaokang Zhang and Xingkai Yu and Yu Wu and Z. F. Wu and Zhibin Gou and Zhihong Shao and Zhuoshu Li and Ziyi Gao and Aixin Liu and Bing Xue and Bingxuan Wang and Bochao Wu and Bei Feng and Chengda Lu and Chenggang Zhao and Chengqi Deng and Chenyu Zhang and Chong Ruan and Damai Dai and Deli Chen and Dongjie Ji and Erhang Li and Fangyun Lin and Fucong Dai and Fuli Luo and Guangbo Hao and Guanting Chen and Guowei Li and H. Zhang and Han Bao and Hanwei Xu and Haocheng Wang and Honghui Ding and Huajian Xin and Huazuo Gao and Hui Qu and Hui Li and Jianzhong Guo and Jiashi Li and Jiawei Wang and Jingchang Chen and Jingyang Yuan and Junjie Qiu and Junlong Li and J. L. Cai and Jiaqi Ni and Jian Liang and Jin Chen and Kai Dong and Kai Hu and Kaige Gao and Kang Guan and Kexin Huang and Kuai Yu and Lean Wang and Lecong Zhang and Liang Zhao and Litong Wang and Liyue Zhang and Lei Xu and Leyi Xia and Mingchuan Zhang and Minghua Zhang and Minghui Tang and Meng Li and Miaojun Wang and Mingming Li and Ning Tian and Panpan Huang and Peng Zhang and Qiancheng Wang and Qinyu Chen and Qiushi Du and Ruiqi Ge and Ruisong Zhang and Ruizhe Pan and Runji Wang and R. J. Chen and R. L. Jin and Ruyi Chen and Shanghao Lu and Shangyan Zhou and Shanhuang Chen and Shengfeng Ye and Shiyu Wang and Shuiping Yu and Shunfeng Zhou and Shuting Pan and S. S. Li and Shuang Zhou and Shaoqing Wu and Shengfeng Ye and Tao Yun and Tian Pei and Tianyu Sun and T. Wang and Wangding Zeng and Wanjia Zhao and Wen Liu and Wenfeng Liang and Wenjun Gao and Wenqin Yu and Wentao Zhang and W. L. Xiao and Wei An and Xiaodong Liu and Xiaohan Wang and Xiaokang Chen and Xiaotao Nie and Xin Cheng and Xin Liu and Xin Xie and Xingchao Liu and Xinyu Yang and Xinyuan Li and Xuecheng Su and Xuheng Lin and X. Q. Li and Xiangyue Jin and Xiaojin Shen and Xiaosha Chen and Xiaowen Sun and Xiaoxiang Wang and Xinnan Song and Xinyi Zhou and Xianzu Wang and Xinxia Shan and Y. K. Li and Y. Q. Wang and Y. X. Wei and Yang Zhang and Yanhong Xu and Yao Li and Yao Zhao and Yaofeng Sun and Yaohui Wang and Yi Yu and Yichao Zhang and Yifan Shi and Yiliang Xiong and Ying He and Yishi Piao and Yisong Wang and Yixuan Tan and Yiyang Ma and Yiyuan Liu and Yongqiang Guo and Yuan Ou and Yuduan Wang and Yue Gong and Yuheng Zou and Yujia He and Yunfan Xiong and Yuxiang Luo and Yuxiang You and Yuxuan Liu and Yuyang Zhou and Y. X. Zhu and Yanhong Xu and Yanping Huang and Yaohui Li and Yi Zheng and Yuchen Zhu and Yunxian Ma and Ying Tang and Yukun Zha and Yuting Yan and Z. Z. Ren and Zehui Ren and Zhangli Sha and Zhe Fu and Zhean Xu and Zhenda Xie and Zhengyan Zhang and Zhewen Hao and Zhicheng Ma and Zhigang Yan and Zhiyu Wu and Zihui Gu and Zijia Zhu and Zijun Liu and Zilin Li and Ziwei Xie and Ziyang Song and Zizheng Pan and Zhen Huang and Zhipeng Xu and Zhongyu Zhang and Zhen Zhang},
+  journal = {Nature},
+  year = {2025},
+  volume = {645},
+  pages = {633--638},
+  doi = {10.1038/s41586-025-09422-z},
+  note = {arXiv:2501.12948 (first version 2025)},
+  url = {https://arxiv.org/abs/2501.12948}
+}
+
+@article{yang2025qwen3,
+  title = {{Qwen3 Technical Report}},
+  author = {An Yang and Anfeng Li and Baosong Yang and Beichen Zhang and Binyuan Hui and Bo Zheng and Bowen Yu and Chang Gao and Chengen Huang and Chenxu Lv and Chujie Zheng and Dayiheng Liu and Fan Zhou and Fei Huang and Feng Hu and Hao Ge and Haoran Wei and Huan Lin and Jialong Tang and Jian Yang and Jianhong Tu and Jianwei Zhang and Jianxin Yang and Jiaxi Yang and Jing Zhou and Jingren Zhou and Junyang Lin and Kai Dang and Keqin Bao and Kexin Yang and Le Yu and Lianghao Deng and Mei Li and Mingfeng Xue and Mingze Li and Pei Zhang and Peng Wang and Qin Zhu and Rui Men and Ruize Gao and Shixuan Liu and Shuang Luo and Tianhao Li and Tianyi Tang and Wenbiao Yin and Xingzhang Ren and Xinyu Wang and Xinyu Zhang and Xuancheng Ren and Yang Fan and Yang Su and Yichang Zhang and Yinger Zhang and Yu Wan and Yuqiong Liu and Zekun Wang and Zeyu Cui and Zhenru Zhang and Zhipeng Zhou and Zihan Qiu},
+  journal = {arXiv preprint arXiv:2505.09388},
+  year = {2025},
+  note = {arXiv:2505.09388},
+  url = {https://arxiv.org/abs/2505.09388}
+}
+
+@inproceedings{chen2025overthinking,
+  title = {{Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs}},
+  author = {Xingyu Chen and Jiahao Xu and Tian Liang and Zhiwei He and Jianhui Pang and Dian Yu and Linfeng Song and Qiuzhi Liu and Mengfei Zhou and Zhuosheng Zhang and Rui Wang and Zhaopeng Tu and Haitao Mi and Dong Yu},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year = {2025},
+  note = {ICML proceedings subtitle: ``On the Overthinking of Long Reasoning Models''; arXiv:2412.21187 (first version 2024)},
+  url = {https://arxiv.org/abs/2412.21187}
+}
+
+@article{sui2025stopoverthinking,
+  title = {{Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models}},
+  author = {Yang Sui and Yu-Neng Chuang and Guanchu Wang and Jiamu Zhang and Tianyi Zhang and Jiayi Yuan and Hongyi Liu and Andrew Wen and Shaochen Zhong and Na Zou and Hanjie Chen and Xia Hu},
+  journal = {Transactions on Machine Learning Research (TMLR)},
+  year = {2025},
+  note = {arXiv:2503.16419 (first version 2025)},
+  url = {https://arxiv.org/abs/2503.16419}
+}
+
+@inproceedings{snell2025scaling,
+  title = {{Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters}},
+  author = {Charlie Snell and Jaehoon Lee and Kelvin Xu and Aviral Kumar},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  note = {ICLR title: ``Scaling LLM Test-Time Compute Optimally Can be More Effective than Scaling Parameters for Reasoning''; arXiv:2408.03314 (first version 2024)},
+  url = {https://arxiv.org/abs/2408.03314}
+}
+
+@inproceedings{agarwal2024gkd,
+  title = {{On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes}},
+  author = {Rishabh Agarwal and Nino Vieillard and Yongchao Zhou and Piotr Stanczyk and Sabela Ramos and Matthieu Geist and Olivier Bachem},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  note = {arXiv:2306.13649 (first version 2023)},
+  url = {https://arxiv.org/abs/2306.13649}
+}
+
+@inproceedings{lightman2024verify,
+  title = {{Let's Verify Step by Step}},
+  author = {Hunter Lightman and Vineet Kosaraju and Yura Burda and Harri Edwards and Bowen Baker and Teddy Lee and Jan Leike and John Schulman and Ilya Sutskever and Karl Cobbe},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  note = {arXiv:2305.20050 (first version 2023)},
+  url = {https://arxiv.org/abs/2305.20050}
+}
+
+@inproceedings{hendrycks2021math,
+  title = {{Measuring Mathematical Problem Solving With the MATH Dataset}},
+  author = {Dan Hendrycks and Collin Burns and Saurav Kadavath and Akul Arora and Steven Basart and Eric Tang and Dawn Song and Jacob Steinhardt},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year = {2021},
+  note = {arXiv:2103.03874 (first version 2021)},
+  url = {https://arxiv.org/abs/2103.03874}
+}
+
+@inproceedings{kwon2023vllm,
+  title = {{Efficient Memory Management for Large Language Model Serving with PagedAttention}},
+  author = {Woosuk Kwon and Zhuohan Li and Siyuan Zhuang and Ying Sheng and Lianmin Zheng and Cody Hao Yu and Joseph E. Gonzalez and Hao Zhang and Ion Stoica},
+  booktitle = {Proceedings of the ACM SIGOPS Symposium on Operating Systems Principles (SOSP)},
+  year = {2023},
+  note = {arXiv:2309.06180 (first version 2023)},
+  url = {https://arxiv.org/abs/2309.06180}
+}

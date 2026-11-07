@@ -1,10 +1,20 @@
 name: paper
 
-# paper/ 가 바뀔 때마다 main.tex 를 컴파일해 PDF 를 Actions 산출물로 올린다 (실험이 단계 결과를 push 할 때도 실행됨).
+# paper/ 가 바뀔 때마다 main.tex 를 컴파일해서 paper/QWER.pdf 로 저장소에 커밋하고, Actions 산출물로도 올린다.
+# (실험 파이프라인이 단계 결과를 push 할 때도 실행되어 PDF 가 최신 그림·표로 갱신된다.)
+# 이 워크플로가 만든 커밋은 GitHub 규칙상 다시 워크플로를 실행하지 않는다.
 on:
   push:
-    paths: ["paper/**", ".github/workflows/paper.yml"]
+    branches: [main]
+    paths: ["paper/**", "!paper/QWER.pdf", ".github/workflows/paper.yml"]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -15,7 +25,22 @@ jobs:
         with:
           root_file: main.tex
           working_directory: paper
+      - name: Report layout warnings
+        run: grep -E "Overfull|Underfull \\\\hbox \(badness 10000|undefined" paper/main.log || echo "no overfull boxes or undefined references"
       - uses: actions/upload-artifact@v4
         with:
           name: QWER-paper
           path: paper/main.pdf
+      - name: Commit PDF to the repository
+        run: |
+          cp paper/main.pdf paper/QWER.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+          git add paper/QWER.pdf
+          if git diff --cached --quiet; then echo "PDF unchanged"; exit 0; fi
+          git commit -m "paper: QWER.pdf 갱신 (${GITHUB_SHA::7})"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
