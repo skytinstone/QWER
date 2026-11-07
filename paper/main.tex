@@ -135,8 +135,8 @@ not with long generations.
 full-precision model~\citep{liu2024llmqat} and BitDistiller combines QAT with self-distillation at sub-four
 bits~\citep{du2024bitdistiller}. EfficientQAT trains each block and then only the quantization step
 sizes~\citep{chen2025efficientqat}; ParetoQ finds a transition between two and three bits below which the
-representation is relearned rather than adjusted~\citep{liu2025paretoq}. We reuse the block-then-end-to-end
-structure of EfficientQAT for QWER-BT.
+representation is relearned rather than adjusted~\citep{liu2025paretoq}. QWER-BT reuses the two stages of
+EfficientQAT, block-wise training followed by end-to-end training of the step sizes.
 
 \paragraph{Quantized reasoning models} An empirical study of quantized reasoning models found four-bit weights
 nearly lossless and three bits harmful, with harder tasks degrading more~\citep{liu2025quantizationhurts}, a
@@ -183,8 +183,9 @@ s=\frac{w_{\max}-w_{\min}}{2^b-1},\qquad z=\lfloor -w_{\min}/s\rceil,
 \end{gathered}
 \label{eq:quantizer}
 \end{equation}
-where $w_{\max}=\max(\max_i w_i,0)$ and $w_{\min}=\min(\min_i w_i,0)$ over the group, so that zero is exactly
-representable, and $\lfloor\cdot\rceil$ rounds to the nearest integer.
+where the range of the group is widened to contain zero, so that zero is exactly representable:
+$w_{\min}=\min(0,\min_i w_i)$ and $w_{\max}=\max(0,\max_i w_i)$. The operator $\lfloor\cdot\rceil$ rounds to the
+nearest integer.
 
 \subsection{The cost of a reasoning answer}
 Decoding reads every weight once per generated token, so at batch size one the time per token is approximately
@@ -218,7 +219,8 @@ from the teacher is governed by the Fisher information of the softmax:
 
 \begin{proposition}[Logit perturbation cost]
 \label{prop:fisher}
-Let $p=\operatorname{softmax}(z)$ and $p'=\operatorname{softmax}(z+\delta)$ for $z,\delta\in\mathbb{R}^V$. Then
+For logits $z\in\mathbb{R}^V$ and a perturbation $\delta\in\mathbb{R}^V$, let $p=\operatorname{softmax}(z)$ and
+$p'=\operatorname{softmax}(z+\delta)$. Then
 \begin{equation*}
 \KL(p\,\|\,p')=\tfrac12\,\delta^\top F\delta+O(\|\delta\|^3),\qquad F=\operatorname{diag}(p)-pp^\top,
 \end{equation*}
