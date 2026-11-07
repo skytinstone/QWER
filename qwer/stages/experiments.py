@@ -81,8 +81,76 @@ def _worker(ctx, mode, model, out, base=0, grand_total=None, msg="", **kw):
             proc.wait(60)
             raise
     if proc.returncode != 0:
-        tail = "".join(open(log_path, encoding="utf-8", errors="replace").readlines()[-15:])
-        raise RuntimeError(f"작업자 실패 (code {proc.returncode}):\n{tail}")
+        raise RuntimeError(f"작업자 실패 (code {proc.returncode}):\n{_log_digest(log_path)}")
+
+
+def _log_digest(log_path, n=15):
+    """실패한 하위 프로세스 로그에서 근본 원인 줄(…Error: …)과 마지막 n 줄을 뽑는다."""
+    lines = open(log_path, encoding="utf-8", errors="replace").readlines()[-400:]
+    causes = [l for l in lines if ("Error" in l or "error:" in l) and "Traceback" not in l][-8:]
+    return "원인 후보:\n" + "".join(causes) + "\n마지막 줄:\n" + "".join(lines[-n:])
+
+
+class _ChildCtx:
+    """하위 프로세스용 가벼운 ctx: 진행률은 파일로, 로그는 실행 로그에 쓴다."""
+
+    def __init__(self, job):
+        from ..runtime import Paths
+
+        self.cfg = job["cfg"]
+        self.paths = Paths(run=job["run"], work=Path(job["work"]), repo=Path(job["repo"]),
+                           models=Path(job["models"]), to_paper=job["to_paper"])
+        self.name = job["stage"]
+        self.work = self.paths.work / "stages" / self.name
+        self._progress = Path(job["progress"])
+
+    def progress(self, done, total, msg=None):
+        from ..runtime import atomic_write_json
+
+        atomic_write_json(self._progress, {"done": done, "total": total, "msg": msg})
+
+    def log(self, msg):
+        from ..runtime import fmt_ts
+
+        line = f"[{fmt_ts(time.time())}] [{self.name}] {msg}"
+        print(line, flush=True)
+        with open(self.paths.log, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+    step = log
+
+
+def _run_in_child(ctx, func, *args):
+    """GPU 를 쓰는 작업(QWER-BT 학습)을 별도 프로세스에서 돌린다. 끝나면 프로세스와 함께 GPU 메모리가 반환되어
+    뒤이은 vLLM 이 메모리 부족으로 시작에 실패하지 않는다. 진행률 파일을 읽어 모니터에 전달."""
+    from ..runtime import read_json
+
+    prog = ctx.work / "child_progress.json"
+    prog.unlink(missing_ok=True)
+    (ctx.work / "child_result.json").unlink(missing_ok=True)
+    job_path = ctx.work / "child_job.json"
+    p = ctx.paths
+    job_path.write_text(json.dumps({"cfg": ctx.cfg, "run": p.run, "work": str(p.work), "repo": str(p.repo),
+                                    "models": str(p.models), "to_paper": p.to_paper, "stage": ctx.name,
+                                    "progress": str(prog), "func": func, "args": args}, ensure_ascii=False),
+                        encoding="utf-8")
+    log_path = ctx.work / "child.log"
+    with open(log_path, "a", encoding="utf-8") as logf:
+        proc = subprocess.Popen([sys.executable, "-m", "qwer.stages.experiments", str(job_path)],
+                                cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT)
+        try:
+            while proc.poll() is None:
+                time.sleep(10)
+                pr = read_json(prog)
+                if pr:
+                    ctx.progress(pr["done"], pr["total"], pr.get("msg"))
+        except BaseException:
+            proc.terminate()
+            proc.wait(60)
+            raise
+    if proc.returncode != 0:
+        raise RuntimeError(f"하위 프로세스 실패 (code {proc.returncode}):\n{_log_digest(log_path)}")
+    return read_json(ctx.work / "child_result.json")
 
 
 def _eval_model(ctx, model, tag, base, grand_total):
@@ -237,7 +305,8 @@ def _load_fp(ctx):
     import torch
     from transformers import AutoModelForCausalLM
 
-    model = AutoModelForCausalLM.from_pretrained(ctx.cfg["model"], torch_dtype=torch.bfloat16, device_map="cuda")
+    model = AutoModelForCausalLM.from_pretrained(ctx.cfg["model"], torch_dtype=torch.bfloat16,
+                                                 device_map="cuda" if torch.cuda.is_available() else None)
     model.eval()
     return model
 
@@ -414,8 +483,8 @@ def qwer_bt(ctx):
         key = f"{v['name']}_w{b}g{_group(ctx, b)}"
         if key in done:
             continue
-        ctx.step(f"{key} 학습 (Block-AP → E2E-QP)")
-        key, secs = _bt_train_unit(ctx, v, b, c)
+        ctx.step(f"{key} 학습 (Block-AP → E2E-QP, 별도 프로세스)")
+        key, secs = _run_in_child(ctx, "bt_train", v, b)
         store.add(key, bits=b, group=_group(ctx, b), seconds=secs, **v)
     keys = [r["key"] for r in store.records()]
     per = _n_problems(ctx)
@@ -427,8 +496,8 @@ def qwer_bt(ctx):
             continue
         if not (ctx.paths.models / key / "QUANT_DONE").exists():
             v, b = next((v, b) for v, b in units if f"{v['name']}_w{b}g{_group(ctx, b)}" == key)
-            ctx.step(f"{key} 모델이 없어 다시 학습")
-            _bt_train_unit(ctx, v, b, c)
+            ctx.step(f"{key} 모델이 없어 다시 학습 (별도 프로세스)")
+            _run_in_child(ctx, "bt_train", v, b)
         _eval_model(ctx, ctx.paths.models / key, key, i * per, per * len(keys))
     # ---- 표·그림: BF16, 같은 비트의 GPTQ·QWER-PTQ(있으면), QWER-BT
     bf = {bn: _stats(ctx.paths.results / "bf16_eval" / "bf16" / f"{bn}.jsonl") for bn in benches}
@@ -629,3 +698,22 @@ def specs(cfg):
             "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행"), 600, ["calib_traces"]),
         StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval"]),
     ]
+
+
+def _child_main(job_path):
+    """python -m qwer.stages.experiments <job.json> : _run_in_child 가 띄우는 하위 프로세스 진입점."""
+    from ..runtime import atomic_write_json
+
+    job_path = Path(job_path)
+    job = json.loads(job_path.read_text(encoding="utf-8"))
+    ctx = _ChildCtx(job)
+    if job["func"] == "bt_train":
+        v, b = job["args"]
+        result = list(_bt_train_unit(ctx, v, b, _bt_cfg(ctx)))
+    else:
+        raise ValueError(f"알 수 없는 작업: {job['func']}")
+    atomic_write_json(job_path.with_name("child_result.json"), result)
+
+
+if __name__ == "__main__":
+    _child_main(sys.argv[1])
