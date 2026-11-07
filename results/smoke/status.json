@@ -5,7 +5,8 @@
   {
    "start": 1794067372.4430852,
    "host": "8975d7c0be0f",
-   "pid": 2609
+   "pid": 2609,
+   "end": 1794069330.0120015
   }
  ],
  "stages": {
@@ -143,9 +144,24 @@
    }
   },
   "efficiency": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "failed",
+   "attempts": 1,
+   "active_seconds": 353.2880175113678,
+   "reason": null,
+   "error": "Traceback (most recent call last):\n  File \"/content/QWER/qwer/pipeline.py\", line 106, in run\n    summary = spec.fn(ctx) or {}\n              ~~~~~~~^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 449, in efficiency\n    _worker(ctx, \"speed\", path, out, max_tokens=ctx.cfg.get(\"speed_tokens\", 512), max_model_len=4096)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/QWER/qwer/stages/experiments.py\", line 86, in _worker\n    raise RuntimeError(f\"작업자 실패 (code {proc.returncode}):\\n{tail}\")\nRuntimeError: 작업자 실패 (code 1):\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/v1/engine/llm_engine.py\", line 183, in from_engine_args\n    vllm_config = engine_args.create_engine_config(usage_context)\n  File \"/usr/local/lib/python3.13/dist-packages/vllm/engine/arg_utils.py\", line 2883, in create_engine_config\n    config = VllmConfig(\n        model_config=model_config,\n    ...<30 lines>...\n        shutdown_timeout=self.shutdown_timeout,\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/pydantic/_internal/_dataclasses.py\", line 121, in __init__\n    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig\n  Value error, Unsupported quantization config: bits=3, sym=True [type=value_error, input_value=ArgsKwargs((), {'model_co... 'shutdown_timeout': 0}), input_type=ArgsKwargs]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\n\n",
+   "attempt_started": 1794068976.7142086,
+   "started": 1794068976.7142086,
+   "progress": {
+    "done": 2,
+    "total": 3,
+    "msg": "w3g128 속도 측정",
+    "t": 1794069271.791118
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 1,
+    "t": 1794069099.504701
+   }
   }
  },
  "order": [
@@ -178,9 +194,10 @@
   "quant_eval": 1200,
   "efficiency": 60
  },
- "state": "running",
- "current": "quant_eval",
+ "state": "partial",
+ "current": null,
  "host": "8975d7c0be0f",
  "pid": 2609,
- "heartbeat": 1794068973.1011705
+ "heartbeat": 1794069330.0120256,
+ "ended": 1794069330.0119991
 }
