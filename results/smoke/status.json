@@ -77,9 +77,28 @@
    }
   },
   "ptq": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 659.2103600502014,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794067827.2243156,
+   "started": 1794067827.2243156,
+   "progress": {
+    "done": 4,
+    "total": 4,
+    "msg": "qwer_ptq_w3g128 완료",
+    "t": 1794068485.9959867
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0.03571428571428571,
+    "t": 1794067837.2408373
+   },
+   "finished": 1794068486.444622,
+   "summary": {
+    "units": 4
+   }
   },
   "qwer_bt": {
    "status": "pending",
@@ -133,8 +152,8 @@
   "efficiency": 60
  },
  "state": "running",
- "current": "calib_traces",
+ "current": "ptq",
  "host": "8975d7c0be0f",
  "pid": 2609,
- "heartbeat": 1794067823.8576179
+ "heartbeat": 1794068486.4490292
 }

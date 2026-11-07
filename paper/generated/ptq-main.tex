@@ -1,0 +1,16 @@
+% 자동 생성: ptq 단계 (11-08 01:21 KST). 손으로 고치지 말고 단계를 다시 돌릴 것.
+\begin{table}[t]
+\centering
+\small
+\caption{Quantization cost and mean layer-wise relative reconstruction error.}
+\label{tab:ptq-cost}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/ptq_cost.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/ptq_layer_error.pdf}
+\caption{Layer-wise relative reconstruction error at W3 (Hessian-weighted; QWER-PTQ uses the entropy-weighted Hessian).}
+\label{fig:ptq-layer-error}
+\end{figure}

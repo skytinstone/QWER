@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "table",
+  "name": "ptq_cost",
+  "caption": "Quantization cost and mean layer-wise relative reconstruction error.",
+  "block": "main"
+ },
+ {
+  "kind": "figure",
+  "name": "ptq_layer_error",
+  "caption": "Layer-wise relative reconstruction error at W3 (Hessian-weighted; QWER-PTQ uses the entropy-weighted Hessian).",
+  "block": "main",
+  "width": "0.6\\linewidth"
+ }
+]
