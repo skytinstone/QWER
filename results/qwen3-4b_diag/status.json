@@ -16,7 +16,8 @@
   {
    "start": 1794233746.1903641,
    "host": "d1464748d99f",
-   "pid": 2323
+   "pid": 2323,
+   "end": 1794236243.6402397
   }
  ],
  "stages": {
@@ -104,11 +105,11 @@
   "ptq": 15,
   "evaluate": 90
  },
- "state": "running",
- "current": "evaluate",
+ "state": "finished",
+ "current": null,
  "host": "d1464748d99f",
  "pid": 2323,
- "heartbeat": 1794236241.8195305,
+ "heartbeat": 1794236243.6402717,
  "budget_stop": false,
- "ended": 1794231881.9988024
+ "ended": 1794236243.6402361
 }
