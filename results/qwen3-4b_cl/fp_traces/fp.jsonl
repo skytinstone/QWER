@@ -1,0 +1,320 @@
+{"key": "openr1_math-180", "answer": "9", "samples": [{"ok": false, "ntok": 870, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-114", "answer": "36", "samples": [{"ok": false, "ntok": 1326, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-74", "answer": "9", "samples": [{"ok": false, "ntok": 1370, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-35", "answer": "60", "samples": [{"ok": false, "ntok": 1402, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-8", "answer": "101", "samples": [{"ok": true, "ntok": 1472, "trunc": false, "pred": "101"}]}
+{"key": "openr1_math-39", "answer": "100", "samples": [{"ok": false, "ntok": 1478, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-81", "answer": "6", "samples": [{"ok": false, "ntok": 1560, "trunc": false, "pred": "E"}]}
+{"key": "openr1_math-46", "answer": "\\textbf{(D)}16", "samples": [{"ok": false, "ntok": 1566, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-98", "answer": "380", "samples": [{"ok": false, "ntok": 1566, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-55", "answer": "\\frac{4}{9}", "samples": [{"ok": true, "ntok": 1617, "trunc": false, "pred": "\\dfrac{4}{9}"}]}
+{"key": "openr1_math-20", "answer": "\\frac{2\\sqrt{3}+3\\sqrt{2}-\\sqrt{30}}{2}", "samples": [{"ok": true, "ntok": 2016, "trunc": false, "pred": "\\frac{3\\sqrt{2} + 2\\sqrt{3} - \\sqrt{30}}{2}"}]}
+{"key": "openr1_math-72", "answer": "\\frac{p}{4}", "samples": [{"ok": true, "ntok": 2132, "trunc": false, "pred": "\\dfrac{P}{4}"}]}
+{"key": "openr1_math-12", "answer": "2", "samples": [{"ok": true, "ntok": 2286, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-50", "answer": "15", "samples": [{"ok": true, "ntok": 2539, "trunc": false, "pred": "15"}]}
+{"key": "openr1_math-51", "answer": "Â£205,2s6d10/13d", "samples": [{"ok": false, "ntok": 2563, "trunc": false, "pred": "205.13"}]}
+{"key": "openr1_math-3", "answer": "n=3n=4", "samples": [{"ok": false, "ntok": 2650, "trunc": false, "pred": "3, 4"}]}
+{"key": "openr1_math-21", "answer": "2", "samples": [{"ok": true, "ntok": 3321, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-11", "answer": "D", "samples": [{"ok": true, "ntok": 3388, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-23", "answer": "\\textbf{(D)}", "samples": [{"ok": true, "ntok": 3553, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-7", "answer": "6", "samples": [{"ok": true, "ntok": 5017, "trunc": false, "pred": "6"}]}
+{"key": "openr1_math-41", "answer": "D", "samples": [{"ok": true, "ntok": 5459, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-5", "answer": "\\overline{AC}=32\\mathrm{~},\\overline{BC}=24\\mathrm{~}", "samples": [{"ok": true, "ntok": 5950, "trunc": false, "pred": "32"}]}
+{"key": "openr1_math-27", "answer": "x \\equiv 200,751,1302,1853,2404 \\quad(\\bmod 2755)", "samples": [{"ok": false, "ntok": 5965, "trunc": false, "pred": "200"}]}
+{"key": "openr1_math-37", "answer": "\\sqrt{13}", "samples": [{"ok": true, "ntok": 6742, "trunc": false, "pred": "\\sqrt{13}"}]}
+{"key": "openr1_math-29", "answer": "8", "samples": [{"ok": true, "ntok": 7421, "trunc": false, "pred": "8"}]}
+{"key": "openr1_math-26", "answer": "-1", "samples": [{"ok": true, "ntok": 7655, "trunc": false, "pred": "-1"}]}
+{"key": "openr1_math-13", "answer": "2+2\\sqrt{2}-\\sqrt{3}", "samples": [{"ok": false, "ntok": 9220, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-2", "answer": "2017", "samples": [{"ok": true, "ntok": 9360, "trunc": false, "pred": "2017"}]}
+{"key": "openr1_math-1", "answer": "2021", "samples": [{"ok": true, "ntok": 9489, "trunc": false, "pred": "2021"}]}
+{"key": "openr1_math-28", "answer": "o_{1}=52\\mathrm{~},o_{2}=28\\mathrm{~}", "samples": [{"ok": false, "ntok": 9836, "trunc": false, "pred": "40"}]}
+{"key": "openr1_math-4", "answer": "\\sqrt{^2+n^2}", "samples": [{"ok": false, "ntok": 10039, "trunc": false, "pred": "\\sqrt{m^2 + n^2}"}]}
+{"key": "openr1_math-9", "answer": "1001, 101", "samples": [{"ok": false, "ntok": 10483, "trunc": false, "pred": "101"}]}
+{"key": "openr1_math-34", "answer": "n=\\frac{(\\sqrt{2}+1)^{2 m}+(\\sqrt{2}-1)^{2 m}-2}{4}\\left(m \\in \\mathbf{N}_{+}\\right)", "samples": [{"ok": false, "ntok": 9248, "trunc": false, "pred": "8"}]}
+{"key": "openr1_math-15", "answer": "20, 40, 2, 2 \\text{ or } 10, 20, 22, 32", "samples": [{"ok": false, "ntok": 13717, "trunc": false, "pred": "10, 20, 22, 32"}]}
+{"key": "openr1_math-30", "answer": "80", "samples": [{"ok": true, "ntok": 15037, "trunc": false, "pred": "80"}]}
+{"key": "openr1_math-0", "answer": "a = b = c = 2", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-6", "answer": "n \\geq 3", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-10", "answer": "4", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-14", "answer": "\\sqrt{\\frac{5\\sqrt{5}-11}{2}}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-16", "answer": "\\arccos \\frac{1}{18}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-17", "answer": "=2k\\pi,orb=2\\pi,or+b=2\\pi", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-18", "answer": "\\frac{1}{2 \\sqrt{2}}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-19", "answer": "96", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-22", "answer": "3\\leqn\\leq12", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-24", "answer": "\\frac{^{3}}{32}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-25", "answer": "84", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-65", "answer": "18", "samples": [{"ok": true, "ntok": 3473, "trunc": false, "pred": "18"}]}
+{"key": "openr1_math-31", "answer": "10<x\\leq\\frac{120}{11}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-32", "answer": "f(x)=^{2}", "samples": [{"ok": false, "ntok": 13746, "trunc": false, "pred": "f(x) = c x^2"}]}
+{"key": "openr1_math-36", "answer": "8(2x+3)^{3}\\cdot\\arcsin\\frac{1}{2x+3}", "samples": [{"ok": true, "ntok": 10351, "trunc": false, "pred": "8(2x + 3)^3 \\arcsin\\left( \\frac{1}{2x + 3} \\right)"}]}
+{"key": "openr1_math-52", "answer": "\\frac{2021}{2022}", "samples": [{"ok": true, "ntok": 7051, "trunc": false, "pred": "\\dfrac{2021}{2022}"}]}
+{"key": "openr1_math-64", "answer": "12", "samples": [{"ok": false, "ntok": 6015, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-62", "answer": "7", "samples": [{"ok": true, "ntok": 7051, "trunc": false, "pred": "7"}]}
+{"key": "openr1_math-33", "answer": "5", "samples": [{"ok": true, "ntok": 14917, "trunc": false, "pred": "5"}]}
+{"key": "openr1_math-61", "answer": "23", "samples": [{"ok": true, "ntok": 7552, "trunc": false, "pred": "23"}]}
+{"key": "openr1_math-53", "answer": "(2,29,31)", "samples": [{"ok": true, "ntok": 8265, "trunc": false, "pred": "(2, 29, 31)"}]}
+{"key": "openr1_math-48", "answer": "D", "samples": [{"ok": true, "ntok": 8947, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-54", "answer": "f(x)=x", "samples": [{"ok": true, "ntok": 8824, "trunc": false, "pred": "f(x) = x"}]}
+{"key": "openr1_math-40", "answer": "495", "samples": [{"ok": true, "ntok": 11502, "trunc": false, "pred": "495"}]}
+{"key": "openr1_math-38", "answer": "D", "samples": [{"ok": true, "ntok": 13357, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-49", "answer": "C", "samples": [{"ok": true, "ntok": 11237, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-73", "answer": "D", "samples": [{"ok": true, "ntok": 6443, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-45", "answer": "11", "samples": [{"ok": true, "ntok": 11864, "trunc": false, "pred": "11"}]}
+{"key": "openr1_math-77", "answer": "A", "samples": [{"ok": true, "ntok": 3356, "trunc": false, "pred": "A"}]}
+{"key": "openr1_math-75", "answer": "x^{2}+1", "samples": [{"ok": true, "ntok": 5285, "trunc": false, "pred": "x^2 + 1"}]}
+{"key": "openr1_math-60", "answer": "\\frac{n+1}{n-1}\\cdotp;\\frac{1}{3}", "samples": [{"ok": false, "ntok": 12504, "trunc": false, "pred": "\\dfrac{1}{3}"}]}
+{"key": "openr1_math-42", "answer": "1", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-43", "answer": "2014", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-44", "answer": "-1", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-47", "answer": "(,1)(2k+1,2)", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-68", "answer": "\\sqrt{3}", "samples": [{"ok": true, "ntok": 14650, "trunc": false, "pred": "\\sqrt{3}"}]}
+{"key": "openr1_math-59", "answer": "\\frac{189}{2}", "samples": [{"ok": true, "ntok": 15541, "trunc": false, "pred": "\\dfrac{189}{2}"}]}
+{"key": "openr1_math-56", "answer": "=-6,b=8,=-3", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-57", "answer": "1396", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-58", "answer": "\\frac{3-\\sqrt{5}}{2} h", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-71", "answer": "P_{\\min }=\\sqrt{n^{2}-n+1} / n^{n}, P_{\\max }=1 / n^{n / 2}", "samples": [{"ok": false, "ntok": 11357, "trunc": false, "pred": "\\dfrac{\\sqrt{n^2 - n + 1}}{n^n}"}]}
+{"key": "openr1_math-63", "answer": "54312", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-99", "answer": "\\frac{4}{3}", "samples": [{"ok": true, "ntok": 2867, "trunc": false, "pred": "\\dfrac{4}{3}"}]}
+{"key": "openr1_math-66", "answer": "\\frac{40}{3}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-67", "answer": "6\\sqrt{3}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-69", "answer": "8\\sqrt{3}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-112", "answer": "16", "samples": [{"ok": false, "ntok": 3391, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-97", "answer": "1", "samples": [{"ok": true, "ntok": 4221, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-78", "answer": "\\frac{1}{2}(3^{n}+1)", "samples": [{"ok": true, "ntok": 7760, "trunc": false, "pred": "\\dfrac{3^n + 1}{2}"}]}
+{"key": "openr1_math-70", "answer": "\\alpha=36,\\beta=108", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-79", "answer": "12", "samples": [{"ok": true, "ntok": 7665, "trunc": false, "pred": "12"}]}
+{"key": "openr1_math-113", "answer": "38", "samples": [{"ok": true, "ntok": 4689, "trunc": false, "pred": "38"}]}
+{"key": "openr1_math-85", "answer": "[6-\\sqrt{2},6+\\sqrt{2}]", "samples": [{"ok": true, "ntok": 7109, "trunc": false, "pred": "[6 - \\sqrt{2},\\ 6 + \\sqrt{2}]"}]}
+{"key": "openr1_math-104", "answer": "2<x\\leq10", "samples": [{"ok": true, "ntok": 7414, "trunc": false, "pred": "(2, 10]"}]}
+{"key": "openr1_math-87", "answer": "11", "samples": [{"ok": true, "ntok": 8896, "trunc": false, "pred": "11"}]}
+{"key": "openr1_math-94", "answer": "f(x)=\\sin ^{2} x-\\frac{1}{4}", "samples": [{"ok": true, "ntok": 8968, "trunc": false, "pred": "\\sin^2 x - \\dfrac{1}{4}"}]}
+{"key": "openr1_math-91", "answer": "9", "samples": [{"ok": true, "ntok": 9412, "trunc": false, "pred": "9"}]}
+{"key": "openr1_math-93", "answer": "60^{\\circ}", "samples": [{"ok": true, "ntok": 11528, "trunc": false, "pred": "60"}]}
+{"key": "openr1_math-76", "answer": "\\sqrt{}\\leq\\leq\\frac{+b}{\\sqrt{2}}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-101", "answer": "9:51", "samples": [{"ok": true, "ntok": 11615, "trunc": false, "pred": "9:51"}]}
+{"key": "openr1_math-84", "answer": "x = 0, x = \\sqrt{1 + \\sqrt{2}}, x = -1", "samples": [{"ok": true, "ntok": 13131, "trunc": false, "pred": "-1, 0, \\sqrt{1 + \\sqrt{2}}"}]}
+{"key": "openr1_math-92", "answer": "\\sqrt{3}+1, 135^{\\circ}", "samples": [{"ok": false, "ntok": 12966, "trunc": false, "pred": "2 - \\sqrt{2}"}]}
+{"key": "openr1_math-82", "answer": "0", "samples": [{"ok": true, "ntok": 13995, "trunc": false, "pred": "0"}]}
+{"key": "openr1_math-105", "answer": "\\frac{\\sqrt{7}}{2}", "samples": [{"ok": true, "ntok": 11196, "trunc": false, "pred": "\\dfrac{\\sqrt{7}}{2}"}]}
+{"key": "openr1_math-88", "answer": "184320", "samples": [{"ok": true, "ntok": 14800, "trunc": false, "pred": "184320"}]}
+{"key": "openr1_math-80", "answer": "1722, 1794, 2002, 2145", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-90", "answer": "3^{n}-(n+1)\\cdot2^{n}+\\frac{1}{2}n(n+1)(n\\in{N}^{*})", "samples": [{"ok": false, "ntok": 15006, "trunc": false, "pred": "3^n - (n + 1) \\cdot 2^n + \\frac{n(n + 1)}{2}"}]}
+{"key": "openr1_math-96", "answer": "23", "samples": [{"ok": true, "ntok": 14703, "trunc": false, "pred": "23"}]}
+{"key": "openr1_math-116", "answer": "{\\frac{1}{2},\\frac{1}{3},0}", "samples": [{"ok": true, "ntok": 5433, "trunc": false, "pred": "\\left\\{0, \\dfrac{1}{2}, \\dfrac{1}{3}\\right\\}"}]}
+{"key": "openr1_math-83", "answer": "a=\\mp \\sqrt[20]{2^{20}-1}, b= \\pm \\frac{1}{2} \\cdot \\sqrt[20]{2^{20}-1}, p=-1, q=\\frac{1}{4}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-117", "answer": "\\sqrt{7}", "samples": [{"ok": true, "ntok": 5081, "trunc": false, "pred": "\\sqrt{7}"}]}
+{"key": "openr1_math-86", "answer": "\\arccos\\frac{9}{\\sqrt{93}}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-89", "answer": "1848", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-129", "answer": "\\frac{49}{4}", "samples": [{"ok": true, "ntok": 2255, "trunc": false, "pred": "\\dfrac{49}{4}"}]}
+{"key": "openr1_math-95", "answer": "y^{3}+2^{2}+(^{2}-4)y-b^{2}=0", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-100", "answer": "\\frac{\\sqrt{2}}{4}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-102", "answer": "2n - 2", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-146", "answer": "4200", "samples": [{"ok": true, "ntok": 1839, "trunc": false, "pred": "4200"}]}
+{"key": "openr1_math-133", "answer": "x:16:9or9:16", "samples": [{"ok": false, "ntok": 3102, "trunc": false, "pred": "16:9"}]}
+{"key": "openr1_math-111", "answer": "D", "samples": [{"ok": true, "ntok": 8809, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-145", "answer": "\\varphi(x)=1-x", "samples": [{"ok": true, "ntok": 2209, "trunc": false, "pred": "1 - x"}]}
+{"key": "openr1_math-119", "answer": "k=27k=28", "samples": [{"ok": false, "ntok": 6220, "trunc": false, "pred": "27,28"}]}
+{"key": "openr1_math-103", "answer": "2013", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-124", "answer": "\\frac{}{b}=\\frac{5}{3}", "samples": [{"ok": false, "ntok": 6530, "trunc": false, "pred": "\\dfrac{5}{3}"}]}
+{"key": "openr1_math-106", "answer": "6or7", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-122", "answer": "9", "samples": [{"ok": true, "ntok": 7525, "trunc": false, "pred": "9"}]}
+{"key": "openr1_math-134", "answer": "(\\frac{2}{3},1)", "samples": [{"ok": false, "ntok": 6078, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-107", "answer": "200 \\frac{50}{101}", "samples": [{"ok": true, "ntok": 15219, "trunc": false, "pred": "\\dfrac{20250}{101}"}]}
+{"key": "openr1_math-136", "answer": "65", "samples": [{"ok": true, "ntok": 7100, "trunc": false, "pred": "65"}]}
+{"key": "openr1_math-132", "answer": "1017", "samples": [{"ok": true, "ntok": 7680, "trunc": false, "pred": "1017"}]}
+{"key": "openr1_math-130", "answer": "2", "samples": [{"ok": true, "ntok": 8014, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-143", "answer": "423", "samples": [{"ok": true, "ntok": 4014, "trunc": false, "pred": "423"}]}
+{"key": "openr1_math-131", "answer": "\\textbf{(B)}", "samples": [{"ok": true, "ntok": 8177, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-108", "answer": "-a_{1} - a_{2} - \\cdots - a_{m} + a_{m+1} + \\cdots + a_{n}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-109", "answer": "374", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-126", "answer": "2540", "samples": [{"ok": false, "ntok": 9983, "trunc": false, "pred": "40\\%"}]}
+{"key": "openr1_math-135", "answer": "f(x)=\\frac{2x+x^{3}}{3}", "samples": [{"ok": true, "ntok": 9505, "trunc": false, "pred": "f(x) = \\dfrac{x^3 + 2x}{3}"}]}
+{"key": "openr1_math-118", "answer": "(1,2,3),(-1,-2,-3),(1,-1,2),(1,-1,-2)", "samples": [{"ok": false, "ntok": 13295, "trunc": false, "pred": "1,\\ 2,\\ 3"}]}
+{"key": "openr1_math-110", "answer": "2^{n-1}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-121", "answer": "\\frac{4}{3}", "samples": [{"ok": true, "ntok": 11988, "trunc": false, "pred": "\\dfrac{4}{3}"}]}
+{"key": "openr1_math-120", "answer": "122\\times121", "samples": [{"ok": false, "ntok": 12787, "trunc": false, "pred": "Yes"}]}
+{"key": "openr1_math-161", "answer": "28", "samples": [{"ok": true, "ntok": 2227, "trunc": false, "pred": "28"}]}
+{"key": "openr1_math-115", "answer": "990", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-152", "answer": "10", "samples": [{"ok": false, "ntok": 3755, "trunc": false, "pred": "22:00"}]}
+{"key": "openr1_math-167", "answer": "10", "samples": [{"ok": false, "ntok": 2297, "trunc": false, "pred": "\\text{A}"}]}
+{"key": "openr1_math-150", "answer": "D", "samples": [{"ok": true, "ntok": 5190, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-137", "answer": "131", "samples": [{"ok": true, "ntok": 12448, "trunc": false, "pred": "131"}]}
+{"key": "openr1_math-141", "answer": "1", "samples": [{"ok": true, "ntok": 10946, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-157", "answer": "(x-1)^{2}(x-3)", "samples": [{"ok": true, "ntok": 5367, "trunc": false, "pred": "(x-1)^2(x-3)"}]}
+{"key": "openr1_math-153", "answer": "B", "samples": [{"ok": true, "ntok": 5988, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-123", "answer": "(-1)^{(n-1)(n-2)/2}n^n", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-125", "answer": "\\text{yes}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-127", "answer": "5", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-128", "answer": "32", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-166", "answer": "C", "samples": [{"ok": true, "ntok": 3052, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-175", "answer": "668", "samples": [{"ok": false, "ntok": 1548, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-155", "answer": "A", "samples": [{"ok": true, "ntok": 8552, "trunc": false, "pred": "A"}]}
+{"key": "openr1_math-138", "answer": "-1002", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-177", "answer": "\\frac{8}{9}r", "samples": [{"ok": false, "ntok": 1426, "trunc": false, "pred": "\\text{Peter}"}]}
+{"key": "openr1_math-139", "answer": "1,2,3,6,7,15", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-164", "answer": "18", "samples": [{"ok": true, "ntok": 5466, "trunc": false, "pred": "18"}]}
+{"key": "openr1_math-140", "answer": "\\in[-\\frac{1}{4},0)", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-159", "answer": "1", "samples": [{"ok": true, "ntok": 8556, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-174", "answer": "10001,10101,11011,11111", "samples": [{"ok": true, "ntok": 2476, "trunc": false, "pred": "10001,\\ 10101,\\ 11011,\\ 11111"}]}
+{"key": "openr1_math-170", "answer": "54,9,95", "samples": [{"ok": false, "ntok": 3601, "trunc": false, "pred": "95"}]}
+{"key": "openr1_math-197", "answer": "8", "samples": [{"ok": true, "ntok": 1344, "trunc": false, "pred": "8"}]}
+{"key": "openr1_math-160", "answer": "\\log_{}b=-\\frac{2}{3},\\log_{}b=-2,\\log_{^{2}}b=2,\\log_{^{3}}b=\\frac{2}{3}", "samples": [{"ok": false, "ntok": 8550, "trunc": false, "pred": "-\\dfrac{2}{3}, -2, 2, \\dfrac{2}{3}"}]}
+{"key": "openr1_math-144", "answer": "31680", "samples": [{"ok": true, "ntok": 14816, "trunc": false, "pred": "31680"}]}
+{"key": "openr1_math-188", "answer": "227", "samples": [{"ok": true, "ntok": 2478, "trunc": false, "pred": "227"}]}
+{"key": "openr1_math-142", "answer": "[-1, 1] \\cup [2, 5]", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-183", "answer": "2", "samples": [{"ok": true, "ntok": 3247, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-154", "answer": "2", "samples": [{"ok": true, "ntok": 11414, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-206", "answer": "5", "samples": [{"ok": true, "ntok": 1023, "trunc": false, "pred": "5"}]}
+{"key": "openr1_math-194", "answer": "\\frac{7}{8}", "samples": [{"ok": true, "ntok": 1961, "trunc": false, "pred": "\\frac{7}{8}"}]}
+{"key": "openr1_math-163", "answer": "x_1=1,x_2=-3,x_3=-\\frac{1}{3},x_4=2,x_5=\\frac{1}{2}", "samples": [{"ok": true, "ntok": 8130, "trunc": false, "pred": "-3, -\\dfrac{1}{3}, \\dfrac{1}{2}, 1, 2"}]}
+{"key": "openr1_math-149", "answer": "1", "samples": [{"ok": true, "ntok": 13935, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-148", "answer": "2", "samples": [{"ok": false, "ntok": 15031, "trunc": false, "pred": "\\textbf{(A)} ~2"}]}
+{"key": "openr1_math-182", "answer": "\\sqrt{2}", "samples": [{"ok": true, "ntok": 5295, "trunc": false, "pred": "\\sqrt{2}"}]}
+{"key": "openr1_math-147", "answer": "-\\frac{15(1+\\sqrt[3]{x^{4}})^{\\frac{4}{3}}}{16\\sqrt[18]{x^{16}}}+C", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-187", "answer": "500500", "samples": [{"ok": true, "ntok": 5737, "trunc": false, "pred": "500500"}]}
+{"key": "openr1_math-176", "answer": "34", "samples": [{"ok": true, "ntok": 7208, "trunc": false, "pred": "34"}]}
+{"key": "openr1_math-189", "answer": "0", "samples": [{"ok": true, "ntok": 5780, "trunc": false, "pred": "0"}]}
+{"key": "openr1_math-156", "answer": "3", "samples": [{"ok": true, "ntok": 14714, "trunc": false, "pred": "3"}]}
+{"key": "openr1_math-151", "answer": "15", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-171", "answer": "\\frac{4}{3}", "samples": [{"ok": true, "ntok": 9548, "trunc": false, "pred": "\\dfrac{4}{3}"}]}
+{"key": "openr1_math-158", "answer": "(1)边长为\\frac{}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-181", "answer": "E", "samples": [{"ok": true, "ntok": 9086, "trunc": false, "pred": "\\text{E}"}]}
+{"key": "openr1_math-191", "answer": "32", "samples": [{"ok": true, "ntok": 8315, "trunc": false, "pred": "32"}]}
+{"key": "openr1_math-162", "answer": "95", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-193", "answer": "12560", "samples": [{"ok": true, "ntok": 10141, "trunc": false, "pred": "12560"}]}
+{"key": "openr1_math-178", "answer": "(0;98),(2;72),(8;50),(18;32),(32;18),(50;8),(72;2),(98;0)", "samples": [{"ok": true, "ntok": 12313, "trunc": false, "pred": "(0, 98), (98, 0), (2, 72), (72, 2), (8, 50), (50, 8), (18, 32), (32, 18)"}]}
+{"key": "openr1_math-184", "answer": "n=2,k=224orn=8,k=8", "samples": [{"ok": false, "ntok": 12143, "trunc": false, "pred": "(8, 8)"}]}
+{"key": "openr1_math-165", "answer": "\\sqrt{6}-\\sqrt{2}+1", "samples": [{"ok": true, "ntok": 15890, "trunc": false, "pred": "1 + \\sqrt{6} - \\sqrt{2}"}]}
+{"key": "openr1_math-204", "answer": "7", "samples": [{"ok": false, "ntok": 2718, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-208", "answer": "Olya-7,Fyodor-7,Katya-6,Dima-7", "samples": [{"ok": true, "ntok": 1933, "trunc": false, "pred": "Olya - 7,\\ Fyodor - 7,\\ Katya - 6,\\ Dima - 7"}]}
+{"key": "openr1_math-168", "answer": "2", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-169", "answer": "9", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-202", "answer": "27", "samples": [{"ok": false, "ntok": 6087, "trunc": false, "pred": "A"}]}
+{"key": "openr1_math-207", "answer": "21", "samples": [{"ok": true, "ntok": 3689, "trunc": false, "pred": "21"}]}
+{"key": "openr1_math-172", "answer": "0<x\\leqslant1/\\sqrt[3]{2}2\\leqslantx<+\\infty", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-200", "answer": "x_{1}=\\frac{7}{4},x_{2}=\\frac{7}{3},x_{3}=\\frac{7}{2}", "samples": [{"ok": true, "ntok": 8504, "trunc": false, "pred": "\\dfrac{7}{4}, \\dfrac{7}{3}, \\dfrac{7}{2}"}]}
+{"key": "openr1_math-215", "answer": "3680\\mathrm{~}^{2}", "samples": [{"ok": true, "ntok": 1432, "trunc": false, "pred": "3680"}]}
+{"key": "openr1_math-173", "answer": "26", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-186", "answer": "132", "samples": [{"ok": true, "ntok": 15310, "trunc": false, "pred": "132"}]}
+{"key": "openr1_math-179", "answer": "22", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-192", "answer": "191", "samples": [{"ok": true, "ntok": 14977, "trunc": false, "pred": "191"}]}
+{"key": "openr1_math-185", "answer": "2n-1", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-229", "answer": "12", "samples": [{"ok": false, "ntok": 2259, "trunc": false, "pred": "E"}]}
+{"key": "openr1_math-218", "answer": "y=11.425,x=15.225", "samples": [{"ok": false, "ntok": 2875, "trunc": false, "pred": "15.225"}]}
+{"key": "openr1_math-190", "answer": "40", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-209", "answer": "19", "samples": [{"ok": true, "ntok": 5715, "trunc": false, "pred": "19"}]}
+{"key": "openr1_math-219", "answer": "G-550", "samples": [{"ok": false, "ntok": 3418, "trunc": false, "pred": "\\text{Take 1 coin from the first bucket, 2 coins from the second, ..., 10 coins from the tenth. Weigh them all; the excess weight over 550 g gives the bucket number with 11 g coins.}"}]}
+{"key": "openr1_math-222", "answer": "4", "samples": [{"ok": true, "ntok": 3282, "trunc": false, "pred": "4"}]}
+{"key": "openr1_math-236", "answer": "41", "samples": [{"ok": true, "ntok": 2930, "trunc": false, "pred": "41"}]}
+{"key": "openr1_math-203", "answer": "111", "samples": [{"ok": true, "ntok": 8224, "trunc": false, "pred": "111"}]}
+{"key": "openr1_math-199", "answer": "1:2:3:\\ldots", "samples": [{"ok": false, "ntok": 13018, "trunc": false, "pred": "1:2"}]}
+{"key": "openr1_math-195", "answer": "\\cos2\\alpha=-\\frac{4}{5},\\operatorname{tg}\\frac{\\alpha}{2}=\\frac{1-\\sqrt{10}}{3}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-256", "answer": "2", "samples": [{"ok": false, "ntok": 304, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-243", "answer": "270", "samples": [{"ok": true, "ntok": 2899, "trunc": false, "pred": "270"}]}
+{"key": "openr1_math-249", "answer": "\\frac{6}{5}", "samples": [{"ok": true, "ntok": 1679, "trunc": false, "pred": "\\frac{6}{5}"}]}
+{"key": "openr1_math-245", "answer": "2", "samples": [{"ok": true, "ntok": 2641, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-242", "answer": "22", "samples": [{"ok": false, "ntok": 3174, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-196", "answer": "4ab", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-230", "answer": "f(x)=0(x\\in{R})", "samples": [{"ok": false, "ntok": 4366, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-263", "answer": "4", "samples": [{"ok": false, "ntok": 683, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-241", "answer": "1", "samples": [{"ok": false, "ntok": 3706, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-244", "answer": "B", "samples": [{"ok": true, "ntok": 3413, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-250", "answer": "^6", "samples": [{"ok": false, "ntok": 2259, "trunc": false, "pred": "a^6"}]}
+{"key": "openr1_math-212", "answer": "42", "samples": [{"ok": false, "ntok": 6250, "trunc": false, "pred": "56"}]}
+{"key": "openr1_math-251", "answer": ")2\\sqrt{2};b)\\sqrt[3]{^2};)2x\\sqrt[3]{2x}", "samples": [{"ok": false, "ntok": 2224, "trunc": false, "pred": "2x \\sqrt[3]{2x}"}]}
+{"key": "openr1_math-265", "answer": "150", "samples": [{"ok": true, "ntok": 1088, "trunc": false, "pred": "150"}]}
+{"key": "openr1_math-198", "answer": "4", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-226", "answer": "\\frac{2024}{81}", "samples": [{"ok": false, "ntok": 5343, "trunc": false, "pred": "81"}]}
+{"key": "openr1_math-225", "answer": "x\\in(3;\\infty)", "samples": [{"ok": false, "ntok": 5467, "trunc": false, "pred": "x > 3"}]}
+{"key": "openr1_math-267", "answer": "\\frac{3-\\sqrt{5}}{4}", "samples": [{"ok": true, "ntok": 1206, "trunc": false, "pred": "\\dfrac{3 - \\sqrt{5}}{4}"}]}
+{"key": "openr1_math-216", "answer": "106", "samples": [{"ok": false, "ntok": 6918, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-255", "answer": "(49;49)", "samples": [{"ok": true, "ntok": 3547, "trunc": false, "pred": "(49, 49)"}]}
+{"key": "openr1_math-238", "answer": "2+3n=0", "samples": [{"ok": false, "ntok": 6209, "trunc": false, "pred": "y = -2|x|"}]}
+{"key": "openr1_math-231", "answer": "3", "samples": [{"ok": false, "ntok": 8152, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-228", "answer": "2", "samples": [{"ok": true, "ntok": 8647, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-211", "answer": "-\\frac{1}{4}", "samples": [{"ok": false, "ntok": 10679, "trunc": false, "pred": "y \\to +\\infty \\text{ as } x \\to \\pm \\infty"}]}
+{"key": "openr1_math-235", "answer": "3", "samples": [{"ok": true, "ntok": 8549, "trunc": false, "pred": "3"}]}
+{"key": "openr1_math-205", "answer": "150", "samples": [{"ok": true, "ntok": 13154, "trunc": false, "pred": "150"}]}
+{"key": "openr1_math-201", "answer": "\\frac{2 \\sqrt{3}+\\sqrt{2}}{4}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-247", "answer": "15", "samples": [{"ok": true, "ntok": 7458, "trunc": false, "pred": "15"}]}
+{"key": "openr1_math-234", "answer": "672", "samples": [{"ok": true, "ntok": 10303, "trunc": false, "pred": "672"}]}
+{"key": "openr1_math-246", "answer": "\\frac{1}{2}", "samples": [{"ok": true, "ntok": 9705, "trunc": false, "pred": "\\dfrac{1}{2}"}]}
+{"key": "openr1_math-237", "answer": "\\sqrt{3}", "samples": [{"ok": true, "ntok": 12825, "trunc": false, "pred": "\\sqrt{3}"}]}
+{"key": "openr1_math-227", "answer": "1", "samples": [{"ok": true, "ntok": 13676, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-210", "answer": "\\frac{11}{72}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-213", "answer": "116.3", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-214", "answer": "f(x)=xf(x)=2-x", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-239", "answer": "2", "samples": [{"ok": true, "ntok": 14900, "trunc": false, "pred": "2"}]}
+{"key": "openr1_math-217", "answer": "C_{2013} = 3^{2013} - (2014)2^{2013} + \\frac{2013 \\cdot 2014}{2}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-220", "answer": "\\frac{4\\pi}{3}-\\sqrt{3}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-221", "answer": "31", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-223", "answer": "12,28,81,82,85", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-224", "answer": "2020.25", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-232", "answer": "60,60,60", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-233", "answer": "1999999999", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-248", "answer": "94", "samples": [{"ok": true, "ntok": 12914, "trunc": false, "pred": "94"}]}
+{"key": "openr1_math-240", "answer": "\\omegacorrespondstosetofpointsinthecomplexplanethatformcirclewithcenter(0,1)radius1,butexcludingthepoints(0,0)(0,2)", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-271", "answer": "8", "samples": [{"ok": false, "ntok": 2883, "trunc": false, "pred": "3abc - a^3 - b^3 - c^3"}]}
+{"key": "openr1_math-311", "answer": "C", "samples": [{"ok": true, "ntok": 1613, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-260", "answer": "\\frac{\\sqrt{2}}{2}", "samples": [{"ok": true, "ntok": 4566, "trunc": false, "pred": "\\dfrac{\\sqrt{2}}{2}"}]}
+{"key": "openr1_math-261", "answer": "\\frac{\\sqrt{3}}{3}", "samples": [{"ok": true, "ntok": 4549, "trunc": false, "pred": "\\dfrac{\\sqrt{3}}{3}"}]}
+{"key": "openr1_math-288", "answer": "149", "samples": [{"ok": true, "ntok": 2091, "trunc": false, "pred": "149"}]}
+{"key": "openr1_math-266", "answer": "D", "samples": [{"ok": true, "ntok": 4255, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-275", "answer": "C", "samples": [{"ok": true, "ntok": 4020, "trunc": false, "pred": "C"}]}
+{"key": "openr1_math-268", "answer": "\\frac{4}{9}", "samples": [{"ok": true, "ntok": 5319, "trunc": false, "pred": "\\dfrac{4}{9}"}]}
+{"key": "openr1_math-296", "answer": "1", "samples": [{"ok": true, "ntok": 3391, "trunc": false, "pred": "1"}]}
+{"key": "openr1_math-252", "answer": "KN=R", "samples": [{"ok": true, "ntok": 13335, "trunc": false, "pred": "R"}]}
+{"key": "openr1_math-291", "answer": "D", "samples": [{"ok": true, "ntok": 4540, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-282", "answer": "D", "samples": [{"ok": true, "ntok": 5060, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-281", "answer": "2.1", "samples": [{"ok": true, "ntok": 6022, "trunc": false, "pred": "2.1"}]}
+{"key": "openr1_math-253", "answer": "\\frac{\\sqrt{2}}{4}", "samples": [{"ok": true, "ntok": 13048, "trunc": false, "pred": "\\dfrac{\\sqrt{2}}{4}"}]}
+{"key": "openr1_math-292", "answer": "0", "samples": [{"ok": false, "ntok": 5976, "trunc": false, "pred": "A"}]}
+{"key": "openr1_math-270", "answer": "D", "samples": [{"ok": true, "ntok": 8618, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-287", "answer": "D", "samples": [{"ok": true, "ntok": 7153, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-264", "answer": "A", "samples": [{"ok": false, "ntok": 9777, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-289", "answer": "D", "samples": [{"ok": true, "ntok": 7981, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-278", "answer": "x\\in(0;\\frac{1}{2})\\cup[\\sqrt{2};\\infty)", "samples": [{"ok": false, "ntok": 8732, "trunc": false, "pred": "(0, \\frac{1}{2}) \\cup [\\sqrt{2}, \\infty)"}]}
+{"key": "openr1_math-273", "answer": "3-\\sqrt{3}", "samples": [{"ok": true, "ntok": 9423, "trunc": false, "pred": "3 - \\sqrt{3}"}]}
+{"key": "openr1_math-276", "answer": "200011or-923969", "samples": [{"ok": false, "ntok": 9228, "trunc": false, "pred": "-200011, 923969"}]}
+{"key": "openr1_math-284", "answer": "f(x)=x^2", "samples": [{"ok": true, "ntok": 9147, "trunc": false, "pred": "f(x) = x^2"}]}
+{"key": "openr1_math-259", "answer": "15", "samples": [{"ok": false, "ntok": 11802, "trunc": false, "pred": "90"}]}
+{"key": "openr1_math-258", "answer": "\\frac{mc}{n}", "samples": [{"ok": true, "ntok": 12790, "trunc": false, "pred": "\\dfrac{cm}{n}"}]}
+{"key": "openr1_math-283", "answer": "210", "samples": [{"ok": true, "ntok": 10116, "trunc": false, "pred": "210"}]}
+{"key": "openr1_math-285", "answer": "40", "samples": [{"ok": true, "ntok": 10432, "trunc": false, "pred": "40"}]}
+{"key": "openr1_math-301", "answer": "B", "samples": [{"ok": true, "ntok": 4380, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-254", "answer": "f(n)=n,\\foralln\\in\\mathbb{N}", "samples": [{"ok": false, "ntok": 16226, "trunc": false, "pred": "f(x) = x"}]}
+{"key": "openr1_math-305", "answer": "n+1", "samples": [{"ok": true, "ntok": 3057, "trunc": false, "pred": "n + 1"}]}
+{"key": "openr1_math-280", "answer": "3", "samples": [{"ok": true, "ntok": 12043, "trunc": false, "pred": "3"}]}
+{"key": "openr1_math-279", "answer": "x=\\frac{1}{2}, y=\\frac{1}{3}", "samples": [{"ok": false, "ntok": 12219, "trunc": false, "pred": "y = \\dfrac{1}{3}"}]}
+{"key": "openr1_math-290", "answer": "\\frac{1}{k+1} n(n+1) \\cdots(n+k)", "samples": [{"ok": false, "ntok": 11732, "trunc": false, "pred": "\\dfrac{n(n+1)(n+2)}{3}"}]}
+{"key": "openr1_math-293", "answer": "D", "samples": [{"ok": true, "ntok": 11024, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-257", "answer": "(1, 1, 2)", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-303", "answer": "4 \\sqrt{5}", "samples": [{"ok": true, "ntok": 5284, "trunc": false, "pred": "4\\sqrt{5}"}]}
+{"key": "openr1_math-286", "answer": "4", "samples": [{"ok": true, "ntok": 12652, "trunc": false, "pred": "4"}]}
+{"key": "openr1_math-308", "answer": "D", "samples": [{"ok": true, "ntok": 4332, "trunc": false, "pred": "D"}]}
+{"key": "openr1_math-315", "answer": "8\\sqrt{2}", "samples": [{"ok": true, "ntok": 3412, "trunc": false, "pred": "8\\sqrt{2}"}]}
+{"key": "openr1_math-277", "answer": "O=14+6\\sqrt{2}+6\\sqrt{3},P=42+6\\sqrt{3}^2", "samples": [{"ok": false, "ntok": 14086, "trunc": false, "pred": "42 + 6\\sqrt{3}"}]}
+{"key": "openr1_math-306", "answer": "2601", "samples": [{"ok": true, "ntok": 5476, "trunc": false, "pred": "2601"}]}
+{"key": "openr1_math-262", "answer": "85", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-269", "answer": "2^{1996} + 1", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-272", "answer": "36", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-274", "answer": "x^{2}+x-30=0", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-318", "answer": "B", "samples": [{"ok": true, "ntok": 5727, "trunc": false, "pred": "B"}]}
+{"key": "openr1_math-295", "answer": "4 \\sqrt{2}", "samples": [{"ok": true, "ntok": 14247, "trunc": false, "pred": "4\\sqrt{2}"}]}
+{"key": "openr1_math-294", "answer": "(4,2)", "samples": [{"ok": true, "ntok": 15995, "trunc": false, "pred": "(4, 2)"}]}
+{"key": "openr1_math-297", "answer": "a_{n}=n", "samples": [{"ok": true, "ntok": 15211, "trunc": false, "pred": "a_n = n"}]}
+{"key": "openr1_math-298", "answer": "20", "samples": [{"ok": true, "ntok": 15129, "trunc": false, "pred": "20"}]}
+{"key": "openr1_math-307", "answer": "\\frac{\\sqrt{3}}{3}(a+b)", "samples": [{"ok": true, "ntok": 11247, "trunc": false, "pred": "\\dfrac{(a + b)\\sqrt{3}}{3}"}]}
+{"key": "openr1_math-299", "answer": "2^{k+1}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-300", "answer": "(2,2)", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-319", "answer": "24", "samples": [{"ok": true, "ntok": 11789, "trunc": false, "pred": "24"}]}
+{"key": "openr1_math-309", "answer": "77", "samples": [{"ok": true, "ntok": 13669, "trunc": false, "pred": "77"}]}
+{"key": "openr1_math-302", "answer": "4", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-304", "answer": "n-\\frac{n-1}{s_{n-1}}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-313", "answer": "15000", "samples": [{"ok": true, "ntok": 15082, "trunc": false, "pred": "15000"}]}
+{"key": "openr1_math-310", "answer": "Yes", "samples": [{"ok": true, "ntok": 15930, "trunc": false, "pred": "Yes"}]}
+{"key": "openr1_math-312", "answer": "\\frac{12\\sqrt{5}}{5}", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-314", "answer": "4", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-316", "answer": "5", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}
+{"key": "openr1_math-317", "answer": "p(x)=0p(x)=x^{2}+x", "samples": [{"ok": false, "ntok": 16384, "trunc": true, "pred": null}]}

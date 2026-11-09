@@ -28,9 +28,28 @@
    }
   },
   "fp_traces": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4232.320607423782,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794208639.3918862,
+   "started": 1794208639.3918862,
+   "progress": {
+    "done": 320,
+    "total": 320,
+    "msg": "fp (320문제 완료)",
+    "t": 1794212859.1723578
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794208705.3565376
+   },
+   "finished": 1794212871.727635,
+   "summary": {
+    "windows": 128
+   }
   },
   "ptq_gptq": {
    "status": "pending",
@@ -94,9 +113,9 @@
   "evaluate": 150
  },
  "state": "running",
- "current": "env",
+ "current": "fp_traces",
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794208638.2336755,
+ "heartbeat": 1794212871.731391,
  "budget_stop": false
 }
