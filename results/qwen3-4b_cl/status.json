@@ -52,9 +52,28 @@
    }
   },
   "ptq_gptq": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 695.6344752311707,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794212873.0922685,
+   "started": 1794212873.0922685,
+   "progress": {
+    "done": 36,
+    "total": 36,
+    "msg": "gptq_w3g128 · 층 36/36 (10.8분)",
+    "t": 1794213568.7155855
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 1,
+    "t": 1794212903.1325293
+   },
+   "finished": 1794213568.7367408,
+   "summary": {
+    "key": "gptq_w3g128"
+   }
   },
   "q_traces": {
    "status": "pending",
@@ -113,9 +132,9 @@
   "evaluate": 150
  },
  "state": "running",
- "current": "fp_traces",
+ "current": "ptq_gptq",
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794212871.731391,
+ "heartbeat": 1794213568.7407877,
  "budget_stop": false
 }
