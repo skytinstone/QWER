@@ -142,6 +142,15 @@ def ptq_cl(ctx):
     return {"variants": [v["name"] for v in _cl(ctx)["variants"]]}
 
 
+def _ensure_models(ctx):
+    """런타임이 바뀌어 models_dir 이 비었을 때 저장된 창·가중치로 모델을 다시 만든다."""
+    res = ctx.paths.results
+    _quant(ctx, "gptq", res / "fp_traces" / "fp_train.pt")
+    for v in _cl(ctx)["variants"]:
+        w = res / "ptq_cl" / f"weights_{v['name']}.pt"
+        _quant(ctx, v["name"], res / "divergence" / "windows_mixed.pt", w if w.exists() else None)
+
+
 def _gain(base, new, seed=0):
     """창 단위 짝 부트스트랩: 평균 BKL 감소율(%)과 평균 감소량의 95% 구간."""
     base, new = base.float().mean(1).tolist(), new.float().mean(1).tolist()
@@ -157,6 +166,7 @@ def gate(ctx):
 
     X._restore_results(ctx)
     c, res = _cl(ctx), ctx.paths.results
+    _ensure_models(ctx)
     target = c["variants"][0]["name"]
     windows = {"fp": res / "fp_traces" / "fp_holdout.pt", "q": res / "q_traces" / "q_holdout.pt"}
     div = {}
@@ -198,6 +208,7 @@ def evaluate(ctx):
     from .. import bt
 
     X._restore_results(ctx)
+    _ensure_models(ctx)
     c, ev = _cl(ctx), X._ev(ctx)
     tok = AutoTokenizer.from_pretrained(ctx.cfg["model"])
     bias = ctx.work / "logit_bias.json"

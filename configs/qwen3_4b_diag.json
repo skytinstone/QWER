@@ -12,7 +12,7 @@
     "branch": "main",
     "push": true
   },
-  "max_gpu_hours": 3,
+  "max_gpu_hours": 4.5,
   "bits": [
     3
   ],

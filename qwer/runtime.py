@@ -233,7 +233,7 @@ class StageContext:
     def progress(self, done, total, msg=None):
         now = time.time()
         p = self.st.get("progress") or {}
-        if self.st.get("rate_base", {}).get("attempt") != self.st["attempts"] or done < p.get("done", 0):
+        if (self.st.get("rate_base") or {}).get("attempt") != self.st["attempts"] or done < p.get("done", 0):
             # 이번 시도에서 처음 보고된 지점부터 속도를 잰다 (재개 직후 이미 한 분량 때문에 ETA 가 틀어지지 않게)
             self.st["rate_base"] = {"attempt": self.st["attempts"], "done": done, "t": now}
         self.st["progress"] = {"done": done, "total": total, "msg": msg or p.get("msg"), "t": now}
@@ -241,7 +241,7 @@ class StageContext:
 
     def step(self, msg):
         """진행률은 그대로 두고 지금 하는 일만 바꾼다."""
-        p = self.st.setdefault("progress", {"done": 0, "total": 0})
+        p = self.st["progress"] = self.st.get("progress") or {"done": 0, "total": 0}  # --redo 는 None 으로 초기화함
         p["msg"] = msg
         self.log(msg)
         self.state.save(force=False)
