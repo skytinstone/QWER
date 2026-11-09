@@ -1,0 +1,8 @@
+{
+ "finished": 1794217130.30323,
+ "active_seconds": 3560.386677503586,
+ "attempts": 1,
+ "summary": {
+  "model": "gptq_w3g128"
+ }
+}

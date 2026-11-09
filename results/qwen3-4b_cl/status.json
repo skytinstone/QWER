@@ -76,9 +76,28 @@
    }
   },
   "q_traces": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 3560.386677503586,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794213569.904698,
+   "started": 1794213569.904698,
+   "progress": {
+    "done": 320,
+    "total": 320,
+    "msg": "q (320문제 완료)",
+    "t": 1794217123.7055583
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794213579.9308524
+   },
+   "finished": 1794217130.30323,
+   "summary": {
+    "model": "gptq_w3g128"
+   }
   },
   "divergence": {
    "status": "pending",
@@ -132,9 +151,9 @@
   "evaluate": 150
  },
  "state": "running",
- "current": "ptq_gptq",
+ "current": "q_traces",
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794213568.7407877,
+ "heartbeat": 1794217130.3077745,
  "budget_stop": false
 }
