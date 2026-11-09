@@ -10,7 +10,13 @@
   {
    "start": 1794221075.8318973,
    "host": "fdb6f514ca2f",
-   "pid": 2173
+   "pid": 2173,
+   "end": 1794231881.9988053
+  },
+  {
+   "start": 1794233746.1903641,
+   "host": "d1464748d99f",
+   "pid": 2323
   }
  ],
  "stages": {
@@ -57,9 +63,30 @@
    }
   },
   "evaluate": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 2,
+   "active_seconds": 12717.887102842331,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794233747.0436962,
+   "started": 1794221658.8619297,
+   "progress": {
+    "done": 60,
+    "total": 60,
+    "msg": "gptq · aime25 완료",
+    "t": 1794236241.6759336
+   },
+   "rate_base": {
+    "attempt": 2,
+    "done": 30,
+    "t": 1794234479.2571359
+   },
+   "finished": 1794236241.8156953,
+   "summary": {
+    "ctir": 3.1362034285391527,
+    "acc_drop": 22.5,
+    "premise": true
+   }
   }
  },
  "order": [
@@ -78,9 +105,10 @@
   "evaluate": 90
  },
  "state": "running",
- "current": "ptq",
- "host": "fdb6f514ca2f",
- "pid": 2173,
- "heartbeat": 1794221657.4694111,
- "budget_stop": false
+ "current": "evaluate",
+ "host": "d1464748d99f",
+ "pid": 2323,
+ "heartbeat": 1794236241.8195305,
+ "budget_stop": false,
+ "ended": 1794231881.9988024
 }

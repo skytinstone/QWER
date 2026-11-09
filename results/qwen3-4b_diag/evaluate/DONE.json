@@ -1,0 +1,10 @@
+{
+ "finished": 1794236241.8156953,
+ "active_seconds": 12717.887102842331,
+ "attempts": 2,
+ "summary": {
+  "ctir": 3.1362034285391527,
+  "acc_drop": 22.5,
+  "premise": true
+ }
+}
