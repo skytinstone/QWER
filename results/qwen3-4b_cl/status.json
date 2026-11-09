@@ -119,9 +119,30 @@
    }
   },
   "ptq_cl": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 710.7356324195862,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794217183.5357463,
+   "started": 1794217183.5357463,
+   "progress": {
+    "done": 36,
+    "total": 36,
+    "msg": "qwer_cl_w3g128 · 층 36/36 (11.0분)",
+    "t": 1794217894.2598705
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 1,
+    "t": 1794217213.591296
+   },
+   "finished": 1794217894.2836335,
+   "summary": {
+    "variants": [
+     "qwer_cl"
+    ]
+   }
   },
   "gate": {
    "status": "pending",
@@ -165,9 +186,9 @@
   "evaluate": 150
  },
  "state": "running",
- "current": "divergence",
+ "current": "ptq_cl",
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794217181.8006825,
+ "heartbeat": 1794217894.290672,
  "budget_stop": false
 }
