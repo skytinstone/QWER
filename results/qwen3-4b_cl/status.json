@@ -100,9 +100,23 @@
    }
   },
   "divergence": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 50.04944205284119,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794217131.7367516,
+   "started": 1794217131.7367516,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "토큰별 KL·BKL 측정 (별도 프로세스)"
+   },
+   "finished": 1794217181.79646,
+   "summary": {
+    "mean_kl": 0.06951212882995605,
+    "mean_bkl": 0.0012815900845453143
+   }
   },
   "ptq_cl": {
    "status": "pending",
@@ -151,9 +165,9 @@
   "evaluate": 150
  },
  "state": "running",
- "current": "q_traces",
+ "current": "divergence",
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794217130.3077745,
+ "heartbeat": 1794217181.8006825,
  "budget_stop": false
 }
