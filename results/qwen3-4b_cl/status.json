@@ -1,0 +1,102 @@
+{
+ "run": "qwen3-4b_cl",
+ "created": 1794208633.9600227,
+ "sessions": [
+  {
+   "start": 1794208633.9602323,
+   "host": "3032f61f54bc",
+   "pid": 3110
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.243505954742432,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794208633.977686,
+   "started": 1794208633.977686,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794208638.2295597,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07"
+   }
+  },
+  "fp_traces": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "ptq_gptq": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "q_traces": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "divergence": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "ptq_cl": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "gate": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "evaluate": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "fp_traces",
+  "ptq_gptq",
+  "q_traces",
+  "divergence",
+  "ptq_cl",
+  "gate",
+  "evaluate"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "fp_traces": "BF16 궤적·창",
+  "ptq_gptq": "GPTQ W3",
+  "q_traces": "GPTQ 자기 궤적",
+  "divergence": "토큰별 괴리 측정",
+  "ptq_cl": "QWER-CL 재양자화",
+  "gate": "holdout 관문 (H1)",
+  "evaluate": "AIME 평가 (H2·H3)"
+ },
+ "est_minutes": {
+  "env": 2,
+  "fp_traces": 40,
+  "ptq_gptq": 50,
+  "q_traces": 40,
+  "divergence": 15,
+  "ptq_cl": 50,
+  "gate": 15,
+  "evaluate": 150
+ },
+ "state": "running",
+ "current": "env",
+ "host": "3032f61f54bc",
+ "pid": 3110,
+ "heartbeat": 1794208638.2336755,
+ "budget_stop": false
+}
