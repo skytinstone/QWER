@@ -1,0 +1,8 @@
+[
+ {
+  "kind": "table",
+  "name": "gate_holdout",
+  "caption": "Holdout divergence reduction of QWER-CL against GPTQ (paired window bootstrap).",
+  "block": "main"
+ }
+]

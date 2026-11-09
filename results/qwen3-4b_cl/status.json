@@ -5,7 +5,8 @@
   {
    "start": 1794208633.9602323,
    "host": "3032f61f54bc",
-   "pid": 3110
+   "pid": 3110,
+   "end": 1794218016.1190112
   }
  ],
  "stages": {
@@ -145,14 +146,24 @@
    }
   },
   "gate": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 120.49268102645874,
+   "reason": "H1 미통과: holdout BKL 개선 부족 {'fp': {'kl': {'gain_pct': 0.9938877583716649, 'lo': -0.0016937332693487406, 'hi': 0.003303829114884138}, 'bkl': {'gain_pct': -5.558982030164614, 'lo': -0.0002376620536779228, 'hi': 8.448573862551711e-05}}, 'q': {'kl': {'gain_pct': 5.959765597282251, 'lo': 0.0016799323493614793, 'hi': 0.0077686934964731336}, 'bkl': {'gain_pct': 11.766849950718372, 'lo': -4.965381413057912e-05, 'hi': 0.00039376976656058105}}} → 평가를 시작하지 않음",
+   "error": null,
+   "attempt_started": 1794217895.5977216,
+   "started": 1794217895.5977216,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "qwer_cl · q holdout 측정 (별도 프로세스)"
+   }
   },
   "evaluate": {
-   "status": "pending",
+   "status": "waiting",
    "attempts": 0,
-   "active_seconds": 0
+   "active_seconds": 0,
+   "reason": "선행 단계 미완료: gate"
   }
  },
  "order": [
@@ -185,10 +196,11 @@
   "gate": 15,
   "evaluate": 150
  },
- "state": "running",
- "current": "ptq_cl",
+ "state": "partial",
+ "current": null,
  "host": "3032f61f54bc",
  "pid": 3110,
- "heartbeat": 1794217894.290672,
- "budget_stop": false
+ "heartbeat": 1794218016.1190493,
+ "budget_stop": false,
+ "ended": 1794218016.119008
 }
