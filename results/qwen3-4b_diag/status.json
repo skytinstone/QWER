@@ -1,0 +1,62 @@
+{
+ "run": "qwen3-4b_diag",
+ "created": 1794220271.6301744,
+ "sessions": [
+  {
+   "start": 1794220271.6303046,
+   "host": "a6f2321d8ab7",
+   "pid": 2424
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.187957763671875,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794220271.6450622,
+   "started": 1794220271.6450622,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794220275.840237,
+   "summary": {
+    "gpu": "NVIDIA L4, 23034 MiB, 580.82.07"
+   }
+  },
+  "ptq": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "evaluate": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "ptq",
+  "evaluate"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "ptq": "GPTQ W3 재생성",
+  "evaluate": "BF16 vs GPTQ AIME25"
+ },
+ "est_minutes": {
+  "env": 2,
+  "ptq": 15,
+  "evaluate": 90
+ },
+ "state": "running",
+ "current": "env",
+ "host": "a6f2321d8ab7",
+ "pid": 2424,
+ "heartbeat": 1794220275.844759,
+ "budget_stop": false
+}

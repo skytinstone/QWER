@@ -1,0 +1,8 @@
+{
+ "finished": 1794220275.840237,
+ "active_seconds": 4.187957763671875,
+ "attempts": 1,
+ "summary": {
+  "gpu": "NVIDIA L4, 23034 MiB, 580.82.07"
+ }
+}
