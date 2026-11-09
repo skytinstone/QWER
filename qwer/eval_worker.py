@@ -9,7 +9,7 @@ import json
 import time
 import zlib
 
-from .grading import PROMPT_SUFFIX, extract_boxed, is_correct
+from .grading import PROMPT_SUFFIX, final_answer, is_correct
 from .runtime import UnitStore, atomic_write_json
 
 
@@ -37,9 +37,10 @@ def gen(a):
     def finish(p, prompt, outputs):
         samples = []
         for s in outputs:
-            pred = extract_boxed(s.text)
+            trunc = s.finish_reason == "length"
+            pred = final_answer(s.text, trunc)
             samples.append({"ok": is_correct(pred, p["answer"]), "ntok": len(s.token_ids),
-                            "trunc": s.finish_reason == "length", "pred": pred})
+                            "trunc": trunc, "pred": pred})
         if texts:
             texts.add(p["id"], prompt=prompt, responses=[s.text for s in outputs])
         store.add(p["id"], answer=p["answer"], samples=samples)
@@ -104,13 +105,15 @@ def _gen_stream(llm, tok, todo, a, finish):
                 pass
         raise _StreamUnsupported(repr(e)[:200])
     print(f"[worker] {len(todo)}문제를 한꺼번에 제출 (연속 배치)", flush=True)
-    t0, written = time.time(), 0
+    t0, written, submitted = time.time(), 0, set(meta)
     while eng.has_unfinished_requests():
         for o in eng.step():
             if not getattr(o, "finished", False):
                 continue
-            rid = o.request_id if o.request_id in meta else next((k for k in meta if o.request_id.startswith(k)), None)
-            if rid is None:
+            rid = o.request_id
+            if rid not in submitted:  # 접두어로 맞추면 aime25-10 이 aime25-1 에 붙으므로 정확히 일치할 때만 받는다
+                raise RuntimeError(f"제출하지 않은 요청 ID: {rid!r} (vLLM 버전 확인)")
+            if rid not in meta:
                 continue
             p, prompt, comps = meta[rid]
             for c in o.outputs:
@@ -121,9 +124,8 @@ def _gen_stream(llm, tok, todo, a, finish):
                 written += 1
                 if written % 10 == 0:
                     print(f"[worker] {written}/{len(todo)} ({time.time() - t0:.0f}s)", flush=True)
-    for p, prompt, comps in meta.values():  # 혹시 n 개가 다 모이지 않은 문제
-        if comps:
-            finish(p, prompt, [comps[k] for k in sorted(comps)])
+    if meta:  # 샘플이 덜 모인 문제는 저장하지 않는다. 호출한 쪽의 완료 검사에서 실패하고 재실행 때 다시 푼다
+        print(f"[worker] 완료되지 않은 문제 {len(meta)}개: {list(meta)[:5]}", flush=True)
 
 
 def speed(a):

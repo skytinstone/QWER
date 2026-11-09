@@ -64,12 +64,13 @@ def build():
 """)]
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
-RUN = "smoke"   # "smoke": 1.5B·20문제 시험(10~20분) / "main": Qwen3-4B 본 실험
+RUN = "main"   # "smoke": 1.5B·20문제 시험(10~20분) / "main": Qwen3-4B 본 실험
 REPO_URL = "https://github.com/skytinstone/QWER.git"   # 결과가 올라갈 저장소
 REPO_DIR = "/content/QWER"
 WORK_DIR = "/content/drive/MyDrive/qwer_work"           # 진행 상태·체크포인트 (Drive: 세션이 끊겨도 남음)
 MODELS_DIR = "/content/qwer_models"                      # 양자화 모델 (크고 다시 만들 수 있어 로컬 디스크)
 GIT_NAME, GIT_EMAIL = "skytinstone", "skytinstone@users.noreply.github.com"
+AUTO_DISCONNECT = True   # 실험이 끝나거나 GPU 예산 상한으로 멈추면 5분 뒤 런타임을 끊어 컴퓨팅 단위 소모를 막음
 
 # 실험 설정. 값을 바꾸려면 여기서 고치세요 (bits, 벤치마크, 샘플 수, calibration 크기, 방법 목록 등)
 CONFIGS = {configs()}
@@ -104,8 +105,8 @@ for d in ("qwer/stages", "configs", "paper"):
     os.makedirs(d, exist_ok=True)
 
 if importlib.util.find_spec("vllm") is None:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "vllm", "transformers", "accelerate",
-                    "datasets", "matplotlib", "math-verify", "gptqmodel"], check=False)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "vllm==0.33.0", "transformers==5.20.2",
+                    "accelerate==1.15.0", "datasets==4.8.5", "matplotlib", "math-verify", "gptqmodel==7.6.0"], check=True)
 
 cfg = {**CONFIGS[RUN], "work_dir": WORK_DIR, "models_dir": MODELS_DIR, "repo_dir": REPO_DIR}
 CONFIG = f"configs/{RUN}.json"
@@ -133,6 +134,14 @@ for m in [m for m in sys.modules if m == "qwer" or m.startswith("qwer.")]:
     del sys.modules[m]   # 방금 쓴 코드로 다시 불러오기
 from qwer.pipeline import launch
 launch(CONFIG)
+if AUTO_DISCONNECT and "google.colab" in sys.modules:
+    import json, threading
+    from google.colab import runtime
+    from qwer.monitor import disconnect_when_done
+    from qwer.runtime import Paths
+    _status = Paths.from_config(json.load(open(CONFIG, encoding="utf-8")), CONFIG).status
+    threading.Thread(target=disconnect_when_done, args=(_status, runtime.unassign), daemon=True).start()
+    print("자동 연결 해제 켜짐: 실험이 멈추면 5분 뒤 런타임을 끊습니다.")
 '''))
     cells.append(code('''
 # ⑥ 모니터링: 현재 단계, 진행률, 시작·종료 예정 시각(KST), 단계 목록, GPU, 최근 로그 (10초마다 갱신)

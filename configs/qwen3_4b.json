@@ -9,7 +9,7 @@
   "repo_dir": ".",
   "git": {"enabled": true, "remote": "origin", "branch": "main", "push": true},
 
-  "max_gpu_hours": 18,
+  "max_gpu_hours": 14,
 
   "bits": [3],
   "group": {"4": 128, "3": 128, "2": 64},
@@ -52,6 +52,6 @@
     "lr_e2e": 2e-5
   },
 
-  "efficiency_bits": [4],
+  "efficiency_bits": [],
   "speed_tokens": 512
 }

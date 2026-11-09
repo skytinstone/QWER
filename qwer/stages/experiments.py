@@ -8,7 +8,9 @@ git 에는 요약(정답 여부·길이), calibration 창(약 1MB), 엔트로피
 생성 텍스트·양자화 모델은 work_dir/models_dir 에 남는다(잃어도 다시 만들 수 있음).
 """
 import json
+import os
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -58,8 +60,56 @@ def _problems(ctx, bench, limit=None):
     return path, sum(1 for _ in open(path, encoding="utf-8"))
 
 
-def _worker(ctx, mode, model, out, base=0, grand_total=None, msg="", **kw):
-    """eval_worker 를 별도 프로세스로 돌리며 결과 줄 수로 진행률을 갱신한다."""
+def _copy_lines(src, dst):
+    """jsonl 을 완결된 줄까지만 원자적으로 복사한다."""
+    data = src.read_bytes()
+    data = data[:data.rfind(b"\n") + 1]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, dst)
+
+
+def _backup_results(ctx):
+    """진행 중 결과(results 는 Colab 로컬 디스크)를 Drive 의 work_dir 로 복사. 런타임이 바뀌어도 문제 단위로 재개된다."""
+    root = ctx.paths.work / "results_backup" / ctx.name
+    for f in ctx.results.rglob("*.jsonl"):
+        dst = root / f.relative_to(ctx.results)
+        if not dst.exists() or dst.stat().st_size < f.stat().st_size:
+            _copy_lines(f, dst)
+
+
+def _restore_results(ctx):
+    root = ctx.paths.work / "results_backup" / ctx.name
+    n = 0
+    for f in root.rglob("*.jsonl"):
+        dst = ctx.results / f.relative_to(root)
+        if not dst.exists() or dst.stat().st_size < f.stat().st_size:
+            _copy_lines(f, dst)
+            n += 1
+    if n:
+        ctx.log(f"Drive 백업에서 결과 파일 {n}개 복원")
+
+
+def _stop_proc(proc):
+    """하위 프로세스와 그 자식(vLLM 엔진)을 끝낸다. 오래 걸려도 예외를 내지 않아 중단이 단계 실패로 바뀌지 않는다."""
+    def send(sig):
+        try:
+            os.killpg(proc.pid, sig) if os.name == "posix" else proc.send_signal(sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+    send(signal.SIGTERM)
+    try:
+        proc.wait(60)
+    except subprocess.TimeoutExpired:
+        send(signal.SIGKILL if os.name == "posix" else signal.SIGTERM)
+        proc.kill()
+        proc.wait()
+
+
+def _worker(ctx, mode, model, out, base=0, grand_total=None, msg="", expect=None, **kw):
+    """eval_worker 를 별도 프로세스로 돌리며 결과 줄 수로 진행률을 갱신한다. expect: 끝났을 때 있어야 할 문제 수."""
     cmd = [sys.executable, "-m", "qwer.eval_worker", mode, "--model", str(model), "--out", str(out)]
     for k, v in kw.items():
         if v is not None:
@@ -68,20 +118,28 @@ def _worker(ctx, mode, model, out, base=0, grand_total=None, msg="", **kw):
     with open(log_path, "a", encoding="utf-8") as logf:
         logf.write(f"\n$ {' '.join(cmd)}\n")
         logf.flush()
-        proc = subprocess.Popen(cmd, cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
         store = UnitStore(out) if mode == "gen" else None
+        last_backup = time.time()
         try:
             while proc.poll() is None:
                 time.sleep(10)
                 if store and grand_total:
                     n = len(store.records())
                     ctx.progress(base + n, grand_total, f"{msg} ({n}문제 완료)")
+                if time.time() - last_backup >= 60:
+                    _backup_results(ctx)
+                    last_backup = time.time()
         except BaseException:
-            proc.terminate()
-            proc.wait(60)
+            _stop_proc(proc)
             raise
+        finally:
+            _backup_results(ctx)
     if proc.returncode != 0:
         raise RuntimeError(f"작업자 실패 (code {proc.returncode}):\n{_log_digest(log_path)}")
+    if expect is not None and len(UnitStore(out).done()) < expect:
+        raise RuntimeError(f"작업자가 정상 종료했지만 결과가 모자람: {len(UnitStore(out).done())}/{expect} ({out})\n"
+                           f"{_log_digest(log_path)}")
 
 
 def _log_digest(log_path, n=15):
@@ -137,7 +195,7 @@ def _run_in_child(ctx, func, *args):
     log_path = ctx.work / "child.log"
     with open(log_path, "a", encoding="utf-8") as logf:
         proc = subprocess.Popen([sys.executable, "-m", "qwer.stages.experiments", str(job_path)],
-                                cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT)
+                                cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             while proc.poll() is None:
                 time.sleep(10)
@@ -145,8 +203,7 @@ def _run_in_child(ctx, func, *args):
                 if pr:
                     ctx.progress(pr["done"], pr["total"], pr.get("msg"))
         except BaseException:
-            proc.terminate()
-            proc.wait(60)
+            _stop_proc(proc)
             raise
     if proc.returncode != 0:
         raise RuntimeError(f"하위 프로세스 실패 (code {proc.returncode}):\n{_log_digest(log_path)}")
@@ -162,7 +219,7 @@ def _eval_model(ctx, model, tag, base, grand_total):
         text_out = ctx.paths.work / "generations" / ctx.name / tag / f"{bench}.jsonl" if ev["save_text"] else None
         if len(UnitStore(out).done()) < n:
             ctx.step(f"{tag} · {bench} 생성/채점")
-            _worker(ctx, "gen", model, out, base, grand_total, f"{tag} · {bench}", problems=ppath,
+            _worker(ctx, "gen", model, out, base, grand_total, f"{tag} · {bench}", expect=n, problems=ppath,
                     text_out=text_out, n=ev["samples"].get(bench, 1), max_tokens=ev["max_tokens"],
                     max_model_len=ev["max_tokens"] + 2048, temperature=ev["temperature"], top_p=ev["top_p"],
                     top_k=ev["top_k"], chunk=ev["chunk"], tp=ev["tp"], gpu_util=ev["gpu_util"], stream=ev["stream"])
@@ -186,6 +243,24 @@ def _stats(path):
             "p90": toks[int(0.9 * (len(toks) - 1))], "trunc": 100 * sum(s["trunc"] for s in samples) / len(samples),
             "total_tok": sum(toks), "n_correct": len(ok), "n": len(samples), "toks": toks,
             "mean_correct": statistics.mean(s["ntok"] for s in ok) if ok else None}
+
+
+def _ctir_all(ss, ref):
+    """모든 샘플을 합친 CTIR (논문 식의 정의). ss, ref: {벤치마크: _stats}"""
+    mean = lambda d: sum(s["total_tok"] for s in d.values()) / sum(s["n"] for s in d.values())
+    return 100 * (mean(ss) / mean(ref) - 1)
+
+
+def _weight_gib(path):
+    p = Path(path)
+    if not p.exists():  # Hub 모델 이름이면 이미 받아 둔 캐시에서 크기를 잰다
+        try:
+            from huggingface_hub import snapshot_download
+
+            p = Path(snapshot_download(str(path), allow_patterns=["*.safetensors"]))
+        except Exception:  # noqa: BLE001 — 크기를 못 재도 속도 측정은 계속
+            return None
+    return sum(f.stat().st_size for f in p.glob("*.safetensors")) / 2**30
 
 
 def _hardest(benches):
@@ -220,6 +295,7 @@ def env(ctx):
 
 
 def bf16_eval(ctx):
+    _restore_results(ctx)
     plt = _plt()
     ev = _ev(ctx)
     _eval_model(ctx, ctx.cfg["model"], "bf16", 0, _n_problems(ctx))
@@ -248,6 +324,7 @@ def calib_traces(ctx):
     import torch
     from transformers import AutoTokenizer
 
+    _restore_results(ctx)
     c = {"source": "openr1_math", "n_problems": 512, "max_tokens": 16384, "n_windows": 128, "seq_len": 2048,
          "seed": 0, "only_correct": False}
     c.update(ctx.cfg.get("calib", {}))
@@ -256,7 +333,7 @@ def calib_traces(ctx):
     text_out = ctx.paths.work / "traces.jsonl"
     if len(UnitStore(out).done()) < n or not text_out.exists():
         ctx.step("calibration 트레이스 생성")
-        _worker(ctx, "gen", ctx.cfg["model"], out, 0, n + 1, "트레이스", problems=ppath, text_out=text_out, n=1,
+        _worker(ctx, "gen", ctx.cfg["model"], out, 0, n + 1, "트레이스", expect=n, problems=ppath, text_out=text_out, n=1,
                 max_tokens=c["max_tokens"], max_model_len=c["max_tokens"] + 2048, temperature=0.6, top_p=0.95,
                 chunk=_ev(ctx)["chunk"], tp=_ev(ctx)["tp"], gpu_util=_ev(ctx)["gpu_util"], stream=_ev(ctx)["stream"])
     ctx.step("calibration 창 만들기")
@@ -372,6 +449,7 @@ def _quantize_unit(ctx, m, b, progress=None):
 
 
 def ptq(ctx):
+    _restore_results(ctx)
     units = _units(ctx)
     store = ctx.units()
     done = store.done()
@@ -386,6 +464,7 @@ def ptq(ctx):
         layer_err = [statistics.mean(e.values()) if e else None for e in res["errors"]]
         store.add(key, method=m["name"], alpha=m.get("alpha", 0), bits=b, group=_group(ctx, b),
                   seconds=res["seconds"], layer_err=layer_err)
+        _backup_results(ctx)
         ctx.progress(i + 1, len(units), f"{key} 완료")
     recs = store.records()
     ctx.table(["Setting", "Bits", "Group", "Time (min)", "Mean rel. error"],
@@ -440,6 +519,8 @@ def _bt_train_unit(ctx, v, b, c):
     if (out / "QUANT_DONE").exists():
         return key, None
     cfg = {**c, **v}
+    tok = AutoTokenizer.from_pretrained(ctx.cfg["model"])
+    bt.commit_ids(tok)  # 토큰 구성이 맞지 않으면 학습 전에 실패
     windows = torch.load(ctx.paths.results / "calib_traces" / "windows.pt").long()
     weights = None
     if cfg["alpha"]:
@@ -452,7 +533,6 @@ def _bt_train_unit(ctx, v, b, c):
                         progress=lambda j, n, dt: ctx.progress(j, n, f"{key} · Block-AP 블록 {j}/{n} ({dt / 60:.1f}분)"),
                         log=ctx.log)
     teacher = _load_fp(ctx)
-    tok = AutoTokenizer.from_pretrained(ctx.cfg["model"])
     model = bt.e2e_qp(model, teacher, codes, windows, weights, tok, cfg, ck / "e2e.pt",
                       progress=lambda j, n, loss, dt: ctx.progress(j, n, f"{key} · E2E-QP {j}/{n} 손실 {loss:.4f}"),
                       log=ctx.log)
@@ -463,8 +543,7 @@ def _bt_train_unit(ctx, v, b, c):
     tok.save_pretrained(tmp)
     (tmp / "QUANT_DONE").write_text(json.dumps({"key": key, "bits": b, **v}))
     shutil.rmtree(out, ignore_errors=True)
-    tmp.rename(out)
-    shutil.rmtree(ck, ignore_errors=True)
+    tmp.rename(out)  # 체크포인트는 평가까지 끝난 뒤 지운다: 런타임이 바뀌어 모델이 사라져도 재학습 없이 복원
     del model
     gc.collect()
     torch.cuda.empty_cache()
@@ -473,6 +552,7 @@ def _bt_train_unit(ctx, v, b, c):
 
 def qwer_bt(ctx):
     """QWER-BT 학습 → 평가 → 같은 비트의 GPTQ·QWER-PTQ 와 비교하는 표·그림."""
+    _restore_results(ctx)
     c = _bt_cfg(ctx)
     ev = _ev(ctx)
     benches = ev["benchmarks"]
@@ -486,6 +566,7 @@ def qwer_bt(ctx):
         ctx.step(f"{key} 학습 (Block-AP → E2E-QP, 별도 프로세스)")
         key, secs = _run_in_child(ctx, "bt_train", v, b)
         store.add(key, bits=b, group=_group(ctx, b), seconds=secs, **v)
+        _backup_results(ctx)
     keys = [r["key"] for r in store.records()]
     per = _n_problems(ctx)
     for i, key in enumerate(keys):
@@ -499,13 +580,15 @@ def qwer_bt(ctx):
             ctx.step(f"{key} 모델이 없어 다시 학습 (별도 프로세스)")
             _run_in_child(ctx, "bt_train", v, b)
         _eval_model(ctx, ctx.paths.models / key, key, i * per, per * len(keys))
+    for key in keys:
+        shutil.rmtree(ctx.paths.work / "ckpt" / key, ignore_errors=True)
     # ---- 표·그림: BF16, 같은 비트의 GPTQ·QWER-PTQ(있으면), QWER-BT
     bf = {bn: _stats(ctx.paths.results / "bf16_eval" / "bf16" / f"{bn}.jsonl") for bn in benches}
     hb = _hardest(benches)
     qe = ctx.paths.results / "quant_eval"
     rows, curves = [], [("BF16", bf[hb])]
     rows.append(["BF16", "16"] + [bf[bn]["acc"] for bn in benches]
-                + [statistics.mean(bf[bn]["acc"] for bn in benches), 0.0])
+                + [statistics.mean(bf[bn]["acc"] for bn in benches), 0.0, 0.0])
     for b in c["bits"]:
         cand = [(name, qe / f"{name}_w{b}g{_group(ctx, b)}") for name in ("gptq", "qwer_ptq")]
         cand += [(r["name"], ctx.results / r["key"]) for r in store.records() if r["bits"] == b]
@@ -515,12 +598,13 @@ def qwer_bt(ctx):
                 continue
             label = name.upper().replace("_", "-")
             rows.append([label, str(b)] + [ss[bn]["acc"] for bn in benches]
-                        + [statistics.mean(ss[bn]["acc"] for bn in benches), 100 * (ss[hb]["mean"] / bf[hb]["mean"] - 1)])
+                        + [statistics.mean(ss[bn]["acc"] for bn in benches), 100 * (ss[hb]["mean"] / bf[hb]["mean"] - 1),
+                           _ctir_all(ss, bf)])
             if b == min(c["bits"]):
                 curves.append((f"{label} W{b}", ss[hb]))
-    ctx.table(["Method", "Bits"] + benches + ["Avg.", f"CTIR {hb} (%)"], rows, "results",
+    ctx.table(["Method", "Bits"] + benches + ["Avg.", f"CTIR {hb} (%)", "CTIR all (%)"], rows, "results",
               "QWER-BT against PTQ at the same bit-width: accuracy (pass@1, \\%) and chain-of-thought inflation "
-              "over BF16. All methods use the same calibration windows.")
+              f"over BF16, on {hb} and pooled over all samples. All methods use the same calibration windows.")
     plt = _plt()
     fig, ax = plt.subplots(figsize=(4.5, 3))
     for name, s in curves:
@@ -537,6 +621,7 @@ def qwer_bt(ctx):
 
 
 def quant_eval(ctx):
+    _restore_results(ctx)
     ev = _ev(ctx)
     benches = ev["benchmarks"]
     keys = [r["key"] for r in UnitStore(ctx.paths.results / "ptq" / "units.jsonl").records()]
@@ -566,27 +651,29 @@ def quant_eval(ctx):
               "self-generated reasoning calibration data.")
     hb = _hardest(benches)
     ctir = {k: 100 * (st[k][hb]["mean"] / bf[hb]["mean"] - 1) for k in keys}
-    rows = [["BF16", bf[hb]["mean"], bf[hb]["median"], bf[hb]["p90"], bf[hb]["trunc"], 0.0, bf[hb]["mean_correct"]]]
+    rows = [["BF16", bf[hb]["mean"], bf[hb]["median"], bf[hb]["p90"], bf[hb]["trunc"], 0.0, 0.0, bf[hb]["mean_correct"]]]
     rows += [[label(k), st[k][hb]["mean"], st[k][hb]["median"], st[k][hb]["p90"], st[k][hb]["trunc"], ctir[k],
-              st[k][hb]["mean_correct"]] for k in keys]
-    ctx.table(["Method", "Mean tok.", "Median", "P90", "Trunc. (%)", "CTIR (%)", "Mean tok. (correct)"], rows,
-              "length", f"Output length on {hb}. CTIR is the relative increase of mean CoT length over BF16.",
-              block="length")
+              _ctir_all(st[k], bf), st[k][hb]["mean_correct"]] for k in keys]
+    ctx.table(["Method", "Mean tok.", "Median", "P90", "Trunc. (%)", f"CTIR {hb} (%)", "CTIR all (%)",
+               "Mean tok. (correct)"], rows, "length",
+              f"Output length on {hb}. CTIR is the relative increase of mean CoT length over BF16; "
+              "CTIR all pools every sample of every benchmark.", block="length")
     plt = _plt()
     by_method = {}
     for k in keys:
         if k in meth:
             by_method.setdefault(meth[k][0]["name"], []).append((meth[k][1], statistics.mean(st[k][b]["acc"] for b in benches)))
-    fig, ax = plt.subplots(figsize=(4.5, 3))
-    for name, pts in by_method.items():
-        pts.sort()
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", label=name.upper().replace("_", "-"))
-    ax.axhline(statistics.mean(bf[b]["acc"] for b in benches), ls="--", color="gray", label="BF16")
-    ax.set_xlabel("Weight bits")
-    ax.set_ylabel("Avg. accuracy (%)")
-    ax.invert_xaxis()
-    ax.legend()
-    ctx.figure(fig, "acc_vs_bits", "Average accuracy versus weight bit-width.", width=r"0.6\linewidth")
+    if len({p[0] for pts in by_method.values() for p in pts}) > 1:  # 비트가 하나뿐이면 곡선이 아니라 점 하나
+        fig, ax = plt.subplots(figsize=(4.5, 3))
+        for name, pts in by_method.items():
+            pts.sort()
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", label=name.upper().replace("_", "-"))
+        ax.axhline(statistics.mean(bf[b]["acc"] for b in benches), ls="--", color="gray", label="BF16")
+        ax.set_xlabel("Weight bits")
+        ax.set_ylabel("Avg. accuracy (%)")
+        ax.invert_xaxis()
+        ax.legend()
+        ctx.figure(fig, "acc_vs_bits", "Average accuracy versus weight bit-width.", width=r"0.6\linewidth")
     low = min(meth[k][1] for k in keys if k in meth) if any(k in meth for k in keys) else None
     show = 3 if any(k in meth and meth[k][1] == 3 for k in keys) else low
     fig, ax = plt.subplots(figsize=(4.5, 3))
@@ -607,14 +694,15 @@ def quant_eval(ctx):
 
 def efficiency(ctx):
     """packed 형식(GPTQModel)으로 비트별 속도를 재고, 평가 결과와 합쳐 해결한 문제당 비용(CPS)을 계산."""
-    try:
-        from gptqmodel import GPTQModel, QuantizeConfig
-    except ImportError:
-        raise StageNotReady("gptqmodel 미설치 (pip install gptqmodel) → 설치 후 다시 실행하면 이어서 진행")
     import torch
 
-    # 속도는 형식(비트·그룹)에만 달려서, vLLM 커널이 있는 비트만 따로 지정할 수 있다 (예: [4])
+    # 속도는 형식(비트·그룹)에만 달려서, vLLM 커널이 있는 비트만 따로 지정할 수 있다. [] 이면 BF16 만 잰다
     bits = ctx.cfg.get("efficiency_bits", ctx.cfg.get("bits", [4, 3, 2]))
+    if bits:
+        try:
+            from gptqmodel import GPTQModel, QuantizeConfig
+        except ImportError:
+            raise StageNotReady("gptqmodel 미설치 (pip install gptqmodel) → 설치 후 다시 실행하면 이어서 진행")
     store = ctx.units("speed")
     done = store.done()
     targets = [("bf16", None)] + [(f"w{b}g{_group(ctx, b)}", b) for b in bits]
@@ -635,7 +723,7 @@ def efficiency(ctx):
                 torch.cuda.empty_cache()
         ctx.step(f"{tag} 속도 측정")
         out = ctx.work / f"speed_{tag}.json"
-        size = sum(f.stat().st_size for f in Path(path).glob("*.safetensors")) / 2**30 if Path(path).exists() else None
+        size = _weight_gib(path)
         try:
             _worker(ctx, "speed", path, out, max_tokens=ctx.cfg.get("speed_tokens", 512), max_model_len=4096)
         except RuntimeError as e:
@@ -657,6 +745,8 @@ def efficiency(ctx):
     rows, pts = [], []
     tags = [("BF16", ctx.paths.results / "bf16_eval" / "bf16", 16)]
     tags += [(r["key"], qe / r["key"], r["bits"]) for r in UnitStore(ctx.paths.results / "ptq" / "units.jsonl").records()]
+    bt_dir = ctx.paths.results / "qwer_bt"
+    tags += [(r["key"], bt_dir / r["key"], r["bits"]) for r in UnitStore(bt_dir / "units.jsonl").records()]
     for name, d, b in tags:
         ss = [_stats(d / f"{bn}.jsonl") for bn in ev["benchmarks"]]
         if None in ss:
@@ -666,19 +756,19 @@ def efficiency(ctx):
         sp = speed.get(b)  # 속도를 못 잰 비트(vLLM 미지원)는 토큰 수만 보고
         sec = tps / sp["tok_s_b1"] if tps and sp else None
         rows.append([name, 100 * cor / n, tps, sec, sec * sp["gib"] if sec and sp.get("gib") else None])
-        pts.append((name, 100 * cor / n, sec))
+        pts.append((name, 100 * cor / n, tps))
     ctx.table(["Method", "Acc. (%)", "Tokens / solved", "Seconds / solved", "GiB·s / solved"], rows, "cps",
-              "End-to-end cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only).",
-              block="pareto")
+              "Cost per solved problem, pooled over all benchmarks (batch-1 latency; weight memory only). "
+              "--: speed not measured for this format because vLLM has no kernel for it.", block="pareto")
     plt = _plt()
     fig, ax = plt.subplots(figsize=(4.8, 3.2))
-    for name, acc, sec in pts:
-        if sec:
-            ax.scatter(sec, acc, s=18)
-            ax.annotate(name, (sec, acc), fontsize=6, xytext=(3, 2), textcoords="offset points")
-    ax.set_xlabel("Seconds per solved problem (batch 1)")
+    for name, acc, tps in pts:  # 속도와 무관하게 모든 방법에 정의되는 토큰 수를 축으로 쓴다
+        if tps:
+            ax.scatter(tps, acc, s=18)
+            ax.annotate(name, (tps, acc), fontsize=6, xytext=(3, 2), textcoords="offset points")
+    ax.set_xlabel("Tokens per solved problem")
     ax.set_ylabel("Accuracy (%)")
-    ctx.figure(fig, "pareto", "Accuracy versus cost per solved problem. Lower-right is worse; "
+    ctx.figure(fig, "pareto", "Accuracy versus tokens per solved problem. Lower-right is worse; "
                               "quantization that inflates CoT length moves points to the right.",
                block="pareto", width=r"0.7\linewidth")
     plt.close("all")
@@ -696,7 +786,7 @@ def specs(cfg):
         StageSpec("qwer_bt", "QWER-BT 블록 튜닝", qwer_bt, 360, ["calib_traces", "bf16_eval"]),
         StageSpec("qwer_e2e", "QWER-E2E W2 자기증류", not_ready(
             "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행"), 600, ["calib_traces"]),
-        StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval"]),
+        StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval", "qwer_bt"]),
     ]
 
 

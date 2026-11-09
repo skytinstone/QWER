@@ -17,7 +17,7 @@ import torch.nn.functional as F
 
 from .quant import find_params
 
-COMMIT_STRINGS = ["</think>", "\\boxed", " \\boxed"]
+BOXED_STRINGS = ["\\boxed", " \\boxed"]
 HESITATION_STRINGS = ["Wait", " Wait", "But", " But", "Alternatively", " Alternatively", "Hmm", " Hmm"]
 
 
@@ -114,6 +114,25 @@ def token_ids(tok, strings):
         enc = tok.encode(s, add_special_tokens=False)
         if enc:
             ids.add(enc[0])
+    return sorted(ids)
+
+
+def commit_ids(tok):
+    """종료 토큰 C: </think>, EOS, 그리고 \\boxed 의 `boxed` 조각.
+
+    \\boxed 는 `\\` + `boxed` 로 나뉘는데 `\\` 는 \\frac 등 모든 LaTeX 명령의 시작이라 C 에 넣으면 안 된다.
+    """
+    think = tok.encode("</think>", add_special_tokens=False)
+    if len(think) != 1:
+        raise ValueError(f"</think> 가 토큰 하나가 아님: {think}")
+    ids = set(think)
+    for s in BOXED_STRINGS:
+        piece = next((t for t in tok.encode(s, add_special_tokens=False)
+                      if any(c.isalpha() for c in tok.decode([t]))), None)
+        if piece is not None:
+            ids.add(piece)
+    if tok.eos_token_id is not None:
+        ids.add(tok.eos_token_id)
     return sorted(ids)
 
 
@@ -225,7 +244,7 @@ def e2e_qp(model, teacher, codes, windows, weights, tok, cfg, ckpt_path, progres
         _set_module(model, name, ScaleLinear(q.to(dev), z.to(dev), s.to(dev), m.bias))
     scales = {name: model.get_submodule(name).scale for name in codes}
     lam = cfg.get("lambda", 1.0)
-    C = torch.tensor(token_ids(tok, COMMIT_STRINGS) + [tok.eos_token_id], device=dev).unique()
+    C = torch.tensor(commit_ids(tok), device=dev)
     M = torch.tensor(token_ids(tok, HESITATION_STRINGS), device=dev)
     weights = torch.ones(windows.shape) if weights is None else weights.float()
     steps = cfg.get("epochs_e2e", 2) * len(windows)

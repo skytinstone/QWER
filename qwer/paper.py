@@ -67,4 +67,5 @@ def update_index(paths, state, specs):
                 lines += [f"**{a['caption']}**", "", md.read_text(encoding="utf-8") if md.exists() else "", ""]
             else:
                 lines += [a["text"], ""]
+    paths.paper.mkdir(parents=True, exist_ok=True)
     (paths.paper / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

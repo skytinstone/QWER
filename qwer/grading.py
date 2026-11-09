@@ -51,6 +51,13 @@ def extract_boxed(text):
     return None
 
 
+def final_answer(text, truncated=False):
+    """채점할 답: 예산에서 잘린 출력은 답을 낸 것으로 보지 않고, </think> 가 있으면 그 뒤에서만 찾는다."""
+    if truncated:
+        return None
+    return extract_boxed(text.rsplit("</think>", 1)[-1])
+
+
 def _norm(s):
     s = s.strip().strip("$").strip()
     s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)

@@ -1,8 +1,9 @@
-vllm
-transformers
-accelerate
-datasets
+# 시험 실행(smoke)에서 확인한 버전. eval_worker 가 vLLM 엔진 API 를 직접 쓰므로 고정한다.
+vllm==0.33.0
+transformers==5.20.2
+accelerate==1.15.0
+datasets==4.8.5
 matplotlib
 math-verify
 # 효율(속도) 단계용. 없으면 그 단계만 보류된다.
-gptqmodel
+gptqmodel==7.6.0

@@ -221,3 +221,25 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def disconnect_when_done(status_path, action, wait=300, poll=30):
+    """실행이 시작된 것을 본 뒤, running 이 아닌 상태가 wait 초 이어지면 action() 을 부른다 (자동 재시작 대기는 넘긴다)."""
+    import json
+    import time
+
+    seen, stopped_at = False, None
+    while True:
+        try:
+            with open(status_path, encoding="utf-8") as f:
+                state = json.load(f).get("state")
+        except (OSError, ValueError):
+            state = None
+        if state == "running":
+            seen, stopped_at = True, None
+        elif seen and state:
+            stopped_at = stopped_at or time.time()
+            if time.time() - stopped_at >= wait:
+                action()
+                return
+        time.sleep(poll)
