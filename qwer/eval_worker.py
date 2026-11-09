@@ -16,14 +16,19 @@ from .runtime import UnitStore, atomic_write_json
 def _llm(a):
     from vllm import LLM
 
+    extra = {"kv_cache_dtype": a.kv_cache_dtype} if a.kv_cache_dtype else {}
     return LLM(model=a.model, dtype="bfloat16", max_model_len=a.max_model_len, seed=0,
-               gpu_memory_utilization=a.gpu_util, tensor_parallel_size=a.tp, enable_prefix_caching=True)
+               gpu_memory_utilization=a.gpu_util, tensor_parallel_size=a.tp, enable_prefix_caching=True, **extra)
 
 
 def gen(a):
     from vllm import SamplingParams
 
     problems = [json.loads(l) for l in open(a.problems, encoding="utf-8")]
+    a.sp_kw = {}
+    if a.logit_bias:
+        with open(a.logit_bias, encoding="utf-8") as f:
+            a.sp_kw["logit_bias"] = {int(k): float(v) for k, v in json.load(f).items()}
     store = UnitStore(a.out)
     texts = UnitStore(a.text_out) if a.text_out else None
     done = store.done()
@@ -58,7 +63,7 @@ def gen(a):
         prompts = [tok.apply_chat_template([{"role": "user", "content": p["problem"] + PROMPT_SUFFIX}],
                                            tokenize=False, add_generation_prompt=True) for p in batch]
         params = [SamplingParams(n=a.n, temperature=a.temperature, top_p=a.top_p, top_k=a.top_k,
-                                 max_tokens=a.max_tokens, seed=zlib.crc32(p["id"].encode()))
+                                 max_tokens=a.max_tokens, seed=zlib.crc32(p["id"].encode()), **a.sp_kw)
                   for p in batch]
         t0 = time.time()
         outs = llm.generate(prompts, params, use_tqdm=False)
@@ -92,7 +97,7 @@ def _gen_stream(llm, tok, todo, a, finish):
             prompt = tok.apply_chat_template([{"role": "user", "content": p["problem"] + PROMPT_SUFFIX}],
                                              tokenize=False, add_generation_prompt=True)
             sp = SamplingParams(n=a.n, temperature=a.temperature, top_p=a.top_p, top_k=a.top_k,
-                                max_tokens=a.max_tokens, seed=zlib.crc32(p["id"].encode()))
+                                max_tokens=a.max_tokens, seed=zlib.crc32(p["id"].encode()), **a.sp_kw)
             if RequestOutputKind is not None:
                 sp.output_kind = RequestOutputKind.FINAL_ONLY
             eng.add_request(p["id"], prompt, sp)
@@ -162,6 +167,8 @@ def main():
     p.add_argument("--chunk", type=int, default=64)
     p.add_argument("--tp", type=int, default=1)
     p.add_argument("--gpu-util", type=float, default=0.9)
+    p.add_argument("--logit-bias", help="{토큰 id: bias} JSON 파일")
+    p.add_argument("--kv-cache-dtype")
     p.add_argument("--stream", type=int, default=1, help="1: 전체 연속 제출(기본), 0: 묶음 방식")
     a = p.parse_args()
     gen(a) if a.mode == "gen" else speed(a)

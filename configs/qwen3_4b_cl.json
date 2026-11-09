@@ -1,0 +1,69 @@
+{
+  "run_name": "qwen3-4b_cl",
+  "pipeline": "cl",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "model_key": "qwen3-4b",
+  "work_dir": "/content/drive/MyDrive/qwer_work",
+  "models_dir": "/content/qwer_models",
+  "repo_dir": ".",
+  "git": {
+    "enabled": true,
+    "remote": "origin",
+    "branch": "main",
+    "push": true
+  },
+  "max_gpu_hours": 7,
+  "bits": [
+    3
+  ],
+  "group": {
+    "4": 128,
+    "3": 128,
+    "2": 64
+  },
+  "keep_models": true,
+  "eval": {
+    "benchmarks": [
+      "aime24",
+      "aime25"
+    ],
+    "samples": {
+      "aime24": 4,
+      "aime25": 4
+    },
+    "limit": {},
+    "max_tokens": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "chunk": 64,
+    "stream": 1,
+    "tp": 1,
+    "gpu_util": 0.9,
+    "save_text": false
+  },
+  "ptq": {
+    "damp": 0.01,
+    "mb": 4
+  },
+  "paper": false,
+  "cl": {
+    "n_train": 256,
+    "n_holdout": 64,
+    "max_tokens": 16384,
+    "n_windows": 128,
+    "n_holdout_windows": 32,
+    "seq_len": 2048,
+    "seed": 0,
+    "bits": 3,
+    "min_gain_pct": 5.0,
+    "penalty": 2.0,
+    "variants": [
+      {
+        "name": "qwer_cl",
+        "alpha": 1.0,
+        "beta": 1.0
+      }
+    ]
+  }
+}

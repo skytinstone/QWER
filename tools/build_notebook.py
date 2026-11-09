@@ -22,6 +22,7 @@ CODE_FILES = [
     ("qwer/eval_worker.py", "vLLM 생성·속도 측정 작업자"),
     ("qwer/stages/__init__.py", "단계 패키지"),
     ("qwer/stages/experiments.py", "실험 단계"),
+    ("qwer/stages/cl.py", "QWER-CL 단계"),
 ]
 
 
@@ -37,11 +38,11 @@ def code(text, hidden=False, raw=False):
 
 def configs():
     out = {}
-    for name in ("smoke", "qwen3_4b"):
+    for name in ("smoke", "qwen3_4b", "qwen3_4b_cl"):
         cfg = json.loads((ROOT / "configs" / f"{name}.json").read_text(encoding="utf-8"))
         for k in ("work_dir", "models_dir", "repo_dir"):
             cfg.pop(k, None)  # 설정 셀의 경로로 채운다
-        out["main" if name == "qwen3_4b" else name] = cfg
+        out[{"qwen3_4b": "main", "qwen3_4b_cl": "cl"}.get(name, name)] = cfg
     return pprint.pformat(out, width=110, sort_dicts=False)
 
 
@@ -64,7 +65,7 @@ def build():
 """)]
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
-RUN = "main"   # "smoke": 1.5B·20문제 시험(10~20분) / "main": Qwen3-4B 본 실험
+RUN = "cl"   # "cl": QWER-CL 1~2단계(관문 미통과 시 자동 정지) / "main": 이전 설계 / "smoke": 1.5B 시험
 REPO_URL = "https://github.com/skytinstone/QWER.git"   # 결과가 올라갈 저장소
 REPO_DIR = "/content/QWER"
 WORK_DIR = "/content/drive/MyDrive/qwer_work"           # 진행 상태·체크포인트 (Drive: 세션이 끊겨도 남음)

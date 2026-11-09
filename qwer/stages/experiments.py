@@ -210,7 +210,7 @@ def _run_in_child(ctx, func, *args):
     return read_json(ctx.work / "child_result.json")
 
 
-def _eval_model(ctx, model, tag, base, grand_total):
+def _eval_model(ctx, model, tag, base, grand_total, **extra):
     """벤치마크 전부를 평가. 결과: results/<단계>/<tag>/<bench>.jsonl. 끝난 문제 수를 돌려준다."""
     ev = _ev(ctx)
     for bench in ev["benchmarks"]:
@@ -222,7 +222,7 @@ def _eval_model(ctx, model, tag, base, grand_total):
             _worker(ctx, "gen", model, out, base, grand_total, f"{tag} · {bench}", expect=n, problems=ppath,
                     text_out=text_out, n=ev["samples"].get(bench, 1), max_tokens=ev["max_tokens"],
                     max_model_len=ev["max_tokens"] + 2048, temperature=ev["temperature"], top_p=ev["top_p"],
-                    top_k=ev["top_k"], chunk=ev["chunk"], tp=ev["tp"], gpu_util=ev["gpu_util"], stream=ev["stream"])
+                    top_k=ev["top_k"], chunk=ev["chunk"], tp=ev["tp"], gpu_util=ev["gpu_util"], stream=ev["stream"], **extra)
         base += n
         ctx.progress(base, grand_total, f"{tag} · {bench} 완료")
     return base
@@ -800,6 +800,10 @@ def _child_main(job_path):
     if job["func"] == "bt_train":
         v, b = job["args"]
         result = list(_bt_train_unit(ctx, v, b, _bt_cfg(ctx)))
+    elif job["func"].startswith("cl_"):
+        from . import cl
+
+        result = cl.child(ctx, job["func"], job["args"])
     else:
         raise ValueError(f"알 수 없는 작업: {job['func']}")
     atomic_write_json(job_path.with_name("child_result.json"), result)
