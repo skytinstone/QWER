@@ -6,6 +6,11 @@
    "start": 1794220271.6303046,
    "host": "a6f2321d8ab7",
    "pid": 2424
+  },
+  {
+   "start": 1794221075.8318973,
+   "host": "fdb6f514ca2f",
+   "pid": 2173
   }
  ],
  "stages": {
@@ -28,9 +33,28 @@
    }
   },
   "ptq": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 2,
+   "active_seconds": 581.1759910583496,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794221076.2754357,
+   "started": 1794220277.4715507,
+   "progress": {
+    "done": 36,
+    "total": 36,
+    "msg": "gptq_w3g128 · 층 36/36 (8.4분)",
+    "t": 1794221657.4413733
+   },
+   "rate_base": {
+    "attempt": 2,
+    "done": 20,
+    "t": 1794221276.865227
+   },
+   "finished": 1794221657.4595191,
+   "summary": {
+    "key": "gptq_w3g128"
+   }
   },
   "evaluate": {
    "status": "pending",
@@ -54,9 +78,9 @@
   "evaluate": 90
  },
  "state": "running",
- "current": "env",
- "host": "a6f2321d8ab7",
- "pid": 2424,
- "heartbeat": 1794220275.844759,
+ "current": "ptq",
+ "host": "fdb6f514ca2f",
+ "pid": 2173,
+ "heartbeat": 1794221657.4694111,
  "budget_stop": false
 }
