@@ -28,9 +28,32 @@
    }
   },
   "ptq": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 2810.0700414180756,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794282100.652316,
+   "started": 1794282100.652316,
+   "progress": {
+    "done": 36,
+    "total": 36,
+    "msg": "uniform_w3g128 · 층 36/36 (10.7분)",
+    "t": 1794284910.7116609
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 1,
+    "t": 1794284248.6809633
+   },
+   "finished": 1794284910.7327316,
+   "summary": {
+    "variants": [
+     "cap",
+     "kl",
+     "uniform"
+    ]
+   }
   },
   "gate": {
    "status": "pending",
@@ -54,9 +77,9 @@
   "gate": 20
  },
  "state": "running",
- "current": "env",
+ "current": "ptq",
  "host": "4fca673e6d08",
  "pid": 2484,
- "heartbeat": 1794282098.9508202,
+ "heartbeat": 1794284910.737343,
  "budget_stop": false
 }
