@@ -3,6 +3,7 @@
 노트북의 코드 셀은 실행될 때 %%writefile 로 같은 파일을 다시 만든다(백그라운드 실행·재개에 파일이 필요해서).
 코드를 고친 뒤에는 이 스크립트를 다시 돌려 노트북을 갱신한다:  python tools/build_notebook.py
 """
+import hashlib
 import json
 import pprint
 from pathlib import Path
@@ -25,7 +26,17 @@ CODE_FILES = [
     ("qwer/stages/cl.py", "QWER-CL 단계"),
     ("qwer/stages/diag.py", "전제 진단 단계"),
     ("qwer/stages/retry.py", "QWER-CL 재시도 단계"),
+    ("qwer/stages/v2.py", "v2: QWER-BT 학습과 비교"),
 ]
+
+
+def code_hash(root):
+    """코드 파일 내용의 지문. 노트북과 받아 온 저장소가 같은 코드인지 확인하는 데 쓴다."""
+    h = hashlib.sha256()
+    for path, _ in CODE_FILES:
+        f = root / path
+        h.update(f.read_bytes().replace(b"\r\n", b"\n") if f.exists() else b"")
+    return h.hexdigest()[:10]
 
 
 def md(text):
@@ -40,11 +51,11 @@ def code(text, hidden=False, raw=False):
 
 def configs():
     out = {}
-    for name in ("smoke", "qwen3_4b", "qwen3_4b_cl", "qwen3_4b_diag", "qwen3_4b_retry"):
+    for name in ("smoke", "qwen3_4b", "qwen3_4b_cl", "qwen3_4b_diag", "qwen3_4b_retry", "qwen3_4b_v2"):
         cfg = json.loads((ROOT / "configs" / f"{name}.json").read_text(encoding="utf-8"))
         for k in ("work_dir", "models_dir", "repo_dir"):
             cfg.pop(k, None)  # 설정 셀의 경로로 채운다
-        out[{"qwen3_4b": "main", "qwen3_4b_cl": "cl", "qwen3_4b_diag": "diag", "qwen3_4b_retry": "retry"}.get(name, name)] = cfg
+        out[{"qwen3_4b": "main", "qwen3_4b_cl": "cl", "qwen3_4b_diag": "diag", "qwen3_4b_retry": "retry", "qwen3_4b_v2": "v2"}.get(name, name)] = cfg
     return pprint.pformat(out, width=110, sort_dicts=False)
 
 
@@ -67,7 +78,8 @@ def build():
 """)]
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
-RUN = "retry"   # "retry": QWER-CL 재시도 1회(변형 3개, KL 기준) / "diag": BF16 vs GPTQ AIME25 전제 진단 / "cl": QWER-CL 1~2단계(관문 미통과 시 자동 정지) / "main": 이전 설계 / "smoke": 1.5B 시험
+NOTEBOOK_VERSION = "{code_hash(ROOT)}"   # 이 노트북에 담긴 코드의 지문. ② 셀이 출력하는 저장소 지문과 같으면 최신
+RUN = "v2"   # "v2": QWER-BT(KL·균일) 학습과 AIME25 비교 / "retry": QWER-CL 재시도 1회(변형 3개, KL 기준) / "diag": BF16 vs GPTQ AIME25 전제 진단 / "cl": QWER-CL 1~2단계(관문 미통과 시 자동 정지) / "main": 이전 설계 / "smoke": 1.5B 시험
 REPO_URL = "https://github.com/skytinstone/QWER.git"   # 결과가 올라갈 저장소
 REPO_DIR = "/content/QWER"
 WORK_DIR = "/content/drive/MyDrive/qwer_work"           # 진행 상태·체크포인트 (Drive: 세션이 끊겨도 남음)
@@ -102,6 +114,13 @@ else:
 for k, v in (("user.name", GIT_NAME), ("user.email", GIT_EMAIL)):
     subprocess.run(["git", "-C", REPO_DIR, "config", k, v], check=True)
 os.chdir(REPO_DIR)
+import hashlib
+from pathlib import Path
+_h = hashlib.sha256()
+for _p in __CODE_FILES__:
+    _h.update(Path(_p).read_bytes().replace(b"\\r\\n", b"\\n") if Path(_p).exists() else b"")
+_repo_hash = _h.hexdigest()[:10]
+_head = subprocess.run(["git", "log", "-1", "--format=%h %ci"], capture_output=True, text=True).stdout.strip()
 if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 for d in ("qwer/stages", "configs", "paper"):
@@ -116,6 +135,7 @@ CONFIG = f"configs/{RUN}.json"
 with open(CONFIG, "w", encoding="utf-8") as f:
     json.dump(cfg, f, ensure_ascii=False, indent=2)
 print(f"준비 완료: {os.getcwd()}  실행 설정: {CONFIG} ({cfg['model']})")
+print(f"코드 지문: 노트북 {NOTEBOOK_VERSION} / 저장소 {_repo_hash}  ({'일치: 최신' if NOTEBOOK_VERSION == _repo_hash else '불일치: GitHub 에서 노트북을 새로 여세요'})  저장소 커밋 {_head}")
 '''))
     cells.append(md("""
 ## ③ 코드
@@ -172,6 +192,9 @@ if STOP:
     from qwer.pipeline import stop
     stop(CONFIG)
 '''))
+    files = repr([p for p, _ in CODE_FILES])
+    for c in cells:
+        c["source"] = [line.replace("__CODE_FILES__", files) for line in c["source"]]
     nb = {"cells": cells,
           "metadata": {"accelerator": "GPU", "colab": {"gpuType": "A100", "machine_shape": "hm", "provenance": []},
                        "kernelspec": {"display_name": "Python 3", "name": "python3"},
