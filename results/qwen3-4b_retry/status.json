@@ -1,0 +1,62 @@
+{
+ "run": "qwen3-4b_retry",
+ "created": 1794282096.460538,
+ "sessions": [
+  {
+   "start": 1794282096.4607198,
+   "host": "4fca673e6d08",
+   "pid": 2484
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 2.4408867359161377,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794282096.4783754,
+   "started": 1794282096.4783754,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794282098.946539,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07"
+   }
+  },
+  "ptq": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "gate": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "ptq",
+  "gate"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "ptq": "GPTQ·변형 3개 양자화",
+  "gate": "개발용 선택·시험용 판정"
+ },
+ "est_minutes": {
+  "env": 2,
+  "ptq": 45,
+  "gate": 20
+ },
+ "state": "running",
+ "current": "env",
+ "host": "4fca673e6d08",
+ "pid": 2484,
+ "heartbeat": 1794282098.9508202,
+ "budget_stop": false
+}
