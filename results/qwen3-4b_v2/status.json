@@ -1,0 +1,78 @@
+{
+ "run": "qwen3-4b_v2",
+ "created": 1794292328.7369034,
+ "sessions": [
+  {
+   "start": 1794292328.7370725,
+   "host": "bdf17cc054f1",
+   "pid": 7656
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.206479549407959,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794292328.754617,
+   "started": 1794292328.754617,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794292332.9703767,
+   "summary": {
+    "gpu": "NVIDIA L4, 23034 MiB, 580.82.07"
+   }
+  },
+  "bt_kl": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "bt_uniform": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "cl_kl": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "report": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "bt_kl",
+  "bt_uniform",
+  "cl_kl",
+  "report"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "bt_kl": "QWER-BT(KL) 학습·평가",
+  "bt_uniform": "BT(균일) 학습·평가",
+  "cl_kl": "QWER-CL(KL) 평가",
+  "report": "비교표"
+ },
+ "est_minutes": {
+  "env": 2,
+  "bt_kl": 150,
+  "bt_uniform": 150,
+  "cl_kl": 100,
+  "report": 1
+ },
+ "state": "running",
+ "current": "env",
+ "host": "bdf17cc054f1",
+ "pid": 7656,
+ "heartbeat": 1794292332.9743252,
+ "budget_stop": false
+}

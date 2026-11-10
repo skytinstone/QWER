@@ -1,0 +1,8 @@
+[
+ {
+  "kind": "table",
+  "name": "env_hardware",
+  "caption": "Hardware and software used for all experiments.",
+  "block": "main"
+ }
+]
