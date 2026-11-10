@@ -57,29 +57,36 @@
    }
   },
   "bt_uniform": {
-   "status": "waiting",
-   "attempts": 0,
-   "active_seconds": 0,
-   "reason": "선행 단계 미완료: bt_kl"
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.017604589462280273,
+   "reason": "BT(KL) 의 GPTQ 대비 정확도 개선 {'aime25': -16.666666666666664} 이 5.0pt 미만 → 균일 대조군 생략",
+   "error": null,
+   "attempt_started": 1794305319.520267,
+   "started": 1794305319.520267
   },
   "cl_kl": {
-   "status": "interrupted",
-   "attempts": 1,
-   "active_seconds": 0,
+   "status": "done",
+   "attempts": 2,
+   "active_seconds": 6878.032484292984,
    "reason": null,
    "error": null,
-   "attempt_started": 1794294281.5420434,
+   "attempt_started": 1794305319.5478559,
    "started": 1794294281.5420434,
    "progress": {
-    "done": 0,
+    "done": 30,
     "total": 30,
-    "msg": "cl_kl · aime25 (0문제 완료)",
-    "t": 1794296627.3801289
+    "msg": "cl_kl · aime25 완료",
+    "t": 1794312197.579823
    },
    "rate_base": {
-    "attempt": 1,
+    "attempt": 2,
     "done": 0,
-    "t": 1794295926.5182855
+    "t": 1794306031.3690808
+   },
+   "finished": 1794312197.5926945,
+   "summary": {
+    "aime25": 61.666666666666664
    }
   },
   "report": {
@@ -110,9 +117,9 @@
   "report": 1
  },
  "state": "running",
- "current": "bt_kl",
+ "current": "cl_kl",
  "host": "91f03e7b72d6",
  "pid": 2311,
- "heartbeat": 1794305317.9547286,
+ "heartbeat": 1794312197.5969303,
  "budget_stop": false
 }
