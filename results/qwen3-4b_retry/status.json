@@ -56,9 +56,23 @@
    }
   },
   "gate": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 543.5122451782227,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794284914.4015036,
+   "started": 1794284914.4015036,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "uniform · test · q 측정 (별도 프로세스)"
+   },
+   "finished": 1794285457.923609,
+   "summary": {
+    "selected": "kl",
+    "passed": true
+   }
   }
  },
  "order": [
@@ -77,9 +91,9 @@
   "gate": 20
  },
  "state": "running",
- "current": "ptq",
+ "current": "gate",
  "host": "4fca673e6d08",
  "pid": 2484,
- "heartbeat": 1794284910.737343,
+ "heartbeat": 1794285457.9285884,
  "budget_stop": false
 }

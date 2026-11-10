@@ -1,0 +1,8 @@
+[
+ {
+  "kind": "table",
+  "name": "gate_retry",
+  "caption": "Retry against GPTQ. The variant is selected on dev; pass/fail is decided on test.",
+  "block": "main"
+ }
+]
