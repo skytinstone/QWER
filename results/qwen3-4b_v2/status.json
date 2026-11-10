@@ -6,6 +6,11 @@
    "start": 1794292328.7370725,
    "host": "bdf17cc054f1",
    "pid": 7656
+  },
+  {
+   "start": 1794296846.3542237,
+   "host": "91f03e7b72d6",
+   "pid": 2311
   }
  ],
  "stages": {
@@ -28,19 +33,54 @@
    }
   },
   "bt_kl": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 2,
+   "active_seconds": 10418.408480644226,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794296846.587222,
+   "started": 1794292334.4648395,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "bt_kl · aime25 완료",
+    "t": 1794305317.9354753
+   },
+   "rate_base": {
+    "attempt": 2,
+    "done": 0,
+    "t": 1794297330.995386
+   },
+   "finished": 1794305317.9439924,
+   "summary": {
+    "aime25": 38.333333333333336
+   }
   },
   "bt_uniform": {
-   "status": "pending",
+   "status": "waiting",
    "attempts": 0,
-   "active_seconds": 0
+   "active_seconds": 0,
+   "reason": "선행 단계 미완료: bt_kl"
   },
   "cl_kl": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "interrupted",
+   "attempts": 1,
+   "active_seconds": 0,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794294281.5420434,
+   "started": 1794294281.5420434,
+   "progress": {
+    "done": 0,
+    "total": 30,
+    "msg": "cl_kl · aime25 (0문제 완료)",
+    "t": 1794296627.3801289
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794295926.5182855
+   }
   },
   "report": {
    "status": "pending",
@@ -70,9 +110,9 @@
   "report": 1
  },
  "state": "running",
- "current": "env",
- "host": "bdf17cc054f1",
- "pid": 7656,
- "heartbeat": 1794292332.9743252,
+ "current": "bt_kl",
+ "host": "91f03e7b72d6",
+ "pid": 2311,
+ "heartbeat": 1794305317.9547286,
  "budget_stop": false
 }
