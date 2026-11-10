@@ -1,4 +1,5 @@
-% Preprint draft. Numbers come from results/qwen3-4b_cl and results/qwen3-4b_diag.
+% Preprint v2 (in progress). v1 is frozen in paper/versions/v1 and git tag preprint-v1.
+% Numbers come from results/qwen3-4b_cl, results/qwen3-4b_diag and results/qwen3-4b_retry.
 % Style: qwer.sty. \TBD{} (yellow) = prose still to write, \tbd{} (orange) = number still to fill.
 % Build: latexmk -pdf main.tex   (or: tectonic main.tex)
 \documentclass[10pt]{article}
@@ -261,9 +262,10 @@ quantizer, calibration data and budget. It suggests that length control alone wo
 
 \paragraph{Limitations} (i) One model and, for evaluation, one benchmark of 30 problems. (ii) GPTQ is the only quantizer
 evaluated; methods such as LAQuant~\citep{choi2026laquant} and ParoQuant~\citep{liang2026paroquant} were not reproduced.
-(iii) Our GPTQ W3 AIME 2025 accuracy is well above the value reported for GPTQ at the same bit width
-in~\citet{choi2026laquant}; the differences in protocol have not been resolved, so absolute values should not be
-compared across papers. (iv) Calibration used 128 windows, and reasoning traces were generated without top-$k$, unlike the
+(iii) Absolute numbers are not directly comparable with~\citet{choi2026laquant}. Their main-table GPTQ W3 result for
+Qwen3-4B (12.8\% on AIME 2025) uses generic pretraining text for calibration; with reasoning calibration they report
+51.2\%, close to our 55.0\%. Their protocol also differs in the model variant, which is not stated as the 2507 release,
+in the number of samples (64 per problem) and in the full-precision reference (63.8\% against our 77.5\%). (iv) Calibration used 128 windows, and reasoning traces were generated without top-$k$, unlike the
 evaluation. (v) The gate metric was changed after the first result, and the retry test set is not fully independent of the
 first holdout. (vi) Three-bit decoding speed was not measured because vLLM has no such GPTQ kernel, so cost is reported
 in tokens. (vii) The role of weight concentration is supported by the data shown but was not tested in isolation except
