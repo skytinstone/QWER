@@ -1,0 +1,14 @@
+[
+ {
+  "kind": "table",
+  "name": "report_results",
+  "caption": "AIME 2025, 30 problems with four samples each. BF16 and GPTQ are reused from the diagnosis run.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "report_paired",
+  "caption": "Paired bootstrap over problems.",
+  "block": "main"
+ }
+]

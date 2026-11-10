@@ -90,9 +90,17 @@
    }
   },
   "report": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 0.2770681381225586,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794312198.7692015,
+   "started": 1794312198.7692015,
+   "finished": 1794312199.0575368,
+   "summary": {
+    "rows": 4
+   }
   }
  },
  "order": [
@@ -117,9 +125,9 @@
   "report": 1
  },
  "state": "running",
- "current": "cl_kl",
+ "current": "report",
  "host": "91f03e7b72d6",
  "pid": 2311,
- "heartbeat": 1794312197.5969303,
+ "heartbeat": 1794312199.061659,
  "budget_stop": false
 }
