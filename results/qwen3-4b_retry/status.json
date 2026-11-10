@@ -5,7 +5,8 @@
   {
    "start": 1794282096.4607198,
    "host": "4fca673e6d08",
-   "pid": 2484
+   "pid": 2484,
+   "end": 1794285462.6048076
   }
  ],
  "stages": {
@@ -90,10 +91,11 @@
   "ptq": 45,
   "gate": 20
  },
- "state": "running",
- "current": "gate",
+ "state": "finished",
+ "current": null,
  "host": "4fca673e6d08",
  "pid": 2484,
- "heartbeat": 1794285457.9285884,
- "budget_stop": false
+ "heartbeat": 1794285462.6048357,
+ "budget_stop": false,
+ "ended": 1794285462.6048045
 }
