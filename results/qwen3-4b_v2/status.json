@@ -10,7 +10,8 @@
   {
    "start": 1794296846.3542237,
    "host": "91f03e7b72d6",
-   "pid": 2311
+   "pid": 2311,
+   "end": 1794312200.2525423
   }
  ],
  "stages": {
@@ -124,10 +125,11 @@
   "cl_kl": 100,
   "report": 1
  },
- "state": "running",
- "current": "report",
+ "state": "partial",
+ "current": null,
  "host": "91f03e7b72d6",
  "pid": 2311,
- "heartbeat": 1794312199.061659,
- "budget_stop": false
+ "heartbeat": 1794312200.2525704,
+ "budget_stop": false,
+ "ended": 1794312200.2525382
 }
