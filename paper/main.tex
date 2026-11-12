@@ -67,8 +67,10 @@ answers read only after the end of the reasoning span, and a pass criterion fixe
 \toprule
 Metric & BF16 & GPTQ W3 & Difference \\
 \midrule
-Accuracy (\%)        & 77.5   & 55.0   & $-22.5$ $[-35.0,\,-10.8]$ \\
-Mean tokens          & 20,653 & 21,300 & $+648$ $[-1128,\,+2473]$ \\
+Accuracy (\%)        & 77.5   & 55.0   & $-22.5$ \\
+                     &        &        & {\footnotesize $[-35.0,\,-10.8]$} \\
+Mean tokens          & 20,653 & 21,300 & $+648$ \\
+                     &        &        & {\footnotesize $[-1128,\,+2473]$} \\
 Truncated (\%)       & 18.3   & 16.7   & $-1.7$ \\
 Tokens per correct   & 26,648 & 38,728 & $+45\%$ \\
 \bottomrule
@@ -232,14 +234,17 @@ sample size is 24.2\% of the tokens and their maximum is 264, against 2.7\% and 
 \begin{table}[t]
 \centering\small
 \caption{Retry against GPTQ (32 windows per split and trace type). Selection used the development split and the decision the
-test split. Positive reduction is better; brackets give the 95\% interval of the mean per-window KL difference.}
+test split. Positive reduction is better; brackets give the 95\% interval of the mean per-window KL difference
+($\times10^{-3}$).}
 \label{tab:retry}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrr}
 \toprule
 Variant & Split & BF16 traces (\%) & GPTQ traces (\%) \\
 \midrule
 KL only, $\beta=0$ & dev  & $+7.9$ & $+7.3$ \\
-                   & test & $+6.7$ $[2.8,\,7.3]\!\times\!10^{-3}$ & $+7.3$ $[3.2,\,7.2]\!\times\!10^{-3}$ \\
+                   & test & $+6.7$ & $+7.3$ \\
+                   &      & {\footnotesize $[2.8,\,7.3]$} & {\footnotesize $[3.2,\,7.2]$} \\
 Capped weights     & dev  & $+6.6$ & $+5.8$ \\
                    & test & $+4.9$ & $+6.0$ \\
 Uniform weights    & dev  & $+0.2$ & $+0.2$ \\
@@ -285,7 +290,7 @@ experiments, analyses and claims were designed, run and verified by the author.
 
 \section*{Reproducibility and Data Availability}
 Configurations, per-problem results and the figure script are available at \url{https://github.com/skytinstone/QWER}
-(\texttt{configs/qwen3\_4b\_cl.json}, \texttt{configs/qwen3\_4b\_diag.json}, \texttt{tools/make\_preprint\_figures.py}).
+(\nolinkurl{configs/qwen3_4b_cl.json}, \nolinkurl{configs/qwen3_4b_diag.json}, \nolinkurl{tools/make_preprint_figures.py}).
 All datasets are public. The author declares no conflict of interest and no external funding.
 
 \bibliographystyle{plainnat}
