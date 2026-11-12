@@ -73,9 +73,12 @@ class Model:
 
 MODELS = [
     Model("r1-1.5b", "DeepSeek-R1-Distill-Qwen-1.5B", 1.78, 28, 1536, 2, 8960, 151936),
+    Model("qwen3-1.7b", "Qwen3-1.7B", 2.03, 28, 2048, 8, 6144, 151936, tied=True),
     Model("qwen3-4b", "Qwen3-4B(-Thinking-2507)", 4.02, 36, 2560, 8, 9728, 151936, tied=True),
     Model("r1-7b", "DeepSeek-R1-Distill-Qwen-7B", 7.62, 28, 3584, 4, 18944, 152064),
+    Model("phi4-mini-r", "Phi-4-mini-reasoning", 3.84, 32, 3072, 8, 8192, 200064, tied=True),
     Model("qwen3-8b", "Qwen3-8B", 8.19, 36, 4096, 8, 12288, 151936),
+    Model("r1-llama-8b", "DeepSeek-R1-Distill-Llama-8B", 8.03, 32, 4096, 8, 14336, 128256),
     Model("r1-14b", "DeepSeek-R1-Distill-Qwen-14B", 14.77, 48, 5120, 8, 13824, 152064),
     Model("qwen3-30b-a3b", "Qwen3-30B-A3B (MoE)", 30.5, 48, 2048, 4, 768, 151936,
           active_b=3.3, experts=128, top_k=8),

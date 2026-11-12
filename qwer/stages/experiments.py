@@ -808,6 +808,10 @@ def _child_main(job_path):
         from . import v2
 
         result = v2.child(ctx, job["func"], job["args"])
+    elif job["func"].startswith("study_"):
+        from . import study
+
+        result = study.child(ctx, job["func"], job["args"])
     else:
         raise ValueError(f"알 수 없는 작업: {job['func']}")
     atomic_write_json(job_path.with_name("child_result.json"), result)

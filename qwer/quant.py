@@ -1,4 +1,4 @@
-"""가중치 양자화: RTN, GPTQ, QWER-PTQ(엔트로피 가중 Hessian GPTQ). 모두 fake-quant(역양자화한 BF16 값으로 저장).
+"""가중치 양자화: RTN, GPTQ, AWQ(스케일 탐색), QWER-PTQ(엔트로피 가중 Hessian GPTQ). 모두 fake-quant(역양자화한 BF16 값으로 저장).
 
 정확도 평가는 fake-quant 모델로 하고(uniform weight-only 이므로 수치가 실제 packed 모델과 같음),
 속도는 efficiency 단계에서 같은 비트·그룹의 packed 모델(GPTQModel)로 따로 잰다.
@@ -72,6 +72,33 @@ def gptq(W, H, bits, group, damp=0.01, block=128):
     return Q
 
 
+AWQ_GRID = 20
+
+
+def awq(W, H, act_mean, bits, group, grid=AWQ_GRID):
+    """AWQ (Lin et al., 2024) 의 채널별 스케일 탐색을 fake-quant 로 구현한다.
+
+    s = mean|x|^a (a 는 0..1 격자) 로 입력 채널을 키운 뒤 RTN 하고 다시 나눈다: Q = RTN(W diag(s)) diag(s)^-1.
+    원 논문은 1/s 를 앞 연산(norm 등)에 접어 넣지만, fake-quant 에서는 가중치에서 바로 나눠도 같은 함수가 된다.
+    오차는 출력 재구성 오차 tr(D H D^T) (D = W - Q) 로 재고, 가장 작은 a 를 고른다.
+    원 구현과의 차이: 같은 입력을 공유하는 선형층(q/k/v 등)마다 따로 탐색하고, 클리핑 탐색은 하지 않는다.
+    반환: (Q, 고른 a).
+    """
+    W = W.float()
+    x = act_mean.float().clamp(min=1e-8)
+    best, best_err, best_a = None, None, None
+    for k in range(grid + 1):
+        a = k / grid if grid else 0.0
+        s = x.pow(a)
+        s = s / (s.max() * s.min()).sqrt()
+        Q = rtn(W * s, bits, group) / s
+        D = W - Q
+        err = ((D @ H) * D).sum().item()
+        if best_err is None or err < best_err:
+            best, best_err, best_a = Q, err, a
+    return best, best_a
+
+
 def rel_error(W, Q, H):
     """Hessian 가중 상대 재구성 오차 tr(ΔHΔᵀ)/tr(WHWᵀ): 층별 손실 그림에 쓴다."""
     W, Q = W.float(), Q.float()
@@ -109,6 +136,8 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
     층마다 ckpt_dir/layer_XXX.pt 에 저장하므로 끊기면 마지막으로 끝낸 층 다음부터 이어 간다.
     반환: 층별 {linear 이름: 상대 오차}.
     """
+    if method == "awq" and weights is not None:
+        raise ValueError("AWQ 는 토큰 가중치를 지원하지 않음 (평균 |x| 가 가중 합이 아니라서)")
     layers = model.model.layers
     dev = next(model.parameters()).device
     ckpt_dir = Path(ckpt_dir) if ckpt_dir else None
@@ -131,11 +160,14 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
         else:
             Hs = {n: torch.zeros(m.in_features, m.in_features, device=dev) for n, m in lin.items()}
             counts = dict.fromkeys(lin, 0.0)
+            absum = {n: torch.zeros(m.in_features, device=dev) for n, m in lin.items()} if method == "awq" else None
             cur_w = [None]
 
             def make_hook(name):
                 def hook(mod, inp, out):
                     x = inp[0].reshape(-1, inp[0].shape[-1]).float()
+                    if absum is not None:
+                        absum[name] += x.abs().sum(0)
                     if cur_w[0] is None:
                         Hs[name].addmm_(x.T, x)
                         counts[name] += x.shape[0]
@@ -162,7 +194,13 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
                     h.remove()
             for name, m in lin.items():
                 H = Hs.pop(name) * (2 / counts[name])
-                Q = gptq(m.weight.data, H, bits, group, damp=damp)
+                if method == "awq":
+                    Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group)
+                    errs[name + ".awq_alpha"] = a
+                elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
+                    Q = gptq(m.weight.data, H, bits, group, damp=damp)
+                else:
+                    raise ValueError(f"알 수 없는 양자화 방법: {method}")
                 errs[name] = rel_error(m.weight.data, Q, H)
                 m.weight.data = Q.to(m.weight.dtype)
                 del H

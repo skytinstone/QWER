@@ -9,6 +9,7 @@ BENCHMARKS = {
     "math500": ("HuggingFaceH4/MATH-500", None, "test"),
     "aime24": ("HuggingFaceH4/aime_2024", None, "train"),
     "aime25": ("yentinglin/aime_2025", None, "train"),
+    "hmmt25": ("MathArena/hmmt_feb_2025", None, "train"),
     "openr1_math": ("open-r1/OpenR1-Math-220k", "default", "train"),
 }
 
@@ -28,7 +29,11 @@ def load_problems(name, limit=None, seed=0, sources=None):
         ans = str(r[acol]).strip()
         if not ans:
             continue
-        out.append({"id": f"{name}-{r.get('unique_id') or r.get('id') or i}", "problem": r[pcol], "answer": ans})
+        rec = {"id": f"{name}-{r.get('unique_id') or r.get('id') or i}", "problem": r[pcol], "answer": ans}
+        for k in ("level", "subject"):  # MATH-500: 난이도별 분석에 쓴다
+            if r.get(k) is not None:
+                rec[k] = r[k]
+        out.append(rec)
     return out
 
 
