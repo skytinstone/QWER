@@ -1,0 +1,12 @@
+{
+ "finished": 1794662529.991527,
+ "active_seconds": 102.1520848274231,
+ "attempts": 1,
+ "summary": {
+  "windows": [
+   "generic_s0.pt",
+   "reasoning_s0.pt",
+   "reasoning_s1.pt"
+  ]
+ }
+}

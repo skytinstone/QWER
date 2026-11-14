@@ -28,9 +28,21 @@
    }
   },
   "calib": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 102.1520848274231,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794662427.827378,
+   "started": 1794662427.827378,
+   "finished": 1794662529.991527,
+   "summary": {
+    "windows": [
+     "generic_s0.pt",
+     "reasoning_s0.pt",
+     "reasoning_s1.pt"
+    ]
+   }
   },
   "c_bf16": {
    "status": "pending",
@@ -150,9 +162,9 @@
   "report": 2
  },
  "state": "running",
- "current": "env",
+ "current": "calib",
  "host": "f15f6815ed40",
  "pid": 3004,
- "heartbeat": 1794662425.9951153,
+ "heartbeat": 1794662529.9956384,
  "budget_stop": false
 }

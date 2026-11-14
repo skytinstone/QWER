@@ -1,0 +1,13 @@
+{
+ "windows": {
+  "generic_s0.pt": [
+   128,
+   2048
+  ],
+  "reasoning_s0.pt": "copied from results/qwen3-4b_cl/fp_traces/fp_train.pt",
+  "reasoning_s1.pt": [
+   128,
+   2048
+  ]
+ }
+}
