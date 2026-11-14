@@ -1,0 +1,42 @@
+{
+ "summary": {
+  "math500": {
+   "n_problems": 500,
+   "n": 500,
+   "acc": 96.4,
+   "mean_tok": 5915.328,
+   "trunc": 0.2,
+   "tok_per_correct": 6136.232365145228,
+   "mean_tok_correct": 5330.678423236514
+  },
+  "aime24": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 67.5,
+   "mean_tok": 18333.541666666668,
+   "trunc": 8.333333333333334,
+   "tok_per_correct": 27160.802469135804,
+   "mean_tok_correct": 14532.641975308641
+  },
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 60.833333333333336,
+   "mean_tok": 20788.116666666665,
+   "trunc": 9.166666666666666,
+   "tok_per_correct": 34172.24657534246,
+   "mean_tok_correct": 16635.095890410958
+  },
+  "hmmt25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 36.666666666666664,
+   "mean_tok": 21105.783333333333,
+   "trunc": 10.833333333333334,
+   "tok_per_correct": 57561.22727272727,
+   "mean_tok_correct": 16670.18181818182
+  }
+ },
+ "collapsed": false,
+ "quant_key": "gptq_w3g128_reasoning0"
+}
