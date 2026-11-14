@@ -3,10 +3,10 @@
 추론 LLM 가중치 양자화 실험 코드와 논문 원고. 저장소 이름은 처음 설계("Quantizing Weights for Efficient Reasoning")에서 왔고,
 현재 논문 제목은 **"QWER: Quantized Weights and Errors in Reasoning at Three Bits"** 이다.
 
-## 현재 상태 (2026-11-13)
+## 현재 상태 (2026-11-15)
 
 - **논문**: 공개 preprint 는 v1.2(태그 `preprint-v1.2`). `paper/main.tex` 는 v2 원고로, v2 실험(QWER-CL·QWER-BT 의 AIME 2025 평가)을 반영했고 아직 태그 전이다.
-- **확장 연구(study)**: SCIE 투고를 위해 모델·양자화 방법·비트·벤치마크를 넓히는 실험. 설계와 코드 완료, 실행 전(예산 미정).
+- **확장 연구(study)**: SCIE 투고를 위해 모델·양자화 방법·비트·벤치마크를 넓히는 실험. `study-4b` 파일럿(3시간) 완료, 실행 순서를 핵심 대비 우선으로 바꾸고 상한 26시간으로 진행. 노트북 기본 `RUN` 은 `study-4b`.
   설계서: [`docs/study_plan.md`](docs/study_plan.md).
 
 ### 실행 이력
@@ -14,10 +14,10 @@
 | 실행 (`RUN`) | 설정 파일 | 내용 | GPU | 결과 |
 |---|---|---|---|---|
 | `cl` | `configs/qwen3_4b_cl.json` | QWER-CL 1차 설계와 holdout 관문 | A100 40GB | 관문 미통과 (preprint v1) |
-| `diag` | `configs/qwen3_4b_diag.json` | BF16 vs GPTQ W3, AIME 2025 | L4 | 정확도 −22.5pt [−35.0, −10.8], 길이 +3.1% (구간이 0 포함) |
+| `diag` | `configs/qwen3_4b_diag.json` | BF16 vs GPTQ W3, AIME 2025 | A100 40GB (첫 세션만 L4) | 정확도 −22.5pt [−35.0, −10.8], 길이 +3.1% (구간이 0 포함) |
 | `retry` | `configs/qwen3_4b_retry.json` | QWER-CL 재시도 1회(변형 3개, KL 기준) | A100 40GB | KL 가중 변형이 관문 통과 (holdout KL −6.7%/−7.3%) |
-| `v2` | `configs/qwen3_4b_v2.json` | QWER-CL(KL)·QWER-BT(KL) AIME 2025 | L4 | CL +6.7pt [−2.5, 16.7] (유의하지 않음), BT −16.7pt (절단 51.7%). 균일 대조군은 사전 규칙으로 생략 |
-| `study-*` | `configs/study_*.json` | 확장 연구 (모델 5개 × 양자화 격자) | A100 예정 | 실행 전 |
+| `v2` | `configs/qwen3_4b_v2.json` | QWER-CL(KL)·QWER-BT(KL) AIME 2025 | A100 40GB (BT Block-AP 만 L4) | CL +6.7pt [−2.5, 16.7] (유의하지 않음), BT −16.7pt (절단 51.7%). 균일 대조군은 사전 규칙으로 생략 |
+| `study-*` | `configs/study_*.json` | 확장 연구 (모델 5개 × 양자화 격자) | A100 40GB | `study-4b` 파일럿 3시간 완료(BF16: MATH-500 98.4%, AIME24 74.2%). 상한 26시간으로 진행 중 |
 
 결과 원본은 `results/<run_name>/` (문제별 jsonl, 단계별 `metrics.json`, `status.json`).
 
@@ -28,7 +28,7 @@
 | v1 | `paper/versions/v1`, 태그 `preprint-v1` | 진단 논문 첫 판 |
 | v1.1 | `paper/versions/v1.1`, 태그 `preprint-v1.1` | 제목 변경, LAQuant 비교 수정 |
 | v1.2 | `paper/versions/v1.2`, 태그 `preprint-v1.2` | 표 넘침 수정 (Table 3 이 Conclusion 과 겹치던 문제) |
-| v2 (원고) | `paper/main.tex` | v2 실험 반영, 하드웨어 기재 수정 (AIME 평가는 L4) |
+| v2 (원고) | `paper/main.tex` | v2 실험 반영, 하드웨어 기재 정정 (AIME 평가는 모두 A100; `env` 표는 첫 세션 GPU 만 기록) |
 
 ## 실행: 노트북 하나로
 

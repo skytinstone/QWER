@@ -84,7 +84,7 @@ def build():
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
 NOTEBOOK_VERSION = "{code_hash(ROOT)}"   # 이 노트북에 담긴 코드의 지문. ② 셀이 출력하는 저장소 지문과 같으면 최신
-RUN = "v2"   # 확장 연구(docs/study_plan.md): "study-4b"(1단계, 첫 실행은 3시간 상한 파일럿) / "study-1.7b" / "study-r1-llama-8b" / "study-phi4-mini" / "study-8b"
+RUN = "study-4b"   # 확장 연구(docs/study_plan.md): "study-4b"(1단계, 파일럿 3시간 뒤 상한 26시간) / "study-1.7b" / "study-r1-llama-8b" / "study-phi4-mini" / "study-8b"
 #             "v2": QWER-BT(KL·균일) 학습과 AIME25 비교 / "retry": QWER-CL 재시도 1회(변형 3개, KL 기준) / "diag": BF16 vs GPTQ AIME25 전제 진단 / "cl": QWER-CL 1~2단계(관문 미통과 시 자동 정지) / "main": 이전 설계 / "smoke": 1.5B 시험
 REPO_URL = "https://github.com/skytinstone/QWER.git"   # 결과가 올라갈 저장소
 REPO_DIR = "/content/QWER"

@@ -165,9 +165,9 @@ rate $2\times10^{-5}$ for weights and $10^{-4}$ for scales), then two epochs of 
 256 steps, learning rate $2\times10^{-5}$). Before the run we fixed one rule: a uniform-weight training control is run
 only if QWER-BT improves AIME 2025 accuracy over GPTQ by at least 5 points.
 
-\paragraph{Hardware and software} Calibration traces, quantization and the holdout divergence were run on an NVIDIA A100
-with 40\,GB of memory; QWER-BT training and all AIME 2025 evaluations, including BF16 and GPTQ, on an NVIDIA L4 with
-24\,GB. Software: vLLM 0.33.0~\citep{kwon2023vllm} and Transformers 5.20.2~\citep{wolf2020transformers}.
+\paragraph{Hardware and software} Calibration traces, quantization, the holdout divergence, the end-to-end stage of
+QWER-BT and all AIME 2025 evaluations, including BF16 and GPTQ, were run on an NVIDIA A100 with 40\,GB of memory; the
+block-wise stage of QWER-BT was run on an NVIDIA L4 with 24\,GB. Software: vLLM 0.33.0~\citep{kwon2023vllm} and Transformers 5.20.2~\citep{wolf2020transformers}.
 
 % ============================================================================
 \section{Results}

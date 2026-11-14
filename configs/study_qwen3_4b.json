@@ -12,7 +12,7 @@
     "branch": "main",
     "push": true
   },
-  "max_gpu_hours": 3,
+  "max_gpu_hours": 26,
   "group": {
     "4": 128,
     "3": 128
@@ -83,43 +83,6 @@
       "bits": 3
     },
     {
-      "name": "gptq_w3_penalty",
-      "method": "gptq",
-      "bits": 3,
-      "penalty": 2.0
-    },
-    {
-      "name": "awq_w3",
-      "method": "awq",
-      "bits": 3
-    },
-    {
-      "name": "rtn_w3",
-      "method": "rtn",
-      "bits": 3
-    },
-    {
-      "name": "gptq_w4",
-      "method": "gptq",
-      "bits": 4
-    },
-    {
-      "name": "awq_w4",
-      "method": "awq",
-      "bits": 4
-    },
-    {
-      "name": "rtn_w4",
-      "method": "rtn",
-      "bits": 4
-    },
-    {
-      "name": "gptq_w3_generic",
-      "method": "gptq",
-      "bits": 3,
-      "calib": "generic"
-    },
-    {
       "name": "cl_kl_w3",
       "method": "gptq",
       "bits": 3,
@@ -131,6 +94,43 @@
       "method": "gptq",
       "bits": 3,
       "calib": "results/qwen3-4b_cl/divergence/windows_mixed.pt"
+    },
+    {
+      "name": "gptq_w3_penalty",
+      "method": "gptq",
+      "bits": 3,
+      "penalty": 2.0
+    },
+    {
+      "name": "gptq_w4",
+      "method": "gptq",
+      "bits": 4
+    },
+    {
+      "name": "awq_w3",
+      "method": "awq",
+      "bits": 3
+    },
+    {
+      "name": "gptq_w3_generic",
+      "method": "gptq",
+      "bits": 3,
+      "calib": "generic"
+    },
+    {
+      "name": "awq_w4",
+      "method": "awq",
+      "bits": 4
+    },
+    {
+      "name": "rtn_w3",
+      "method": "rtn",
+      "bits": 3
+    },
+    {
+      "name": "rtn_w4",
+      "method": "rtn",
+      "bits": 4
     },
     {
       "name": "gptq_w3_s1",

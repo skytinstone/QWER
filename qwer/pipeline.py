@@ -172,6 +172,9 @@ def run(config_path, redo=()):
         atomic_write_json(paths.results / "status.json", state.data)
         if final != "interrupted":
             gitsync.sync(paths, cfg.get("git", {}), f"[QWER] {paths.run}: 실행 종료 ({final})", log)
+        elif state.data.get("budget_stop"):
+            # 예산 상한 정지는 의도된 정지: 그때까지의 문제별 결과도 GitHub 에 올린다(재개는 Drive 백업으로 한다)
+            gitsync.sync(paths, cfg.get("git", {}), f"[QWER] {paths.run}: 예산 상한 정지 (중간 결과)", log)
     return {"finished": EXIT_FINISHED, "partial": EXIT_PARTIAL}.get(final, EXIT_INTERRUPTED)
 
 
