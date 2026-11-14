@@ -5,7 +5,18 @@
   {
    "start": 1794662421.7279735,
    "host": "f15f6815ed40",
-   "pid": 3004
+   "pid": 3004,
+   "end": 1794673260.0356615
+  },
+  {
+   "start": 1794674536.8289375,
+   "host": "79b2f8a16597",
+   "pid": 3102
+  },
+  {
+   "start": 1794675037.8105745,
+   "host": "95784ae442fc",
+   "pid": 2298
   }
  ],
  "stages": {
@@ -45,9 +56,32 @@
    }
   },
   "c_bf16": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 3,
+   "active_seconds": 20313.780591249466,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794675038.4361148,
+   "started": 1794662533.0239377,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "c_bf16 · hmmt25 (30문제 완료)",
+    "t": 1794684625.198109
+   },
+   "rate_base": {
+    "attempt": 3,
+    "done": 0,
+    "t": 1794679278.2659788
+   },
+   "finished": 1794684625.2252023,
+   "summary": {
+    "collapsed": false,
+    "math500": 98.4,
+    "aime24": 74.2,
+    "aime25": 80.8,
+    "hmmt25": 54.2
+   }
   },
   "c_gptq_w3": {
    "status": "pending",
@@ -115,15 +149,15 @@
   "calib",
   "c_bf16",
   "c_gptq_w3",
-  "c_gptq_w3_penalty",
-  "c_awq_w3",
-  "c_rtn_w3",
-  "c_gptq_w4",
-  "c_awq_w4",
-  "c_rtn_w4",
-  "c_gptq_w3_generic",
   "c_cl_kl_w3",
   "c_cl_uniform_w3",
+  "c_gptq_w3_penalty",
+  "c_gptq_w4",
+  "c_awq_w3",
+  "c_gptq_w3_generic",
+  "c_awq_w4",
+  "c_rtn_w3",
+  "c_rtn_w4",
   "c_gptq_w3_s1",
   "report"
  ],
@@ -132,15 +166,15 @@
   "calib": "calibration 창",
   "c_bf16": "셀 bf16",
   "c_gptq_w3": "셀 gptq_w3",
-  "c_gptq_w3_penalty": "셀 gptq_w3_penalty",
-  "c_awq_w3": "셀 awq_w3",
-  "c_rtn_w3": "셀 rtn_w3",
-  "c_gptq_w4": "셀 gptq_w4",
-  "c_awq_w4": "셀 awq_w4",
-  "c_rtn_w4": "셀 rtn_w4",
-  "c_gptq_w3_generic": "셀 gptq_w3_generic",
   "c_cl_kl_w3": "셀 cl_kl_w3",
   "c_cl_uniform_w3": "셀 cl_uniform_w3",
+  "c_gptq_w3_penalty": "셀 gptq_w3_penalty",
+  "c_gptq_w4": "셀 gptq_w4",
+  "c_awq_w3": "셀 awq_w3",
+  "c_gptq_w3_generic": "셀 gptq_w3_generic",
+  "c_awq_w4": "셀 awq_w4",
+  "c_rtn_w3": "셀 rtn_w3",
+  "c_rtn_w4": "셀 rtn_w4",
   "c_gptq_w3_s1": "셀 gptq_w3_s1",
   "report": "종합 (짝 비교·비용 분해·대비)"
  },
@@ -149,22 +183,23 @@
   "calib": 90,
   "c_bf16": 180,
   "c_gptq_w3": 180,
-  "c_gptq_w3_penalty": 180,
-  "c_awq_w3": 180,
-  "c_rtn_w3": 180,
-  "c_gptq_w4": 180,
-  "c_awq_w4": 180,
-  "c_rtn_w4": 180,
-  "c_gptq_w3_generic": 180,
   "c_cl_kl_w3": 180,
   "c_cl_uniform_w3": 180,
+  "c_gptq_w3_penalty": 180,
+  "c_gptq_w4": 180,
+  "c_awq_w3": 180,
+  "c_gptq_w3_generic": 180,
+  "c_awq_w4": 180,
+  "c_rtn_w3": 180,
+  "c_rtn_w4": 180,
   "c_gptq_w3_s1": 180,
   "report": 2
  },
  "state": "running",
- "current": "calib",
- "host": "f15f6815ed40",
- "pid": 3004,
- "heartbeat": 1794662529.9956384,
- "budget_stop": false
+ "current": "c_bf16",
+ "host": "95784ae442fc",
+ "pid": 2298,
+ "heartbeat": 1794684625.229804,
+ "budget_stop": false,
+ "ended": 1794673260.035659
 }
