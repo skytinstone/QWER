@@ -1,0 +1,158 @@
+{
+ "run": "study-qwen3-4b",
+ "created": 1794662421.7276304,
+ "sessions": [
+  {
+   "start": 1794662421.7279735,
+   "host": "f15f6815ed40",
+   "pid": 3004
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.2240822315216064,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794662421.741293,
+   "started": 1794662421.741293,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794662425.9906,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07"
+   }
+  },
+  "calib": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3_penalty": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_awq_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_rtn_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_awq_w4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_rtn_w4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3_generic": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_cl_kl_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_cl_uniform_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3_s1": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "report": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "calib",
+  "c_bf16",
+  "c_gptq_w3",
+  "c_gptq_w3_penalty",
+  "c_awq_w3",
+  "c_rtn_w3",
+  "c_gptq_w4",
+  "c_awq_w4",
+  "c_rtn_w4",
+  "c_gptq_w3_generic",
+  "c_cl_kl_w3",
+  "c_cl_uniform_w3",
+  "c_gptq_w3_s1",
+  "report"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "calib": "calibration 창",
+  "c_bf16": "셀 bf16",
+  "c_gptq_w3": "셀 gptq_w3",
+  "c_gptq_w3_penalty": "셀 gptq_w3_penalty",
+  "c_awq_w3": "셀 awq_w3",
+  "c_rtn_w3": "셀 rtn_w3",
+  "c_gptq_w4": "셀 gptq_w4",
+  "c_awq_w4": "셀 awq_w4",
+  "c_rtn_w4": "셀 rtn_w4",
+  "c_gptq_w3_generic": "셀 gptq_w3_generic",
+  "c_cl_kl_w3": "셀 cl_kl_w3",
+  "c_cl_uniform_w3": "셀 cl_uniform_w3",
+  "c_gptq_w3_s1": "셀 gptq_w3_s1",
+  "report": "종합 (짝 비교·비용 분해·대비)"
+ },
+ "est_minutes": {
+  "env": 2,
+  "calib": 90,
+  "c_bf16": 180,
+  "c_gptq_w3": 180,
+  "c_gptq_w3_penalty": 180,
+  "c_awq_w3": 180,
+  "c_rtn_w3": 180,
+  "c_gptq_w4": 180,
+  "c_awq_w4": 180,
+  "c_rtn_w4": 180,
+  "c_gptq_w3_generic": 180,
+  "c_cl_kl_w3": 180,
+  "c_cl_uniform_w3": 180,
+  "c_gptq_w3_s1": 180,
+  "report": 2
+ },
+ "state": "running",
+ "current": "env",
+ "host": "f15f6815ed40",
+ "pid": 3004,
+ "heartbeat": 1794662425.9951153,
+ "budget_stop": false
+}

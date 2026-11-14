@@ -1,0 +1,51 @@
+==============================================================================
+QWER 실험 환경 판단  —  감지 (GPU 1장)
+==============================================================================
+GPU   : NVIDIA A100-SXM4-40GB × 1장, 1장 40GiB (실사용 ~36GiB), 대역폭 1555GB/s, sm80
+RAM   : 83GiB (실사용 ~67GiB)
+디스크: 여유 229GiB
+
+[GPU 기능]
+  O vLLM 지원 GPU
+  O BF16·FlashAttention-2·Marlin W4A16 커널 (GPTQ/AWQ 4bit 고속 추론)
+  O BitBLAS INT2/INT3·FLUTE 3/4bit 커널 (W2·W3 속도 측정)
+  X FP8 W8A8 연산 불가 → W8A8 비교는 INT8 (SmoothQuant) 로
+  X Machete·FlashAttention-3 불가 (Hopper 전용) — Marlin 으로 충분
+  X NVFP4/MXFP4 실측 불가 (Blackwell 필요) → 정확도만 에뮬레이션으로
+
+[소프트웨어]
+  · Python 3.13.16
+  · torch 2.14.0+cu130, CUDA 13.0, GPU 사용 가능=True
+  · transformers 5.20.2
+  · accelerate 1.15.0
+  · datasets 4.8.5
+  · vllm 0.33.0
+  · gptqmodel 7.6.0
+  - autoawq: 미설치
+  - llmcompressor: 미설치
+  - lighteval: 미설치
+  - deepspeed: 미설치
+  - flash-attn: 미설치
+  - bitblas: 미설치
+
+[모델별 판단]  [가능] 바로 가능  [주의] 우회하면 가능(느리거나 조건 있음)  [불가] 이 환경에선 불가
+
+■ Qwen3-4B(-Thinking-2507)  (4.02B, BF16 7.5GiB, KV 32K 4.5GiB/시퀀스)
+  [주의] BF16 추론 · 교사 트레이스 생성               가중치 7.5GiB, 32K 시퀀스 동시 5개 (KV 4.5GiB/개), batch-1 대역폭 상한 ~193 tok/s
+  [주의] W4G128 추론                                  가중치 2.5GiB, 32K 시퀀스 동시 7개 (KV 4.5GiB/개), batch-1 대역폭 상한 ~574 tok/s
+  [주의] W3G128 추론                                  가중치 2.1GiB, 32K 시퀀스 동시 7개 (KV 4.5GiB/개), batch-1 대역폭 상한 ~690 tok/s
+  [주의] W2G64 추론                                   가중치 1.8GiB, 32K 시퀀스 동시 7개 (KV 4.5GiB/개), batch-1 대역폭 상한 ~813 tok/s
+  [가능] PTQ (GPTQ/AWQ/QWER-PTQ) 표준 calib           GPU 5.3GiB (활성 버퍼 2.5GiB 포함), CPU RAM 8.2GiB
+  [불가] PTQ 대량 추론 calib (8.4M tok)               활성 버퍼 80.0GiB 를 둘 곳 없음 (CPU RAM 88.2GiB 필요) → calib 줄이기
+  [불가] QWER-BT 블록 튜닝 (EfficientQAT 형)          활성 버퍼 80.0GiB 를 둘 곳 없음 (CPU RAM 88.2GiB 필요) → calib 줄이기
+  [가능] QWER-E2E W2 자기증류 (8K 창)                 학생 11.6GiB + 온라인 교사 7.5GiB
+  [주의] 전체 파라미터 QAT/KD (Reasoning-QAT 형)      GPU당 75.5GiB 필요 → ZeRO-Offload 로 옵티마이저를 CPU RAM 59.9GiB 에, 교사 logit 은 오프라인 (매우 느림)
+
+[요약]
+  · 주 실험(BF16 트레이스·W3 추론·PTQ·블록 튜닝) 전부 바로 가능: 없음
+  · 주 실험 가능하나 일부 우회 필요: 없음
+  · 주 실험 중 불가 항목 있음: Qwen3-4B(-Thinking-2507)
+  · QWER-E2E 바로 가능: Qwen3-4B(-Thinking-2507)
+  [가능] 디스크: 선택 모델 체크포인트+양자화본+데이터 ~162GiB 필요, 여유 229GiB
+
+※ 추정치(±20%). KV 는 BF16 기준이며 FP8/INT8 KV 를 쓰면 동시 시퀀스가 약 2배.
