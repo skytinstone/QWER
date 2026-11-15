@@ -1,12 +1,12 @@
 # QWER 실험 현황 — `fork-qwen3-4b`
 
-마지막 갱신: 11-15 23:27 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-15 23:37 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
 | 환경 점검 (`env`) | ✅ 완료 | 0분 | 11-15 23:27 |
 | 기준선 결과 재사용 (`reuse`) | ✅ 완료 | 0분 | 11-15 23:27 |
-| TurboQuant 지원 점검 (`kv_probe`) | ⏳ 대기 | 0분 | - |
+| TurboQuant 지원 점검 (`kv_probe`) | ✅ 완료 | 9분 | 11-15 23:37 |
 | GPTQ W3 학생 (`student`) | ⏳ 대기 | 0분 | - |
 | KV 층별 민감도 (`kv_sens`) | ⏳ 대기 | 0분 | - |
 | 분기 토큰 복원 학습 (fork) (`t_fork`) | ⏳ 대기 | 0분 | - |
@@ -41,5 +41,18 @@
 | vllm | 0.33.0 |
 | transformers | 5.20.2 |
 | gptqmodel | 7.6.0 |
+
+
+
+## TurboQuant 지원 점검
+
+**TurboQuant KV-cache support on this GPU and vLLM build (16 sequences, 256 tokens).**
+
+| KV cache | Runs | Throughput (tok/s) | Note |
+|---|---|---|---|
+| bf16_kv | yes | 1824.1 |  |
+| turboquant_k8v4 | yes | 1665.9 |  |
+| turboquant_3bit_nc | yes | 1439.9 |  |
+| override | yes | 1413.8 |  |
 
 

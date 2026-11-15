@@ -42,9 +42,32 @@
    }
   },
   "kv_probe": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 570.1099722385406,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794752852.4266734,
+   "started": 1794752852.4266734,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "KV 점검: override"
+   },
+   "finished": 1794753422.5449562,
+   "summary": {
+    "supported": {
+     "turboquant_k8v4": true,
+     "turboquant_3bit_nc": true
+    },
+    "override_ok": true,
+    "default_skip": [
+     "0",
+     "1",
+     "34",
+     "35"
+    ]
+   }
   },
   "student": {
    "status": "pending",
@@ -215,9 +238,9 @@
   "report": 2
  },
  "state": "running",
- "current": "reuse",
+ "current": "kv_probe",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794752850.6826818,
+ "heartbeat": 1794753422.5500553,
  "budget_stop": false
 }
