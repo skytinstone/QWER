@@ -11,7 +11,7 @@
 | KV 층별 민감도 (`kv_sens`) | ✅ 완료 | 3분 | 11-15 23:52 |
 | 분기 토큰 복원 학습 (fork) (`t_fork`) | ✅ 완료 | 9분 | 11-16 00:02 |
 | 파일럿 fork_w3 · aime25 (`p_fork_w3`) | ✅ 완료 | 114분 | 11-16 01:56 |
-| 1단계 판정 (`gate`) | ⏳ 대기 | 0분 | - |
+| 1단계 판정 (`gate`) | ✅ 완료 | 0분 | 11-16 01:56 |
 | 프로필 kv8 · aime25 (`p_kv8`) | ⏳ 대기 | 0분 | - |
 | 프로필 kv3_boundary · aime25 (`p_kv3_boundary`) | ⏳ 대기 | 0분 | - |
 | 프로필 kv3_fork · aime25 (`p_kv3_fork`) | ⏳ 대기 | 0분 | - |
@@ -70,5 +70,16 @@
 | boundary | [0, 1, 34, 35] |
 | fork sensitivity | [0, 12, 14, 16] |
 | all-token sensitivity | [0, 5, 10, 14] |
+
+
+
+## 1단계 판정
+
+**Pilot gate on aime25: pass if the fork-recovered model gains at least 5.0 points over GPTQ W3.**
+
+| Model | Benchmark | Acc. (%) | Mean tok. | Trunc. (%) |
+|---|---|---|---|---|
+| gptq_w3 | aime25 | 60.8 | 20788.1 | 9.2 |
+| fork_w3 | aime25 | 58.3 | 23293.3 | 34.2 |
 
 

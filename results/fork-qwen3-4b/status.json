@@ -194,9 +194,18 @@
    }
   },
   "gate": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 0.08908343315124512,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794761788.363056,
+   "started": 1794761788.363056,
+   "finished": 1794761788.4621081,
+   "summary": {
+    "passed": false,
+    "diff_pt": -2.5
+   }
   },
   "p_kv8": {
    "status": "pending",
@@ -342,9 +351,9 @@
   "report": 2
  },
  "state": "running",
- "current": "p_fork_w3",
+ "current": "gate",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794761784.8349802,
+ "heartbeat": 1794761788.46713,
  "budget_stop": false
 }

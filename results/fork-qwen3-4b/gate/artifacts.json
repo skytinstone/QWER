@@ -1,0 +1,8 @@
+[
+ {
+  "kind": "table",
+  "name": "gate_pilot",
+  "caption": "Pilot gate on aime25: pass if the fork-recovered model gains at least 5.0 points over GPTQ W3.",
+  "block": "main"
+ }
+]
