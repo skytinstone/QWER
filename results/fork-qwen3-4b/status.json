@@ -1,0 +1,214 @@
+{
+ "run": "fork-qwen3-4b",
+ "created": 1794752823.3651376,
+ "sessions": [
+  {
+   "start": 1794752823.365584,
+   "host": "89a45b068bdb",
+   "pid": 4717
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.1752989292144775,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794752823.3790598,
+   "started": 1794752823.3790598,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794752827.5777757,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07"
+   }
+  },
+  "reuse": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "kv_probe": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "student": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "kv_sens": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "t_fork": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "p_fork_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "gate": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "p_kv8": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "p_kv3_boundary": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "p_kv3_fork": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "p_kv3_alltok": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "t_uniform": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "t_forkkv": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "t_fork_s1": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_fork_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_kv3_boundary": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_kv3_fork": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_uniform_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_forkkv_kv3_fork": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "f_fork_w3_s1": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "report": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "reuse",
+  "kv_probe",
+  "student",
+  "kv_sens",
+  "t_fork",
+  "p_fork_w3",
+  "gate",
+  "p_kv8",
+  "p_kv3_boundary",
+  "p_kv3_fork",
+  "p_kv3_alltok",
+  "t_uniform",
+  "t_forkkv",
+  "t_fork_s1",
+  "f_fork_w3",
+  "f_kv3_boundary",
+  "f_kv3_fork",
+  "f_uniform_w3",
+  "f_forkkv_kv3_fork",
+  "f_fork_w3_s1",
+  "report"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "reuse": "기준선 결과 재사용",
+  "kv_probe": "TurboQuant 지원 점검",
+  "student": "GPTQ W3 학생",
+  "kv_sens": "KV 층별 민감도",
+  "t_fork": "분기 토큰 복원 학습 (fork)",
+  "p_fork_w3": "파일럿 fork_w3 · aime25",
+  "gate": "1단계 판정",
+  "p_kv8": "프로필 kv8 · aime25",
+  "p_kv3_boundary": "프로필 kv3_boundary · aime25",
+  "p_kv3_fork": "프로필 kv3_fork · aime25",
+  "p_kv3_alltok": "프로필 kv3_alltok · aime25",
+  "t_uniform": "학습 uniform",
+  "t_forkkv": "학습 forkkv",
+  "t_fork_s1": "학습 fork_s1",
+  "f_fork_w3": "본 평가 fork_w3",
+  "f_kv3_boundary": "본 평가 kv3_boundary",
+  "f_kv3_fork": "본 평가 kv3_fork",
+  "f_uniform_w3": "본 평가 uniform_w3",
+  "f_forkkv_kv3_fork": "본 평가 forkkv_kv3_fork",
+  "f_fork_w3_s1": "본 평가 fork_w3_s1",
+  "report": "종합 (짝 비교·대비·메모리)"
+ },
+ "est_minutes": {
+  "env": 2,
+  "reuse": 2,
+  "kv_probe": 10,
+  "student": 40,
+  "kv_sens": 15,
+  "t_fork": 40,
+  "p_fork_w3": 70,
+  "gate": 1,
+  "p_kv8": 70,
+  "p_kv3_boundary": 70,
+  "p_kv3_fork": 70,
+  "p_kv3_alltok": 70,
+  "t_uniform": 40,
+  "t_forkkv": 40,
+  "t_fork_s1": 40,
+  "f_fork_w3": 240,
+  "f_kv3_boundary": 240,
+  "f_kv3_fork": 240,
+  "f_uniform_w3": 240,
+  "f_forkkv_kv3_fork": 240,
+  "f_fork_w3_s1": 240,
+  "report": 2
+ },
+ "state": "running",
+ "current": "env",
+ "host": "89a45b068bdb",
+ "pid": 4717,
+ "heartbeat": 1794752827.582063,
+ "budget_stop": false
+}
