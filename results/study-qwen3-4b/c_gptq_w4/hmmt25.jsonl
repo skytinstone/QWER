@@ -1,0 +1,2 @@
+{"key": "hmmt25-1", "answer": "3375", "samples": [{"ok": true, "ntok": 8970, "trunc": false, "pred": "3375"}, {"ok": true, "ntok": 9322, "trunc": false, "pred": "3375"}, {"ok": true, "ntok": 8277, "trunc": false, "pred": "3375"}, {"ok": true, "ntok": 7673, "trunc": false, "pred": "3375"}]}
+{"key": "hmmt25-0", "answer": "103", "samples": [{"ok": true, "ntok": 11544, "trunc": false, "pred": "103"}, {"ok": true, "ntok": 12605, "trunc": false, "pred": "103"}, {"ok": true, "ntok": 11708, "trunc": false, "pred": "103"}, {"ok": true, "ntok": 9773, "trunc": false, "pred": "103"}]}

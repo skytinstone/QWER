@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `study-qwen3-4b`
 
-마지막 갱신: 11-15 21:15 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-16 00:50 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | 셀 cl_kl_w3 (`c_cl_kl_w3`) | ✅ 완료 | 288분 | 11-15 13:26 |
 | 셀 cl_uniform_w3 (`c_cl_uniform_w3`) | ✅ 완료 | 256분 | 11-15 17:43 |
 | 셀 gptq_w3_penalty (`c_gptq_w3_penalty`) | ✅ 완료 | 212분 | 11-15 21:15 |
-| 셀 gptq_w4 (`c_gptq_w4`) | ⏳ 대기 | 0분 | - |
+| 셀 gptq_w4 (`c_gptq_w4`) | ⏳ 중단됨(재개 대기) | 215분 | - |
 | 셀 awq_w3 (`c_awq_w3`) | ⏳ 대기 | 0분 | - |
 | 셀 gptq_w3_generic (`c_gptq_w3_generic`) | ⏳ 대기 | 0분 | - |
 | 셀 awq_w4 (`c_awq_w4`) | ⏳ 대기 | 0분 | - |
