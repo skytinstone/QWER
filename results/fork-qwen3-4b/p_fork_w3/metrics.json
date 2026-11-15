@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 58.333333333333336,
+   "mean_tok": 23293.308333333334,
+   "trunc": 34.166666666666664,
+   "tok_per_correct": 39931.385714285716,
+   "mean_tok_correct": 16909.1
+  }
+ },
+ "collapsed": false,
+ "cell": {
+  "name": "fork_w3",
+  "model": "lora:fork",
+  "phase": "full"
+ },
+ "skip": null,
+ "skip_used": null
+}

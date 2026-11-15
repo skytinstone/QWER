@@ -169,9 +169,29 @@
    }
   },
   "p_fork_w3": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 6856.408176898956,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794754928.4124515,
+   "started": 1794754928.4124515,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "fork_w3 · aime25 (30문제 완료)",
+    "t": 1794761784.8002906
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794754938.4371784
+   },
+   "finished": 1794761784.8299243,
+   "summary": {
+    "collapsed": false,
+    "aime25": 58.3
+   }
   },
   "gate": {
    "status": "pending",
@@ -322,9 +342,9 @@
   "report": 2
  },
  "state": "running",
- "current": "t_fork",
+ "current": "p_fork_w3",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794754926.7349763,
+ "heartbeat": 1794761784.8349802,
  "budget_stop": false
 }
