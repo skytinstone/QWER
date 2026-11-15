@@ -94,9 +94,45 @@
    }
   },
   "kv_sens": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 201.8725085258484,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794754123.5896437,
+   "started": 1794754123.5896437,
+   "progress": {
+    "done": 1152,
+    "total": 1152,
+    "msg": "KV 민감도 1152/1152",
+    "t": 1794754323.7670817
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 33,
+    "t": 1794754143.6174004
+   },
+   "finished": 1794754325.470329,
+   "summary": {
+    "fork": [
+     0,
+     12,
+     14,
+     16
+    ],
+    "all": [
+     0,
+     5,
+     10,
+     14
+    ],
+    "boundary": [
+     0,
+     1,
+     34,
+     35
+    ]
+   }
   },
   "t_fork": {
    "status": "pending",
@@ -257,9 +293,9 @@
   "report": 2
  },
  "state": "running",
- "current": "student",
+ "current": "kv_sens",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794754121.812247,
+ "heartbeat": 1794754325.474946,
  "budget_stop": false
 }

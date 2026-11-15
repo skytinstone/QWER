@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `fork-qwen3-4b`
 
-마지막 갱신: 11-15 23:48 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-15 23:52 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | 기준선 결과 재사용 (`reuse`) | ✅ 완료 | 0분 | 11-15 23:27 |
 | TurboQuant 지원 점검 (`kv_probe`) | ✅ 완료 | 9분 | 11-15 23:37 |
 | GPTQ W3 학생 (`student`) | ✅ 완료 | 11분 | 11-15 23:48 |
-| KV 층별 민감도 (`kv_sens`) | ⏳ 대기 | 0분 | - |
+| KV 층별 민감도 (`kv_sens`) | ✅ 완료 | 3분 | 11-15 23:52 |
 | 분기 토큰 복원 학습 (fork) (`t_fork`) | ⏳ 대기 | 0분 | - |
 | 파일럿 fork_w3 · aime25 (`p_fork_w3`) | ⏳ 대기 | 0분 | - |
 | 1단계 판정 (`gate`) | ⏳ 대기 | 0분 | - |
@@ -54,5 +54,21 @@
 | turboquant_k8v4 | yes | 1665.9 |  |
 | turboquant_3bit_nc | yes | 1439.9 |  |
 | override | yes | 1413.8 |  |
+
+
+
+## KV 층별 민감도
+
+**Increase in KL to BF16 when only one layer's KV cache is quantized (turboquant_3bit_nc), on fork tokens and on all tokens. Holdout windows: 32.**
+
+![kv_sens_sensitivity](figures/kv_sens_sensitivity.png)
+
+**Layers excluded from KV compression (same count, same memory).**
+
+| Rule | Layers kept in BF16 |
+|---|---|
+| boundary | [0, 1, 34, 35] |
+| fork sensitivity | [0, 12, 14, 16] |
+| all-token sensitivity | [0, 5, 10, 14] |
 
 

@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "figure",
+  "name": "kv_sens_sensitivity",
+  "caption": "Increase in KL to BF16 when only one layer's KV cache is quantized (turboquant_3bit_nc), on fork tokens and on all tokens. Holdout windows: 32.",
+  "block": "main",
+  "width": "0.9\\linewidth"
+ },
+ {
+  "kind": "table",
+  "name": "kv_sens_skip",
+  "caption": "Layers excluded from KV compression (same count, same memory).",
+  "block": "main"
+ }
+]

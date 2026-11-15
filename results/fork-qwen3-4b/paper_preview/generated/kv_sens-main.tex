@@ -1,0 +1,16 @@
+% 자동 생성: kv_sens 단계 (11-15 23:52 KST). 손으로 고치지 말고 단계를 다시 돌릴 것.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/kv_sens_sensitivity.pdf}
+\caption{Increase in KL to BF16 when only one layer's KV cache is quantized (turboquant\_3bit\_nc), on fork tokens and on all tokens. Holdout windows: 32.}
+\label{fig:kv-sens-sensitivity}
+\end{figure}
+\begin{table}[t]
+\centering
+\small
+\caption{Layers excluded from KV compression (same count, same memory).}
+\label{tab:kv-sens-skip}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/kv_sens_skip.tex}
+\end{adjustbox}
+\end{table}
