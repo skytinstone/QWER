@@ -70,9 +70,28 @@
    }
   },
   "student": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 697.6161286830902,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794753424.1830444,
+   "started": 1794753424.1830444,
+   "progress": {
+    "done": 36,
+    "total": 36,
+    "msg": "gptq_w3g128_reasoning0 · 층 36/36 (10.8분)",
+    "t": 1794754121.7887006
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 1,
+    "t": 1794753454.225809
+   },
+   "finished": 1794754121.8074524,
+   "summary": {
+    "key": "gptq_w3g128_reasoning0"
+   }
   },
   "kv_sens": {
    "status": "pending",
@@ -238,9 +257,9 @@
   "report": 2
  },
  "state": "running",
- "current": "kv_probe",
+ "current": "student",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794753422.5500553,
+ "heartbeat": 1794754121.812247,
  "budget_stop": false
 }
