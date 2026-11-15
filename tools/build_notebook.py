@@ -29,6 +29,8 @@ CODE_FILES = [
     ("qwer/stages/v2.py", "v2: QWER-BT 학습과 비교"),
     ("qwer/analysis.py", "분석: 짝 부트스트랩·비용 분해·Holm"),
     ("qwer/stages/study.py", "확장 연구: 모델별 양자화 격자"),
+    ("qwer/fork.py", "QWER-Fork: 분기 토큰 복원·KV 양자화 흉내·민감도"),
+    ("qwer/stages/fork.py", "QWER-Fork 단계 (판정·본 평가·종합)"),
 ]
 
 
@@ -54,13 +56,14 @@ def code(text, hidden=False, raw=False):
 def configs():
     out = {}
     for name in ("smoke", "qwen3_4b", "qwen3_4b_cl", "qwen3_4b_diag", "qwen3_4b_retry", "qwen3_4b_v2",
-                 "study_qwen3_4b", "study_qwen3_1p7b", "study_r1_llama8b", "study_qwen3_8b", "study_phi4_mini"):
+                 "study_qwen3_4b", "study_qwen3_1p7b", "study_r1_llama8b", "study_qwen3_8b", "study_phi4_mini",
+                 "fork_qwen3_4b"):
         cfg = json.loads((ROOT / "configs" / f"{name}.json").read_text(encoding="utf-8"))
         for k in ("work_dir", "models_dir", "repo_dir"):
             cfg.pop(k, None)  # 설정 셀의 경로로 채운다
         out[{"qwen3_4b": "main", "qwen3_4b_cl": "cl", "qwen3_4b_diag": "diag", "qwen3_4b_retry": "retry", "qwen3_4b_v2": "v2",
              "study_qwen3_4b": "study-4b", "study_qwen3_1p7b": "study-1.7b", "study_r1_llama8b": "study-r1-llama-8b",
-             "study_qwen3_8b": "study-8b", "study_phi4_mini": "study-phi4-mini"}.get(name, name)] = cfg
+             "study_qwen3_8b": "study-8b", "study_phi4_mini": "study-phi4-mini", "fork_qwen3_4b": "fork-4b"}.get(name, name)] = cfg
     return pprint.pformat(out, width=110, sort_dicts=False)
 
 
@@ -84,7 +87,8 @@ def build():
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
 NOTEBOOK_VERSION = "{code_hash(ROOT)}"   # 이 노트북에 담긴 코드의 지문. ② 셀이 출력하는 저장소 지문과 같으면 최신
-RUN = "study-4b"   # 확장 연구(docs/study_plan.md): "study-4b"(1단계, 파일럿 3시간 뒤 상한 26시간) / "study-1.7b" / "study-r1-llama-8b" / "study-phi4-mini" / "study-8b"
+RUN = "fork-4b"   # 새 방법론 QWER-Fork(docs/fork_plan.md): 판정 미통과 시 자동 정지, 상한 35시간
+#             확장 연구(docs/study_plan.md): "study-4b"(상한 26시간) / "study-1.7b" / "study-r1-llama-8b" / "study-phi4-mini" / "study-8b"
 #             "v2": QWER-BT(KL·균일) 학습과 AIME25 비교 / "retry": QWER-CL 재시도 1회(변형 3개, KL 기준) / "diag": BF16 vs GPTQ AIME25 전제 진단 / "cl": QWER-CL 1~2단계(관문 미통과 시 자동 정지) / "main": 이전 설계 / "smoke": 1.5B 시험
 REPO_URL = "https://github.com/skytinstone/QWER.git"   # 결과가 올라갈 저장소
 REPO_DIR = "/content/QWER"

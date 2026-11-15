@@ -1,0 +1,183 @@
+{
+  "run_name": "fork-qwen3-4b",
+  "pipeline": "fork",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "model_key": "qwen3-4b",
+  "work_dir": "/content/drive/MyDrive/qwer_work",
+  "models_dir": "/content/qwer_models",
+  "repo_dir": ".",
+  "git": {
+    "enabled": true,
+    "remote": "origin",
+    "branch": "main",
+    "push": true
+  },
+  "max_gpu_hours": 35,
+  "group": {
+    "4": 128,
+    "3": 128
+  },
+  "eval": {
+    "benchmarks": [
+      "math500",
+      "aime24",
+      "aime25",
+      "hmmt25"
+    ],
+    "samples": {
+      "math500": 1,
+      "aime24": 4,
+      "aime25": 4,
+      "hmmt25": 4
+    },
+    "limit": {},
+    "max_tokens": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "chunk": 64,
+    "stream": 1,
+    "tp": 1,
+    "gpu_util": 0.9,
+    "save_text": false
+  },
+  "ptq": {
+    "damp": 0.01,
+    "mb": 4
+  },
+  "paper": false,
+  "fork": {
+    "student_windows": "results/qwen3-4b_cl/fp_traces/fp_train.pt",
+    "train_windows": [
+      "results/qwen3-4b_cl/fp_traces/fp_train.pt",
+      "results/qwen3-4b_cl/q_traces/q_train.pt"
+    ],
+    "holdout_windows": [
+      "results/qwen3-4b_cl/fp_traces/fp_holdout.pt",
+      "results/qwen3-4b_cl/q_traces/q_holdout.pt"
+    ],
+    "reuse": {
+      "bf16": "results/study-qwen3-4b/c_bf16",
+      "gptq_w3": "results/study-qwen3-4b/c_gptq_w3",
+      "gptq_w4": "results/study-qwen3-4b/c_gptq_w4"
+    },
+    "kv_preset": "turboquant_3bit_nc",
+    "probe_presets": [
+      "turboquant_k8v4",
+      "turboquant_3bit_nc"
+    ],
+    "sens_windows": 32,
+    "pilot_cell": "fork_w3",
+    "pilot_bench": "aime25",
+    "baseline_cell": "gptq_w3",
+    "gate_min_pt": 5.0,
+    "collapse_min_acc": 5.0,
+    "profile_on_fail": false,
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "lr": 0.0001,
+      "epochs": 2,
+      "rho": 0.1,
+      "gamma": 4.0,
+      "lam_commit": 1.0,
+      "warmup": 0.05,
+      "clip": 1.0,
+      "ckpt_every": 50,
+      "seed": 0
+    }
+  },
+  "variants": [
+    {
+      "name": "fork",
+      "gamma": 4.0
+    },
+    {
+      "name": "uniform",
+      "gamma": 0.0
+    },
+    {
+      "name": "forkkv",
+      "gamma": 4.0,
+      "kv": "turboquant_3bit_nc",
+      "skip": "fork"
+    },
+    {
+      "name": "fork_s1",
+      "gamma": 4.0,
+      "seed": 1
+    }
+  ],
+  "cells": [
+    {
+      "name": "fork_w3",
+      "model": "lora:fork",
+      "phase": "full"
+    },
+    {
+      "name": "kv8",
+      "model": "gptq_w3",
+      "kv": "turboquant_k8v4",
+      "skip": "default",
+      "phase": "profile"
+    },
+    {
+      "name": "kv3_boundary",
+      "model": "gptq_w3",
+      "kv": "turboquant_3bit_nc",
+      "skip": "boundary",
+      "phase": "full",
+      "run_on_fail": true
+    },
+    {
+      "name": "kv3_fork",
+      "model": "gptq_w3",
+      "kv": "turboquant_3bit_nc",
+      "skip": "fork",
+      "phase": "full",
+      "run_on_fail": true
+    },
+    {
+      "name": "kv3_alltok",
+      "model": "gptq_w3",
+      "kv": "turboquant_3bit_nc",
+      "skip": "all",
+      "phase": "profile"
+    },
+    {
+      "name": "uniform_w3",
+      "model": "lora:uniform",
+      "phase": "full"
+    },
+    {
+      "name": "forkkv_kv3_fork",
+      "model": "lora:forkkv",
+      "kv": "turboquant_3bit_nc",
+      "skip": "fork",
+      "phase": "full"
+    },
+    {
+      "name": "fork_w3_s1",
+      "model": "lora:fork_s1",
+      "phase": "full"
+    }
+  ],
+  "contrasts": [
+    [
+      "fork_w3",
+      "gptq_w3"
+    ],
+    [
+      "fork_w3",
+      "uniform_w3"
+    ],
+    [
+      "kv3_fork",
+      "kv3_boundary"
+    ],
+    [
+      "forkkv_kv3_fork",
+      "kv3_boundary"
+    ]
+  ]
+}

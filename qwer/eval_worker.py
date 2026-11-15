@@ -6,6 +6,7 @@
 """
 import argparse
 import json
+import os
 import time
 import zlib
 
@@ -13,8 +14,44 @@ from .grading import PROMPT_SUFFIX, final_answer, is_correct
 from .runtime import UnitStore, atomic_write_json
 
 
+def _turboquant(a):
+    return bool(a.kv_cache_dtype) and a.kv_cache_dtype.startswith("turboquant")
+
+
+def _patch_skip(a):
+    """TurboQuant 의 경계층 보호 목록(압축하지 않을 층)을 --kv-skip-layers 로 바꾸고, 실제로 쓰인 목록을 기록한다.
+
+    vLLM 은 TurboQuantConfig.get_boundary_skip_layers 로 앞뒤 층을 압축에서 뺀다. 이 함수를 감싸 바꾼다.
+    엔진이 다른 프로세스에서 돌면 패치가 닿지 않으므로 main() 에서 VLLM_ENABLE_V1_MULTIPROCESSING=0 으로 둔다.
+    기록 파일(QWER_SKIP_LOG)이 비어 있으면 패치가 쓰이지 않은 것이라 호출한 쪽이 실패로 판단한다.
+    """
+    log = os.environ.get("QWER_SKIP_LOG")
+    try:
+        from vllm.model_executor.layers.quantization import turboquant as tq
+
+        orig = tq.TurboQuantConfig.get_boundary_skip_layers
+    except (ImportError, AttributeError) as e:
+        if a.kv_skip_layers:
+            raise RuntimeError(f"TurboQuant 경계층 설정 지점을 찾지 못함: {e!r}")
+        return
+    override = None if not a.kv_skip_layers else [str(int(x)) for x in a.kv_skip_layers.split(",") if x != ""]
+
+    def patched(*args, **kw):
+        default = list(orig(*args, **kw))
+        used = default if override is None else override
+        if log:
+            with open(log, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"default": default, "used": used}) + "\n")
+        return used
+
+    tq.TurboQuantConfig.get_boundary_skip_layers = staticmethod(patched)
+
+
 def _llm(a):
     from vllm import LLM
+
+    if _turboquant(a):
+        _patch_skip(a)
 
     extra = {"kv_cache_dtype": a.kv_cache_dtype} if a.kv_cache_dtype else {}
     return LLM(model=a.model, dtype="bfloat16", max_model_len=a.max_model_len, seed=0,
@@ -133,6 +170,26 @@ def _gen_stream(llm, tok, todo, a, finish):
         print(f"[worker] 완료되지 않은 문제 {len(meta)}개: {list(meta)[:5]}", flush=True)
 
 
+def probe(a):
+    """KV 캐시 설정 하나가 이 GPU·vLLM 에서 도는지, 처리 속도와 실제로 뺀 층을 기록한다(실패해도 결과 파일을 남김)."""
+    from vllm import SamplingParams
+
+    res = {"kv_cache_dtype": a.kv_cache_dtype, "kv_skip_layers": a.kv_skip_layers, "ok": False}
+    try:
+        llm = _llm(a)
+        sp = SamplingParams(max_tokens=a.max_tokens, ignore_eos=True, temperature=0)
+        prompt = "Please reason step by step: what is the sum of the first 100 positive integers?"
+        llm.generate([prompt], SamplingParams(max_tokens=16), use_tqdm=False)
+        t0 = time.time()
+        outs = llm.generate([prompt] * 16, sp, use_tqdm=False)
+        res.update(ok=True, tok_s=sum(len(o.outputs[0].token_ids) for o in outs) / (time.time() - t0),
+                   sample=outs[0].outputs[0].text[:200])
+    except Exception as e:  # noqa: BLE001 — 지원 여부 확인이 목적
+        res["error"] = repr(e)[-1500:]
+    atomic_write_json(a.out, res)
+    print(f"[worker] probe {res}", flush=True)
+
+
 def speed(a):
     """batch 1 디코딩 속도와 batch 32 처리량. 값과 무관하게 형식만 같으면 되므로 같은 프롬프트를 쓴다."""
     from vllm import SamplingParams
@@ -153,7 +210,7 @@ def speed(a):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["gen", "speed"])
+    p.add_argument("mode", choices=["gen", "speed", "probe"])
     p.add_argument("--model", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--problems")
@@ -169,9 +226,12 @@ def main():
     p.add_argument("--gpu-util", type=float, default=0.9)
     p.add_argument("--logit-bias", help="{토큰 id: bias} JSON 파일")
     p.add_argument("--kv-cache-dtype")
+    p.add_argument("--kv-skip-layers", help="TurboQuant 로 압축하지 않을 층 번호(쉼표). 비우면 vLLM 기본(경계층)")
     p.add_argument("--stream", type=int, default=1, help="1: 전체 연속 제출(기본), 0: 묶음 방식")
     a = p.parse_args()
-    gen(a) if a.mode == "gen" else speed(a)
+    if _turboquant(a):
+        os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # 경계층 패치가 엔진에 닿도록 같은 프로세스에서 돌림
+    {"gen": gen, "speed": speed, "probe": probe}[a.mode](a)
 
 
 if __name__ == "__main__":
