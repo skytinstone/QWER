@@ -1,0 +1,34 @@
+{
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 24.166666666666668,
+   "mean_tok": 21629.85,
+   "trunc": 13.333333333333334,
+   "tok_per_correct": 89502.8275862069,
+   "mean_tok_correct": 16645.310344827587
+  }
+ },
+ "collapsed": false,
+ "cell": {
+  "name": "kv3_boundary",
+  "model": "gptq_w3",
+  "kv": "turboquant_3bit_nc",
+  "skip": "boundary",
+  "phase": "full",
+  "run_on_fail": true
+ },
+ "skip": [
+  0,
+  1,
+  34,
+  35
+ ],
+ "skip_used": [
+  "0",
+  "1",
+  "34",
+  "35"
+ ]
+}

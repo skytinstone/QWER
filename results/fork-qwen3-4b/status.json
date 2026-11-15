@@ -208,14 +208,38 @@
    }
   },
   "p_kv8": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.019313812255859375,
+   "reason": "1단계 판정 미통과 → KV 프로필 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794761790.0540788,
+   "started": 1794761790.0540788
   },
   "p_kv3_boundary": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 16059.552728652954,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794761790.0831823,
+   "started": 1794761790.0831823,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "kv3_boundary · aime25 (30문제 완료)",
+    "t": 1794777849.6075494
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794761800.1083694
+   },
+   "finished": 1794777849.6591716,
+   "summary": {
+    "collapsed": false,
+    "aime25": 24.2
+   }
   },
   "p_kv3_fork": {
    "status": "pending",
@@ -351,9 +375,9 @@
   "report": 2
  },
  "state": "running",
- "current": "gate",
+ "current": "p_kv3_boundary",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794761788.46713,
+ "heartbeat": 1794777849.6640718,
  "budget_stop": false
 }
