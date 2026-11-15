@@ -1,0 +1,42 @@
+{
+ "summary": {
+  "math500": {
+   "n_problems": 500,
+   "n": 500,
+   "acc": 96.8,
+   "mean_tok": 6616.77,
+   "trunc": 0.6,
+   "tok_per_correct": 6835.506198347108,
+   "mean_tok_correct": 6174.572314049587
+  },
+  "aime24": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 64.16666666666667,
+   "mean_tok": 20276.775,
+   "trunc": 13.333333333333334,
+   "tok_per_correct": 31600.16883116883,
+   "mean_tok_correct": 16065.025974025973
+  },
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 64.16666666666667,
+   "mean_tok": 22478.316666666666,
+   "trunc": 16.666666666666668,
+   "tok_per_correct": 35031.142857142855,
+   "mean_tok_correct": 18358.077922077922
+  },
+  "hmmt25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 41.666666666666664,
+   "mean_tok": 23292.45,
+   "trunc": 19.166666666666668,
+   "tok_per_correct": 55901.88,
+   "mean_tok_correct": 18798.16
+  }
+ },
+ "collapsed": false,
+ "quant_key": "gptq_w3g128_windows_mixed_weights_kl"
+}

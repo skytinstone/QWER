@@ -147,9 +147,32 @@
    "active_seconds": 0
   },
   "c_cl_kl_w3": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 17311.599608182907,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794699504.7930574,
+   "started": 1794699504.7930574,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "c_cl_kl_w3 · hmmt25 (30문제 완료)",
+    "t": 1794716815.4145246
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794712098.4312434
+   },
+   "finished": 1794716816.4088323,
+   "summary": {
+    "collapsed": false,
+    "math500": 96.8,
+    "aime24": 64.2,
+    "aime25": 64.2,
+    "hmmt25": 41.7
+   }
   },
   "c_cl_uniform_w3": {
    "status": "pending",
@@ -219,10 +242,10 @@
   "report": 2
  },
  "state": "running",
- "current": "c_gptq_w3",
+ "current": "c_cl_kl_w3",
  "host": "95784ae442fc",
  "pid": 2298,
- "heartbeat": 1794699502.841113,
+ "heartbeat": 1794716816.4143624,
  "budget_stop": false,
  "ended": 1794673260.035659
 }
