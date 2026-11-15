@@ -135,9 +135,38 @@
    }
   },
   "t_fork": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 599.5469434261322,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794754327.1750257,
+   "started": 1794754327.1750257,
+   "progress": {
+    "done": 512,
+    "total": 512,
+    "msg": "fork · LoRA 512/512 손실 0.6686",
+    "t": 1794754926.7069986
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 2,
+    "t": 1794754367.2100031
+   },
+   "finished": 1794754926.7304149,
+   "summary": {
+    "before": {
+     "kl": 0.07960136415204033,
+     "kl_fork": 0.5241785114631057,
+     "tv": 0.07636309281224385
+    },
+    "after": {
+     "kl": 0.05650149885332212,
+     "kl_fork": 0.34840357559733093,
+     "tv": 0.06829162692883983
+    },
+    "train_minutes": 8.389567255973816
+   }
   },
   "p_fork_w3": {
    "status": "pending",
@@ -293,9 +322,9 @@
   "report": 2
  },
  "state": "running",
- "current": "kv_sens",
+ "current": "t_fork",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794754325.474946,
+ "heartbeat": 1794754926.7349763,
  "budget_stop": false
 }
