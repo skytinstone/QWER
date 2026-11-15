@@ -1,0 +1,16 @@
+{
+ "reused": {
+  "bf16": [
+   "math500",
+   "aime24",
+   "aime25",
+   "hmmt25"
+  ],
+  "gptq_w3": [
+   "math500",
+   "aime24",
+   "aime25",
+   "hmmt25"
+  ]
+ }
+}

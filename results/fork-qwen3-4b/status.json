@@ -28,9 +28,18 @@
    }
   },
   "reuse": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 21.309157848358154,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794752829.3612478,
+   "started": 1794752829.3612478,
+   "finished": 1794752850.678372,
+   "summary": {
+    "bf16": 4,
+    "gptq_w3": 4
+   }
   },
   "kv_probe": {
    "status": "pending",
@@ -206,9 +215,9 @@
   "report": 2
  },
  "state": "running",
- "current": "env",
+ "current": "reuse",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794752827.582063,
+ "heartbeat": 1794752850.6826818,
  "budget_stop": false
 }

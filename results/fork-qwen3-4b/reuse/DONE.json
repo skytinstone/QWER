@@ -1,0 +1,9 @@
+{
+ "finished": 1794752850.678372,
+ "active_seconds": 21.309157848358154,
+ "attempts": 1,
+ "summary": {
+  "bf16": 4,
+  "gptq_w3": 4
+ }
+}
