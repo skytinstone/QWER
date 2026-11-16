@@ -5,7 +5,8 @@
   {
    "start": 1794752823.365584,
    "host": "89a45b068bdb",
-   "pid": 4717
+   "pid": 4717,
+   "end": 1794793265.8758578
   }
  ],
  "stages": {
@@ -435,10 +436,11 @@
   "f_fork_w3_s1": 240,
   "report": 2
  },
- "state": "running",
- "current": "report",
+ "state": "partial",
+ "current": null,
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794793264.148491,
- "budget_stop": false
+ "heartbeat": 1794793265.875903,
+ "budget_stop": false,
+ "ended": 1794793265.8758533
 }
