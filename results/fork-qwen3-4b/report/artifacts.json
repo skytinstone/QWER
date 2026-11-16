@@ -1,0 +1,26 @@
+[
+ {
+  "kind": "table",
+  "name": "report_results",
+  "caption": "All cells, paired bootstrap over problems (2,000 resamples).",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "report_pilot_contrasts",
+  "caption": "Pre-registered contrasts on the pilot benchmark only (descriptive, not corrected).",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "report_memory",
+  "caption": "Analytic memory per sequence of 32,768 tokens. LoRA factors are counted in BF16.",
+  "block": "main"
+ },
+ {
+  "kind": "note",
+  "name": "note3",
+  "text": "Pilot gate (aime25): 60.8% (GPTQ W3) to 58.3% (-2.5 pt); not passed at 5.0 pt.",
+  "block": "main"
+ }
+]

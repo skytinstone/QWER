@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `fork-qwen3-4b`
 
-마지막 갱신: 11-16 10:40 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-16 10:41 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -15,17 +15,17 @@
 | 프로필 kv8 · aime25 (`p_kv8`) | ⏳ 보류 | 0분 | - |
 | 프로필 kv3_boundary · aime25 (`p_kv3_boundary`) | ✅ 완료 | 267분 | 11-16 06:24 |
 | 프로필 kv3_fork · aime25 (`p_kv3_fork`) | ✅ 완료 | 256분 | 11-16 10:40 |
-| 프로필 kv3_alltok · aime25 (`p_kv3_alltok`) | ⏳ 대기 | 0분 | - |
-| 학습 uniform (`t_uniform`) | ⏳ 대기 | 0분 | - |
-| 학습 forkkv (`t_forkkv`) | ⏳ 대기 | 0분 | - |
-| 학습 fork_s1 (`t_fork_s1`) | ⏳ 대기 | 0분 | - |
-| 본 평가 fork_w3 (`f_fork_w3`) | ⏳ 대기 | 0분 | - |
-| 본 평가 kv3_boundary (`f_kv3_boundary`) | ⏳ 대기 | 0분 | - |
-| 본 평가 kv3_fork (`f_kv3_fork`) | ⏳ 대기 | 0분 | - |
-| 본 평가 uniform_w3 (`f_uniform_w3`) | ⏳ 대기 | 0분 | - |
-| 본 평가 forkkv_kv3_fork (`f_forkkv_kv3_fork`) | ⏳ 대기 | 0분 | - |
-| 본 평가 fork_w3_s1 (`f_fork_w3_s1`) | ⏳ 대기 | 0분 | - |
-| 종합 (짝 비교·대비·메모리) (`report`) | ⏳ 대기 | 0분 | - |
+| 프로필 kv3_alltok · aime25 (`p_kv3_alltok`) | ⏳ 보류 | 0분 | - |
+| 학습 uniform (`t_uniform`) | ⏳ 보류 | 0분 | - |
+| 학습 forkkv (`t_forkkv`) | ⏳ 보류 | 0분 | - |
+| 학습 fork_s1 (`t_fork_s1`) | ⏳ 보류 | 0분 | - |
+| 본 평가 fork_w3 (`f_fork_w3`) | ⏳ 보류 | 0분 | - |
+| 본 평가 kv3_boundary (`f_kv3_boundary`) | ⏳ 보류 | 0분 | - |
+| 본 평가 kv3_fork (`f_kv3_fork`) | ⏳ 보류 | 0분 | - |
+| 본 평가 uniform_w3 (`f_uniform_w3`) | ⏳ 선행 단계 대기 | 0분 | - |
+| 본 평가 forkkv_kv3_fork (`f_forkkv_kv3_fork`) | ⏳ 선행 단계 대기 | 0분 | - |
+| 본 평가 fork_w3_s1 (`f_fork_w3_s1`) | ⏳ 선행 단계 대기 | 0분 | - |
+| 종합 (짝 비교·대비·메모리) (`report`) | ✅ 완료 | 0분 | 11-16 10:41 |
 
 ## 환경 점검
 
@@ -82,4 +82,41 @@
 | gptq_w3 | aime25 | 60.8 | 20788.1 | 9.2 |
 | fork_w3 | aime25 | 58.3 | 23293.3 | 34.2 |
 
+
+
+## 종합 (짝 비교·대비·메모리)
+
+**All cells, paired bootstrap over problems (2,000 resamples).**
+
+| Cell | Set | Acc. (%) | Mean tok. | Trunc. (%) | dAcc vs GPTQ W3 | dAcc vs BF16 |
+|---|---|---|---|---|---|---|
+| bf16 | aime25 | 80.8 | 20593.2 | 15.8 | +20.0 [8.3, 32.5] | -- |
+| bf16 | hard | 69.7 | 21496.4 | 20.6 | +14.7 [8.6, 21.1] | -- |
+| gptq_w3 | aime25 | 60.8 | 20788.1 | 9.2 | -- | -20.0 [-32.5, -8.3] |
+| gptq_w3 | hard | 55.0 | 20075.8 | 9.4 | -- | -14.7 [-21.1, -8.6] |
+| fork_w3 | aime25 | 58.3 | 23293.3 | 34.2 | -2.5 [-10.8, 5.8] | -22.5 [-35.8, -10.8] |
+| kv3_boundary | aime25 | 24.2 | 21629.8 | 13.3 | -36.7 [-49.2, -24.2] | -56.7 [-71.7, -41.7] |
+| kv3_fork | aime25 | 40.8 | 21273.2 | 10.8 | -20.0 [-30.0, -10.0] | -40.0 [-54.2, -25.8] |
+
+
+**Pre-registered contrasts on the pilot benchmark only (descriptive, not corrected).**
+
+| Contrast | Set | dAcc (pt) | p | dTok |
+|---|---|---|---|---|
+| fork_w3 vs gptq_w3 | aime25 | -2.5 [-10.8, 5.8] | 0.637 | +2505 [1192, 3855] |
+| kv3_fork vs kv3_boundary | aime25 | +16.7 [7.5, 26.7] | 0.000 | -357 [-1434, 693] |
+
+
+**Analytic memory per sequence of 32,768 tokens. LoRA factors are counted in BF16.**
+
+| Cell | Weights (GiB) | KV @32k (GiB) | Total (GiB) |
+|---|---|---|---|
+| bf16 | 7.49 | 4.50 | 11.99 |
+| gptq_w3 | 2.06 | 4.50 | 6.56 |
+| fork_w3 | 2.12 | 4.50 | 6.62 |
+| kv3_boundary | 2.06 | 1.30 | 3.35 |
+| kv3_fork | 2.06 | 1.30 | 3.35 |
+
+
+Pilot gate (aime25): 60.8% (GPTQ W3) to 58.3% (-2.5 pt); not passed at 5.0 pt.
 

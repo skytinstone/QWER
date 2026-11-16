@@ -267,59 +267,100 @@
    }
   },
   "p_kv3_alltok": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.0409543514251709,
+   "reason": "1단계 판정 미통과 → KV 프로필 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.5222552,
+   "started": 1794793255.5222552
   },
   "t_uniform": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.023881196975708008,
+   "reason": "1단계 판정 미통과 → 추가 학습 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.5795794,
+   "started": 1794793255.5795794
   },
   "t_forkkv": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.02391839027404785,
+   "reason": "1단계 판정 미통과 → 추가 학습 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.6202598,
+   "started": 1794793255.6202598
   },
   "t_fork_s1": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.022426366806030273,
+   "reason": "1단계 판정 미통과 → 추가 학습 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.660425,
+   "started": 1794793255.660425
   },
   "f_fork_w3": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.022517681121826172,
+   "reason": "1단계 판정 미통과 → 본 실험 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.7134233,
+   "started": 1794793255.7134233
   },
   "f_kv3_boundary": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.021547317504882812,
+   "reason": "1단계 판정 미통과 → 본 실험 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.750478,
+   "started": 1794793255.750478
   },
   "f_kv3_fork": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "blocked",
+   "attempts": 1,
+   "active_seconds": 0.023918628692626953,
+   "reason": "1단계 판정 미통과 → 본 실험 생략 (종합 단계가 분석 보고서를 만든다)",
+   "error": null,
+   "attempt_started": 1794793255.7885218,
+   "started": 1794793255.7885218
   },
   "f_uniform_w3": {
-   "status": "pending",
+   "status": "waiting",
    "attempts": 0,
-   "active_seconds": 0
+   "active_seconds": 0,
+   "reason": "선행 단계 미완료: t_uniform"
   },
   "f_forkkv_kv3_fork": {
-   "status": "pending",
+   "status": "waiting",
    "attempts": 0,
-   "active_seconds": 0
+   "active_seconds": 0,
+   "reason": "선행 단계 미완료: t_forkkv"
   },
   "f_fork_w3_s1": {
-   "status": "pending",
+   "status": "waiting",
    "attempts": 0,
-   "active_seconds": 0
+   "active_seconds": 0,
+   "reason": "선행 단계 미완료: t_fork_s1"
   },
   "report": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 8.240850925445557,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794793255.8858798,
+   "started": 1794793255.8858798,
+   "finished": 1794793264.1431668,
+   "summary": {
+    "cells": 5,
+    "contrasts": 0,
+    "gate": false
+   }
   }
  },
  "order": [
@@ -395,9 +436,9 @@
   "report": 2
  },
  "state": "running",
- "current": "p_kv3_fork",
+ "current": "report",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794793253.7553477,
+ "heartbeat": 1794793264.148491,
  "budget_stop": false
 }
