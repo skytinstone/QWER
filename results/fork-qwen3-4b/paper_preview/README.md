@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `fork-qwen3-4b`
 
-마지막 갱신: 11-16 06:24 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-16 10:40 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | 1단계 판정 (`gate`) | ✅ 완료 | 0분 | 11-16 01:56 |
 | 프로필 kv8 · aime25 (`p_kv8`) | ⏳ 보류 | 0분 | - |
 | 프로필 kv3_boundary · aime25 (`p_kv3_boundary`) | ✅ 완료 | 267분 | 11-16 06:24 |
-| 프로필 kv3_fork · aime25 (`p_kv3_fork`) | ⏳ 대기 | 0분 | - |
+| 프로필 kv3_fork · aime25 (`p_kv3_fork`) | ✅ 완료 | 256분 | 11-16 10:40 |
 | 프로필 kv3_alltok · aime25 (`p_kv3_alltok`) | ⏳ 대기 | 0분 | - |
 | 학습 uniform (`t_uniform`) | ⏳ 대기 | 0분 | - |
 | 학습 forkkv (`t_forkkv`) | ⏳ 대기 | 0분 | - |

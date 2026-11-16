@@ -242,9 +242,29 @@
    }
   },
   "p_kv3_fork": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 15402.263313531876,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794777851.4718795,
+   "started": 1794777851.4718795,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "kv3_fork · aime25 (30문제 완료)",
+    "t": 1794793253.7173452
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1794777861.508114
+   },
+   "finished": 1794793253.750803,
+   "summary": {
+    "collapsed": false,
+    "aime25": 40.8
+   }
   },
   "p_kv3_alltok": {
    "status": "pending",
@@ -375,9 +395,9 @@
   "report": 2
  },
  "state": "running",
- "current": "p_kv3_boundary",
+ "current": "p_kv3_fork",
  "host": "89a45b068bdb",
  "pid": 4717,
- "heartbeat": 1794777849.6640718,
+ "heartbeat": 1794793253.7553477,
  "budget_stop": false
 }
