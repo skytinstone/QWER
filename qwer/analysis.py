@@ -135,3 +135,39 @@ def holm(pvals):
         run = max(run, min(1.0, (m - i) * p))
         out[k] = run
     return out
+
+
+def macro(sets, field="ok"):
+    """벤치마크별 평균의 평균 (표의 'Average'). sets: {벤치마크: 레코드}."""
+    vals = [statistics.mean(_means(r, field).values()) for r in sets.values() if r]
+    return statistics.mean(vals) if vals else None
+
+
+def paired_macro(a, b, field="ok", seed=SEED):
+    """벤치마크별 평균의 평균에 대한 a - b 짝 부트스트랩. 벤치마크 안에서 문제를 복원 추출한다(층화).
+    a, b: {벤치마크: 레코드}. 문제가 많은 벤치마크(MATH-500)가 평균을 좌우하지 않게 한다."""
+    diffs = {}
+    for k in sorted(set(a) & set(b)):
+        x, y = _means(a[k], field), _means(b[k], field)
+        keys = sorted(set(x) & set(y))
+        if keys:
+            diffs[k] = [x[p] - y[p] for p in keys]
+    if not diffs:
+        return None
+    rng = random.Random(seed)
+    boots = []
+    for _ in range(B):
+        boots.append(statistics.mean(statistics.mean(d[rng.randrange(len(d))] for _ in range(len(d)))
+                                     for d in diffs.values()))
+    lo, hi = _ci(boots)
+    return {"diff": statistics.mean(statistics.mean(d) for d in diffs.values()), "lo": lo, "hi": hi, "p": _p(boots),
+            "benchmarks": sorted(diffs), "n_problems": sum(len(d) for d in diffs.values())}
+
+
+def merge_samples(*recs):
+    """같은 문제의 샘플을 합친다(예: 무작위 층 선택 시드 3개를 한 기준선으로)."""
+    out = {}
+    for r in recs:
+        for k, v in r.items():
+            out.setdefault(k, []).extend(v)
+    return out

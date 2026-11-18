@@ -132,8 +132,10 @@ def kv_bytes_per_token(cfg, preset=None, skip=()):
     """토큰 하나의 KV 캐시 바이트(모든 층). 키 노름 fp16 2바이트, 값 scale·zero fp16 4바이트."""
     d = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
     heads, L = cfg.num_key_value_heads, cfg.num_hidden_layers
-    if preset is None:
+    if preset is None or preset in ("bf16", "auto"):
         return L * heads * 2 * d * 2
+    if preset.startswith("fp8"):
+        return L * heads * 2 * d
     kb, vb, _ = PRESETS[preset]
     kbytes = d if kb == "fp8" else math.ceil(d * kb / 8) + 2
     vbytes = math.ceil(d * vb / 8) + 4
@@ -347,3 +349,77 @@ def top_layers(scores, k):
 def boundary_layers(n_layers, n=2):
     n = min(n, n_layers // 2)
     return list(range(n)) + list(range(n_layers - n, n_layers))
+
+
+# ---------------------------------------------------------------- KV 프로필 (원자료 한 번, 점수는 오프라인)
+
+def _entropy(lt):
+    return -(lt.exp() * lt).sum(-1)
+
+
+@torch.no_grad()
+def kv_profile(teacher, student, windows, preset, progress=None):
+    """층별 KV 민감도 원자료. 모든 점수 변형(분기 정의, rho, 지표)과 절제 실험을 이 텐서들로 계산한다.
+
+    teacher: BF16 모델(BF16 KV). student: 평가할 가중치의 모델. 같은 객체면(BF16 가중치) 기준 KL 은 0.
+    반환(모두 CPU, [N, T] 또는 [N, L, T]):
+      kl_base, tv_base   학생(KV 양자화 없음) vs 교사
+      kl_full, tv_full   학생(모든 층 KV 양자화) vs 교사      → 'kv' 분기 정의
+      ent                교사의 다음 토큰 엔트로피             → 'entropy' 분기 정의
+      kl_layer, tv_layer 학생(층 l 만 KV 양자화) vs 교사
+    """
+    dev = next(student.parameters()).device
+    L, (N, T) = len(student.model.layers), windows.shape
+    out = {k: torch.zeros(N, T) for k in ("kl_base", "tv_base", "kl_full", "tv_full", "ent")}
+    out["kl_layer"], out["tv_layer"] = torch.zeros(N, L, T, dtype=torch.float16), torch.zeros(N, L, T, dtype=torch.float16)
+    same = teacher is student
+    for w in range(N):
+        ids = windows[w:w + 1].long().to(dev)
+        set_kv_quant(student, None)
+        lt = _logp(teacher, ids)
+        out["ent"][w] = _entropy(lt)[0].cpu()
+        if not same:
+            kl, tv = divergences(lt, _logp(student, ids))
+            out["kl_base"][w], out["tv_base"][w] = kl[0].cpu(), tv[0].cpu()
+        set_kv_quant(student, preset)
+        kl, tv = divergences(lt, _logp(student, ids))
+        out["kl_full"][w], out["tv_full"][w] = kl[0].cpu(), tv[0].cpu()
+        for layer in range(L):
+            set_kv_quant(student, preset, only={layer})
+            kl, tv = divergences(lt, _logp(student, ids))
+            out["kl_layer"][w, layer] = kl[0].clamp(max=6e4).half().cpu()
+            out["tv_layer"][w, layer] = tv[0].half().cpu()
+            if progress:
+                progress(w * L + layer + 1, N * L)
+        del lt
+    set_kv_quant(student, None)
+    out.update(preset=preset, n_layers=L)
+    return out
+
+
+def fork_positions(prof, fork="kv", rho=0.1, idx=None):
+    """분기 토큰 위치 [N, T] (bool). fork: kv | weights | entropy | all."""
+    ref = {"kv": "tv_full", "weights": "tv_base", "entropy": "ent"}.get(fork)
+    base = prof["kl_base"] if idx is None else prof["kl_base"][idx]
+    if fork == "all":
+        return torch.ones_like(base, dtype=torch.bool)
+    x = prof[ref] if idx is None else prof[ref][idx]
+    if fork == "weights" and float(x.abs().sum()) == 0:
+        raise ValueError("BF16 가중치에는 'weights' 분기 정의를 쓸 수 없음 (학생 = 교사)")
+    return fork_mask(x.float(), rho)
+
+
+def layer_scores(prof, fork="kv", rho=0.1, metric="kl", idx=None):
+    """층별 점수: 분기 토큰에서, 그 층만 KV 를 양자화했을 때 교사와의 괴리가 늘어난 양의 평균. idx: 쓸 창(절제용)."""
+    sel = slice(None) if idx is None else idx
+    m = fork_positions(prof, fork, rho, idx).float()           # [N, T]
+    lay = prof[f"{metric}_layer"][sel].float()                 # [N, L, T]
+    base = prof[f"{metric}_base"][sel].float().unsqueeze(1)    # [N, 1, T]
+    d = (lay - base) * m.unsqueeze(1)
+    return ((d.sum(-1) / m.sum(-1, keepdim=True).clamp(min=1)).mean(0)).tolist()
+
+
+def random_layers(n_layers, k, seed):
+    import random as _r
+
+    return sorted(_r.Random(seed).sample(range(n_layers), k))

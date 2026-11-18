@@ -1,0 +1,314 @@
+{
+  "run_name": "kvq-qwen3-4b",
+  "pipeline": "kvq",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "model_key": "qwen3-4b",
+  "work_dir": "/content/drive/MyDrive/qwer_work",
+  "models_dir": "/content/qwer_models",
+  "repo_dir": ".",
+  "git": {
+    "enabled": true,
+    "remote": "origin",
+    "branch": "main",
+    "push": true
+  },
+  "max_gpu_hours": 260,
+  "group": {
+    "4": 128,
+    "3": 128
+  },
+  "ptq": {
+    "damp": 0.01,
+    "mb": 4
+  },
+  "paper": false,
+  "eval": {
+    "benchmarks": [
+      "aime24",
+      "aime25",
+      "hmmt25",
+      "amc23",
+      "gpqa_diamond",
+      "math500"
+    ],
+    "samples": {
+      "aime24": 4,
+      "aime25": 4,
+      "hmmt25": 4,
+      "amc23": 4,
+      "gpqa_diamond": 2,
+      "math500": 1
+    },
+    "limit": {},
+    "max_tokens": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "chunk": 64,
+    "stream": 1,
+    "tp": 1,
+    "gpu_util": 0.9,
+    "save_text": false
+  },
+  "sets": {
+    "dev": [
+      "aime24"
+    ],
+    "test": [
+      "aime25",
+      "hmmt25",
+      "amc23",
+      "gpqa_diamond",
+      "math500"
+    ]
+  },
+  "calib": {
+    "source": "openr1_math",
+    "n_train": 64,
+    "max_tokens": 16384,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "reuse_windows": "results/qwen3-4b_cl/fp_traces/fp_train.pt",
+    "reuse_traces": null
+  },
+  "generic_calib": {
+    "dataset": [
+      "Salesforce/wikitext",
+      "wikitext-2-raw-v1",
+      "train"
+    ],
+    "n_windows": 32,
+    "seq_len": 2048,
+    "seed": 0
+  },
+  "kvq": {
+    "preset": "turboquant_3bit_nc",
+    "profile_windows": 32,
+    "scores": {
+      "fork": {
+        "fork": "kv",
+        "rho": 0.1
+      },
+      "alltok": {
+        "fork": "all"
+      },
+      "entropy": {
+        "fork": "entropy",
+        "rho": 0.1
+      },
+      "fork_r01": {
+        "fork": "kv",
+        "rho": 0.01
+      },
+      "fork_r05": {
+        "fork": "kv",
+        "rho": 0.05
+      },
+      "fork_r25": {
+        "fork": "kv",
+        "rho": 0.25
+      },
+      "fork_tv": {
+        "fork": "kv",
+        "rho": 0.1,
+        "metric": "tv"
+      },
+      "fork_n8": {
+        "fork": "kv",
+        "rho": 0.1,
+        "n_windows": 8
+      },
+      "fork_generic": {
+        "fork": "kv",
+        "rho": 0.1,
+        "windows": "generic"
+      },
+      "fork_w": {
+        "fork": "weights",
+        "rho": 0.1
+      }
+    },
+    "capacity_tier": "main"
+  },
+  "weights": {
+    "gptq_w3": {
+      "method": "gptq",
+      "bits": 3
+    },
+    "gptq_w4": {
+      "method": "gptq",
+      "bits": 4
+    }
+  },
+  "grid": [
+    {
+      "tier": "main",
+      "priority": 1,
+      "set": "test",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "bf16",
+        "fp8"
+      ]
+    },
+    {
+      "tier": "main",
+      "priority": 1,
+      "set": "test",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_k8v4",
+        "turboquant_4bit_nc",
+        "turboquant_k3v4_nc"
+      ],
+      "skip": [
+        "default"
+      ]
+    },
+    {
+      "tier": "main",
+      "priority": 1,
+      "set": "test",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "none",
+        "boundary:4",
+        "random:4:0",
+        "random:4:1",
+        "random:4:2",
+        "alltok:4",
+        "entropy:4",
+        "fork:4"
+      ]
+    },
+    {
+      "tier": "pareto",
+      "priority": 2,
+      "set": "test",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "boundary:2",
+        "alltok:2",
+        "fork:2",
+        "boundary:8",
+        "alltok:8",
+        "fork:8"
+      ]
+    },
+    {
+      "tier": "pareto",
+      "priority": 2,
+      "set": "test",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_k3v4_nc"
+      ],
+      "skip": [
+        "fork:4"
+      ]
+    },
+    {
+      "tier": "weights",
+      "priority": 3,
+      "set": "test",
+      "weights": [
+        "gptq_w4",
+        "gptq_w3"
+      ],
+      "kv": [
+        "bf16"
+      ]
+    },
+    {
+      "tier": "weights",
+      "priority": 3,
+      "set": "test",
+      "weights": [
+        "gptq_w4",
+        "gptq_w3"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "boundary:4",
+        "fork:4"
+      ]
+    },
+    {
+      "tier": "weights",
+      "priority": 3,
+      "set": "test",
+      "weights": [
+        "gptq_w3"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "fork_w:4"
+      ]
+    },
+    {
+      "tier": "ablation",
+      "priority": 4,
+      "set": "dev",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "boundary:4",
+        "alltok:4",
+        "entropy:4",
+        "fork:4",
+        "fork_r01:4",
+        "fork_r05:4",
+        "fork_r25:4",
+        "fork_tv:4",
+        "fork_n8:4",
+        "fork_generic:4"
+      ]
+    }
+  ],
+  "contrasts": [
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__boundary-4"
+    ],
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__rand-4"
+    ],
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__alltok-4"
+    ],
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__entropy-4"
+    ],
+    [
+      "gptq_w3__3bit__fork-4",
+      "gptq_w3__3bit__boundary-4"
+    ]
+  ]
+}

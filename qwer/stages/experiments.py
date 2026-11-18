@@ -808,6 +808,10 @@ def _child_main(job_path):
         from . import v2
 
         result = v2.child(ctx, job["func"], job["args"])
+    elif job["func"].startswith("kvq_"):
+        from . import kvq
+
+        result = kvq.child(ctx, job["func"], job["args"])
     elif job["func"].startswith("fork_"):
         from . import fork
 

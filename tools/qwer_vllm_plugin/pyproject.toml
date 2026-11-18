@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwer-vllm-plugin"
+version = "0.1.0"
+description = "QWER: override TurboQuant KV-cache layer skipping in every vLLM process"
+requires-python = ">=3.9"
+
+[project.entry-points."vllm.general_plugins"]
+qwer_kv = "qwer_vllm_plugin:register"
+
+[tool.setuptools]
+packages = ["qwer_vllm_plugin"]

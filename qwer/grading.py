@@ -10,8 +10,30 @@ BENCHMARKS = {
     "aime24": ("HuggingFaceH4/aime_2024", None, "train"),
     "aime25": ("yentinglin/aime_2025", None, "train"),
     "hmmt25": ("MathArena/hmmt_feb_2025", None, "train"),
+    "amc23": ("math-ai/amc23", None, "test"),
+    "gpqa_diamond": ("Idavidrein/gpqa", "gpqa_diamond", "train"),  # 접근 승인 필요(HF_TOKEN). 문제 원문은 저장하지 않는다
     "openr1_math": ("open-r1/OpenR1-Math-220k", "default", "train"),
 }
+
+
+MC_LETTERS = "ABCD"
+
+
+def _gpqa(ds, name):
+    """GPQA: 보기 4개를 문제 ID 로 정한 순서로 섞고(재현 가능) 정답을 글자로 둔다."""
+    import random
+    import zlib
+
+    out = []
+    for i, r in enumerate(ds):
+        rid = r.get("Record ID") or str(i)
+        opts = [r["Correct Answer"], r["Incorrect Answer 1"], r["Incorrect Answer 2"], r["Incorrect Answer 3"]]
+        order = list(range(4))
+        random.Random(zlib.crc32(rid.encode())).shuffle(order)
+        body = "\n".join(f"({MC_LETTERS[k]}) {opts[j].strip()}" for k, j in enumerate(order))
+        out.append({"id": f"{name}-{rid}", "answer": MC_LETTERS[order.index(0)], "mc": True,
+                    "problem": f"{r['Question'].strip()}\n\n{body}\n\nAnswer with the letter of the correct option."})
+    return out
 
 
 def load_problems(name, limit=None, seed=0, sources=None):
@@ -19,6 +41,13 @@ def load_problems(name, limit=None, seed=0, sources=None):
 
     repo, conf, split = (sources or {}).get(name) or BENCHMARKS[name]
     ds = load_dataset(repo, conf, split=split)
+    if name.startswith("gpqa"):
+        out = _gpqa(ds, name)
+        if limit and limit < len(out):
+            import random
+
+            out = random.Random(seed).sample(out, limit)
+        return out
     cols = ds.column_names
     pcol = next(c for c in ("problem", "question", "Problem") if c in cols)
     acol = next(c for c in ("answer", "Answer", "final_answer") if c in cols)
@@ -85,9 +114,17 @@ except ImportError:
     _mv_parse = None
 
 
+def mc_letter(pred):
+    """객관식 답에서 보기 글자: 마지막으로 나온 단독 A-D (예: "(B)", "\\text{C}", "B. 3.2 eV")."""
+    found = re.findall(r"(?<![A-Za-z])([A-D])(?![A-Za-z])", pred.upper())
+    return found[-1] if found else None
+
+
 def is_correct(pred, gold):
     if pred is None:
         return False
+    if len(gold) == 1 and gold in MC_LETTERS:
+        return mc_letter(pred) == gold
     if _mv_parse is not None:
         try:
             if _mv_verify(_mv_parse(f"${gold}$"), _mv_parse(f"${pred}$")):

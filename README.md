@@ -8,8 +8,10 @@
 - **논문**: 공개 preprint 는 v1.2(태그 `preprint-v1.2`). `paper/main.tex` 는 v2 원고로, v2 실험(QWER-CL·QWER-BT 의 AIME 2025 평가)을 반영했고 아직 태그 전이다.
 - **확장 연구(study)**: `study-4b` 핵심 4셀 + 로짓 패널티 셀 완료. GPTQ W3 는 hard set 에서 −14.7pt (길이가 아니라 판단 오류),
   QWER-CL 은 GPTQ 대비 유의하지 않음(+1.7pt). 설계서: [`docs/study_plan.md`](docs/study_plan.md).
-- **새 방법론(fork)**: QWER-Fork — 분기 토큰 집중 복원(LoRA) + 분기 기준 TurboQuant KV 비트 배분. 사전 등록:
-  [`docs/fork_plan.md`](docs/fork_plan.md). 노트북 기본 `RUN` 은 `fork-4b` (판정 미통과 시 자동 정지, 상한 35시간).
+- **새 방법론 파일럿(fork-4b, 완료)**: LoRA 복원은 실패(AIME25 −2.5pt, 잘림 9%→34%). 같은 메모리의 3비트 KV 에서
+  분기 민감도로 지킬 층을 고르면 경계층 규칙보다 +16.7pt [+7.5, +26.7] (AIME25, 탐색). 사전 등록: [`docs/fork_plan.md`](docs/fork_plan.md).
+- **논문 본 실험(kvq)**: QWER-KV — 분기 기준 KV 층 배분을 4개 모델 × 5개 시험 벤치마크, 비교 규칙 6종, Pareto, 절제, 실측 용량으로 평가.
+  사전 등록: [`docs/kvq_plan.md`](docs/kvq_plan.md). 노트북 기본 `RUN` 은 `kvq-4b`. Colab 보안 비밀에 `HF_TOKEN`(GPQA 접근 승인) 필요.
 
 ### 실행 이력
 
@@ -20,7 +22,8 @@
 | `retry` | `configs/qwen3_4b_retry.json` | QWER-CL 재시도 1회(변형 3개, KL 기준) | A100 40GB | KL 가중 변형이 관문 통과 (holdout KL −6.7%/−7.3%) |
 | `v2` | `configs/qwen3_4b_v2.json` | QWER-CL(KL)·QWER-BT(KL) AIME 2025 | A100 40GB (BT Block-AP 만 L4) | CL +6.7pt [−2.5, 16.7] (유의하지 않음), BT −16.7pt (절단 51.7%). 균일 대조군은 사전 규칙으로 생략 |
 | `study-*` | `configs/study_*.json` | 확장 연구 (모델 5개 × 양자화 격자) | A100 40GB | `study-4b`: BF16·GPTQ W3·CL(KL)·CL(uniform)·패널티 완료, GPTQ W4 진행 중(26시간 상한에서 정지 예정) |
-| `fork-4b` | `configs/fork_qwen3_4b.json` | QWER-Fork (분기 토큰 복원 + KV 비트 배분) | A100 40GB | 준비됨 (미실행) |
+| `fork-4b` | `configs/fork_qwen3_4b.json` | QWER-Fork (분기 토큰 복원 + KV 비트 배분) | A100 40GB | 판정 미통과(복원 −2.5pt), KV 배분 +16.7pt (AIME25) |
+| `kvq-*` | `configs/kvq_*.json` | QWER-KV 본 실험 (모델 4개) | A100 | 준비됨 (미실행) |
 
 결과 원본은 `results/<run_name>/` (문제별 jsonl, 단계별 `metrics.json`, `status.json`).
 
@@ -37,7 +40,7 @@
 
 1. Colab 에서 `QWER.ipynb` 를 열고 GPU 런타임 선택(확장 연구는 A100), 보안 비밀에 `GH_TOKEN`(repo 권한 GitHub 토큰) 추가
 2. ① 설정 셀에서 `RUN` 선택:
-   `"fork-4b"` (새 방법론), `"study-4b"`, `"study-1.7b"`, `"study-phi4-mini"`, `"study-r1-llama-8b"`, `"study-8b"` (확장 연구),
+   `"kvq-4b"`, `"kvq-8b"`, `"kvq-r1-llama-8b"`, `"kvq-phi4-mini"` (논문 본 실험), `"fork-4b"` (파일럿, 완료), `"study-4b"`, `"study-1.7b"`, `"study-phi4-mini"`, `"study-r1-llama-8b"`, `"study-8b"` (확장 연구),
    `"v2"`, `"retry"`, `"diag"`, `"cl"` (4B 실행, 모두 완료), `"main"` (초기 설계), `"smoke"` (R1-Distill-Qwen-1.5B 로 10~20분 시험)
 3. **런타임 → 모두 실행**. 세션이 끊기면 다시 **모두 실행**하면 끝난 단위(문제 하나, 층 하나) 다음부터 이어서 진행
 4. 설정의 `max_gpu_hours` 에 닿으면 저장 후 멈춘다. 상한을 올리고 다시 실행하면 이어 간다

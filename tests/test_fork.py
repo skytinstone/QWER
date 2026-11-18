@@ -199,11 +199,23 @@ def test_worker_overrides_turboquant_skip_layers(tmp_path, monkeypatch):
     sys.modules["vllm.model_executor.layers.quantization"].turboquant = mod
     log = tmp_path / "skip.jsonl"
     monkeypatch.setenv("QWER_SKIP_LOG", str(log))
-    a = types.SimpleNamespace(kv_cache_dtype="turboquant_3bit_nc", kv_skip_layers="3,7,9,20")
+    monkeypatch.setitem(sys.modules, "qwer_vllm_plugin", None)  # 플러그인 없음 → 같은 프로세스 방식
+    a = types.SimpleNamespace(kv_cache_dtype="turboquant_3bit_nc", kv_skip_layers="3,7,9,20", kv_inproc=1)
     eval_worker._patch_skip(a)
     assert TQ.get_boundary_skip_layers(None) == ["3", "7", "9", "20"]
     rec = json.loads(log.read_text().splitlines()[0])
-    assert rec == {"default": ["0", "1", "34", "35"], "used": ["3", "7", "9", "20"]}
+    assert rec["default"] == ["0", "1", "34", "35"] and rec["used"] == ["3", "7", "9", "20"]
+    # 플러그인도 같은 처리를 한다 (vLLM 의 모든 프로세스에서 불림)
+    sys.path.insert(0, str(ROOT / "tools" / "qwer_vllm_plugin"))
+    monkeypatch.delitem(sys.modules, "qwer_vllm_plugin")
+    import qwer_vllm_plugin as plugin
+
+    assert plugin.parse("default") is None and plugin.parse("none") == [] and plugin.parse("0,12") == ["0", "12"]
+    TQ.get_boundary_skip_layers = staticmethod(lambda model_config, n=2: ["0", "1", "34", "35"])
+    plugin._INSTALLED = False
+    monkeypatch.setenv("QWER_KV_SKIP", "none")
+    plugin.register()
+    assert TQ.get_boundary_skip_layers(None) == []
 
 
 # ---------------------------------------------------------------- 단계 구성·종합
@@ -252,7 +264,7 @@ def test_collect_contrasts_and_memory(tmp_path):
     cfg = _cfg()
     for name, p in (("bf16", 0.7), ("gptq_w3", 0.5)):
         for b in ("aime24", "aime25", "hmmt25"):
-            _write(tmp_path / "reuse" / name / f"{b}.jsonl", 30, p, 1000, hash((name, b)) % 100)
+            _write(tmp_path / "reuse" / name / f"{b}.jsonl", 30, p, 1000, sum(map(ord, name + b)))
     for b in ("aime24", "aime25", "hmmt25"):
         _write(tmp_path / "f_fork_w3" / f"{b}.jsonl", 30, 0.65, 900, 7)
     _write(tmp_path / "p_kv8" / "aime25.jsonl", 30, 0.45, 1000, 8)
@@ -349,7 +361,7 @@ def test_pipeline_gate_end_to_end(tmp_path, monkeypatch, pilot_acc, expect_pass)
     base_acc = {"bf16": 0.75, "gptq_w3": 0.6}
     for name, acc in base_acc.items():
         for b in cfg["eval"]["benchmarks"]:
-            _write(repo / "results" / "study-qwen3-4b" / f"c_{name}" / f"{b}.jsonl", n, acc, 1000, hash(name) % 50)
+            _write(repo / "results" / "study-qwen3-4b" / f"c_{name}" / f"{b}.jsonl", n, acc, 1000, sum(map(ord, name)))
     cpath = repo / "configs" / "fork.json"
     cpath.write_text(json.dumps(cfg), encoding="utf-8")
 
