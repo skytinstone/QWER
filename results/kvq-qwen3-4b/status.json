@@ -285,9 +285,29 @@
    }
   },
   "c_bf16__k8v4__def": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 19878.528750181198,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1795015635.019884,
+   "started": 1795015635.019884,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "bf16__k8v4__def · aime25 (30문제 완료)",
+    "t": 1795035513.5133107
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1795015645.0572329
+   },
+   "finished": 1795035513.5652704,
+   "summary": {
+    "collapsed": true,
+    "aime25": 0.0
+   }
   },
   "c_bf16__4bit__def": {
    "status": "pending",
@@ -592,9 +612,9 @@
   "report": 3
  },
  "state": "running",
- "current": "c_bf16__fp8",
+ "current": "c_bf16__k8v4__def",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1795015632.8818014,
+ "heartbeat": 1795035513.5703526,
  "budget_stop": false
 }

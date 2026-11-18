@@ -1,0 +1,38 @@
+{
+ "signature": [
+  "bf16",
+  "turboquant_k8v4",
+  null
+ ],
+ "cell": {
+  "name": "bf16__k8v4__def",
+  "weights": "bf16",
+  "kv": "turboquant_k8v4",
+  "skip": "default",
+  "sets": [
+   "test"
+  ],
+  "priority": 1,
+  "tier": "main"
+ },
+ "layers": null,
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 0.0,
+   "mean_tok": 32494.941666666666,
+   "trunc": 99.16666666666667,
+   "tok_per_correct": null,
+   "mean_tok_correct": null
+  }
+ },
+ "collapsed": true,
+ "skip_used": [
+  "0",
+  "1",
+  "34",
+  "35"
+ ],
+ "copied_from": {}
+}
