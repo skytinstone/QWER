@@ -1,0 +1,398 @@
+{
+ "run": "kvq-qwen3-4b",
+ "created": 1794984635.468089,
+ "sessions": [
+  {
+   "start": 1794984635.4689498,
+   "host": "de61f0d29628",
+   "pid": 5000
+  }
+ ],
+ "stages": {
+  "env": {
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 4.505846738815308,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794984635.4840643,
+   "started": 1794984635.4840643,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "하드웨어·소프트웨어 확인"
+   },
+   "finished": 1794984640.0077562,
+   "summary": {
+    "gpu": "NVIDIA A100-SXM4-80GB, 81920 MiB, 580.82.07"
+   }
+  },
+  "probe": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "calib": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "w_gptq_w3": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "w_gptq_w4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "prof_bf16_generic": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "prof_bf16_reasoning": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "prof_gptq_w3_reasoning": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "prof_gptq_w4_reasoning": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "select": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__bf16kv": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__fp8": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__k8v4__def": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__4bit__def": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__k3v4__def": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__none": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__boundary-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__rand-4-s0": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__rand-4-s1": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__rand-4-s2": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__alltok-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__entropy-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "capacity": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__boundary-2": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__alltok-2": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork-2": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__boundary-8": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__alltok-8": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork-8": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__k3v4__fork-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w4__bf16kv": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3__bf16kv": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w4__3bit__boundary-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w4__3bit__fork-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3__3bit__boundary-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3__3bit__fork-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_gptq_w3__3bit__fork_w-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_r01-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_r05-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_r25-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_tv-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_n8-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "c_bf16__3bit__fork_generic-4": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  },
+  "report": {
+   "status": "pending",
+   "attempts": 0,
+   "active_seconds": 0
+  }
+ },
+ "order": [
+  "env",
+  "probe",
+  "calib",
+  "w_gptq_w3",
+  "w_gptq_w4",
+  "prof_bf16_generic",
+  "prof_bf16_reasoning",
+  "prof_gptq_w3_reasoning",
+  "prof_gptq_w4_reasoning",
+  "select",
+  "c_bf16__bf16kv",
+  "c_bf16__fp8",
+  "c_bf16__k8v4__def",
+  "c_bf16__4bit__def",
+  "c_bf16__k3v4__def",
+  "c_bf16__3bit__none",
+  "c_bf16__3bit__boundary-4",
+  "c_bf16__3bit__rand-4-s0",
+  "c_bf16__3bit__rand-4-s1",
+  "c_bf16__3bit__rand-4-s2",
+  "c_bf16__3bit__alltok-4",
+  "c_bf16__3bit__entropy-4",
+  "c_bf16__3bit__fork-4",
+  "capacity",
+  "c_bf16__3bit__boundary-2",
+  "c_bf16__3bit__alltok-2",
+  "c_bf16__3bit__fork-2",
+  "c_bf16__3bit__boundary-8",
+  "c_bf16__3bit__alltok-8",
+  "c_bf16__3bit__fork-8",
+  "c_bf16__k3v4__fork-4",
+  "c_gptq_w4__bf16kv",
+  "c_gptq_w3__bf16kv",
+  "c_gptq_w4__3bit__boundary-4",
+  "c_gptq_w4__3bit__fork-4",
+  "c_gptq_w3__3bit__boundary-4",
+  "c_gptq_w3__3bit__fork-4",
+  "c_gptq_w3__3bit__fork_w-4",
+  "c_bf16__3bit__fork_r01-4",
+  "c_bf16__3bit__fork_r05-4",
+  "c_bf16__3bit__fork_r25-4",
+  "c_bf16__3bit__fork_tv-4",
+  "c_bf16__3bit__fork_n8-4",
+  "c_bf16__3bit__fork_generic-4",
+  "report"
+ ],
+ "titles": {
+  "env": "환경 점검",
+  "probe": "KV 지원·플러그인 점검",
+  "calib": "calibration 창",
+  "w_gptq_w3": "가중치 gptq_w3",
+  "w_gptq_w4": "가중치 gptq_w4",
+  "prof_bf16_generic": "KV 프로필 bf16/generic",
+  "prof_bf16_reasoning": "KV 프로필 bf16/reasoning",
+  "prof_gptq_w3_reasoning": "KV 프로필 gptq_w3/reasoning",
+  "prof_gptq_w4_reasoning": "KV 프로필 gptq_w4/reasoning",
+  "select": "층 선택·분석",
+  "c_bf16__bf16kv": "셀 bf16__bf16kv",
+  "c_bf16__fp8": "셀 bf16__fp8",
+  "c_bf16__k8v4__def": "셀 bf16__k8v4__def",
+  "c_bf16__4bit__def": "셀 bf16__4bit__def",
+  "c_bf16__k3v4__def": "셀 bf16__k3v4__def",
+  "c_bf16__3bit__none": "셀 bf16__3bit__none",
+  "c_bf16__3bit__boundary-4": "셀 bf16__3bit__boundary-4",
+  "c_bf16__3bit__rand-4-s0": "셀 bf16__3bit__rand-4-s0",
+  "c_bf16__3bit__rand-4-s1": "셀 bf16__3bit__rand-4-s1",
+  "c_bf16__3bit__rand-4-s2": "셀 bf16__3bit__rand-4-s2",
+  "c_bf16__3bit__alltok-4": "셀 bf16__3bit__alltok-4",
+  "c_bf16__3bit__entropy-4": "셀 bf16__3bit__entropy-4",
+  "c_bf16__3bit__fork-4": "셀 bf16__3bit__fork-4",
+  "capacity": "용량·처리량",
+  "c_bf16__3bit__boundary-2": "셀 bf16__3bit__boundary-2",
+  "c_bf16__3bit__alltok-2": "셀 bf16__3bit__alltok-2",
+  "c_bf16__3bit__fork-2": "셀 bf16__3bit__fork-2",
+  "c_bf16__3bit__boundary-8": "셀 bf16__3bit__boundary-8",
+  "c_bf16__3bit__alltok-8": "셀 bf16__3bit__alltok-8",
+  "c_bf16__3bit__fork-8": "셀 bf16__3bit__fork-8",
+  "c_bf16__k3v4__fork-4": "셀 bf16__k3v4__fork-4",
+  "c_gptq_w4__bf16kv": "셀 gptq_w4__bf16kv",
+  "c_gptq_w3__bf16kv": "셀 gptq_w3__bf16kv",
+  "c_gptq_w4__3bit__boundary-4": "셀 gptq_w4__3bit__boundary-4",
+  "c_gptq_w4__3bit__fork-4": "셀 gptq_w4__3bit__fork-4",
+  "c_gptq_w3__3bit__boundary-4": "셀 gptq_w3__3bit__boundary-4",
+  "c_gptq_w3__3bit__fork-4": "셀 gptq_w3__3bit__fork-4",
+  "c_gptq_w3__3bit__fork_w-4": "셀 gptq_w3__3bit__fork_w-4",
+  "c_bf16__3bit__fork_r01-4": "셀 bf16__3bit__fork_r01-4",
+  "c_bf16__3bit__fork_r05-4": "셀 bf16__3bit__fork_r05-4",
+  "c_bf16__3bit__fork_r25-4": "셀 bf16__3bit__fork_r25-4",
+  "c_bf16__3bit__fork_tv-4": "셀 bf16__3bit__fork_tv-4",
+  "c_bf16__3bit__fork_n8-4": "셀 bf16__3bit__fork_n8-4",
+  "c_bf16__3bit__fork_generic-4": "셀 bf16__3bit__fork_generic-4",
+  "report": "종합 (표·대비·Pareto·효율)"
+ },
+ "est_minutes": {
+  "env": 2,
+  "probe": 15,
+  "calib": 60,
+  "w_gptq_w3": 40,
+  "w_gptq_w4": 40,
+  "prof_bf16_generic": 20,
+  "prof_bf16_reasoning": 20,
+  "prof_gptq_w3_reasoning": 20,
+  "prof_gptq_w4_reasoning": 20,
+  "select": 5,
+  "c_bf16__bf16kv": 300,
+  "c_bf16__fp8": 300,
+  "c_bf16__k8v4__def": 300,
+  "c_bf16__4bit__def": 300,
+  "c_bf16__k3v4__def": 300,
+  "c_bf16__3bit__none": 300,
+  "c_bf16__3bit__boundary-4": 300,
+  "c_bf16__3bit__rand-4-s0": 300,
+  "c_bf16__3bit__rand-4-s1": 300,
+  "c_bf16__3bit__rand-4-s2": 300,
+  "c_bf16__3bit__alltok-4": 300,
+  "c_bf16__3bit__entropy-4": 300,
+  "c_bf16__3bit__fork-4": 300,
+  "capacity": 60,
+  "c_bf16__3bit__boundary-2": 300,
+  "c_bf16__3bit__alltok-2": 300,
+  "c_bf16__3bit__fork-2": 300,
+  "c_bf16__3bit__boundary-8": 300,
+  "c_bf16__3bit__alltok-8": 300,
+  "c_bf16__3bit__fork-8": 300,
+  "c_bf16__k3v4__fork-4": 300,
+  "c_gptq_w4__bf16kv": 300,
+  "c_gptq_w3__bf16kv": 300,
+  "c_gptq_w4__3bit__boundary-4": 300,
+  "c_gptq_w4__3bit__fork-4": 300,
+  "c_gptq_w3__3bit__boundary-4": 300,
+  "c_gptq_w3__3bit__fork-4": 300,
+  "c_gptq_w3__3bit__fork_w-4": 300,
+  "c_bf16__3bit__fork_r01-4": 300,
+  "c_bf16__3bit__fork_r05-4": 300,
+  "c_bf16__3bit__fork_r25-4": 300,
+  "c_bf16__3bit__fork_tv-4": 300,
+  "c_bf16__3bit__fork_n8-4": 300,
+  "c_bf16__3bit__fork_generic-4": 300,
+  "report": 3
+ },
+ "state": "running",
+ "current": "env",
+ "host": "de61f0d29628",
+ "pid": 5000,
+ "heartbeat": 1794984640.012966,
+ "budget_stop": false
+}
