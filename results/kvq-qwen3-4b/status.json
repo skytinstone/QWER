@@ -190,9 +190,28 @@
    }
   },
   "prof_gptq_w4_reasoning": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 200.29913115501404,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794987859.0248423,
+   "started": 1794987859.0248423,
+   "progress": {
+    "done": 1152,
+    "total": 1152,
+    "msg": "KV 프로필 gptq_w4/reasoning 1152/1152",
+    "t": 1794988059.3108816
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 33,
+    "t": 1794987879.056967
+   },
+   "finished": 1794988059.333197,
+   "summary": {
+    "profile": "/content/drive/MyDrive/qwer_work/kvq-qwen3-4b/kvq/profile_gptq_w4_reasoning.pt"
+   }
   },
   "select": {
    "status": "pending",
@@ -517,9 +536,9 @@
   "report": 3
  },
  "state": "running",
- "current": "prof_gptq_w3_reasoning",
+ "current": "prof_gptq_w4_reasoning",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794987856.9383595,
+ "heartbeat": 1794988059.3388638,
  "budget_stop": false
 }
