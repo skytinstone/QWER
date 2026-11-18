@@ -1,6 +1,6 @@
 # QWER 실험 현황 — `kvq-qwen3-4b`
 
-마지막 갱신: 11-18 16:22 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-18 16:34 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | KV 지원·플러그인 점검 (`probe`) | ✅ 완료 | 19분 | 11-18 16:10 |
 | calibration 창 (`calib`) | ✅ 완료 | 0분 | 11-18 16:10 |
 | 가중치 gptq_w3 (`w_gptq_w3`) | ✅ 완료 | 11분 | 11-18 16:22 |
-| 가중치 gptq_w4 (`w_gptq_w4`) | ⏳ 대기 | 0분 | - |
+| 가중치 gptq_w4 (`w_gptq_w4`) | ✅ 완료 | 11분 | 11-18 16:34 |
 | KV 프로필 bf16/generic (`prof_bf16_generic`) | ⏳ 대기 | 0분 | - |
 | KV 프로필 bf16/reasoning (`prof_bf16_reasoning`) | ⏳ 대기 | 0분 | - |
 | KV 프로필 gptq_w3/reasoning (`prof_gptq_w3_reasoning`) | ⏳ 대기 | 0분 | - |
