@@ -1,0 +1,91 @@
+% 자동 생성: select 단계 (11-18 16:47 KST). 손으로 고치지 말고 단계를 다시 돌릴 것.
+\begin{table}[t]
+\centering
+\small
+\caption{Layers excluded from KV compression per rule.}
+\label{tab:select-skips}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_skips.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/select_profile_bf16.pdf}
+\caption{Per-layer KV-quantisation sensitivity (turboquant\_3bit\_nc, weights bf16).}
+\label{fig:select-profile-bf16}
+\end{figure}
+\begin{table}[t]
+\centering
+\small
+\caption{Rank correlation of layer scores.}
+\label{tab:select-corr-bf16}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_corr_bf16.tex}
+\end{adjustbox}
+\end{table}
+\begin{table}[t]
+\centering
+\small
+\caption{Stability of the selected layers when calibration windows are resampled.}
+\label{tab:select-stability-bf16}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_stability_bf16.tex}
+\end{adjustbox}
+\end{table}
+\begin{table}[t]
+\centering
+\small
+\caption{Most frequent next tokens at fork positions.}
+\label{tab:select-fork-tokens-bf16}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_fork_tokens_bf16.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/select_profile_gptq_w3.pdf}
+\caption{Per-layer KV-quantisation sensitivity (turboquant\_3bit\_nc, weights gptq\_w3).}
+\label{fig:select-profile-gptq-w3}
+\end{figure}
+\begin{table}[t]
+\centering
+\small
+\caption{Rank correlation of layer scores.}
+\label{tab:select-corr-gptq-w3}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_corr_gptq_w3.tex}
+\end{adjustbox}
+\end{table}
+\begin{table}[t]
+\centering
+\small
+\caption{Stability of the selected layers when calibration windows are resampled.}
+\label{tab:select-stability-gptq-w3}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_stability_gptq_w3.tex}
+\end{adjustbox}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/select_profile_gptq_w4.pdf}
+\caption{Per-layer KV-quantisation sensitivity (turboquant\_3bit\_nc, weights gptq\_w4).}
+\label{fig:select-profile-gptq-w4}
+\end{figure}
+\begin{table}[t]
+\centering
+\small
+\caption{Rank correlation of layer scores.}
+\label{tab:select-corr-gptq-w4}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_corr_gptq_w4.tex}
+\end{adjustbox}
+\end{table}
+\begin{table}[t]
+\centering
+\small
+\caption{Stability of the selected layers when calibration windows are resampled.}
+\label{tab:select-stability-gptq-w4}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/select_stability_gptq_w4.tex}
+\end{adjustbox}
+\end{table}

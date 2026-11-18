@@ -1,0 +1,71 @@
+[
+ {
+  "kind": "table",
+  "name": "select_skips",
+  "caption": "Layers excluded from KV compression per rule.",
+  "block": "main"
+ },
+ {
+  "kind": "figure",
+  "name": "select_profile_bf16",
+  "caption": "Per-layer KV-quantisation sensitivity (turboquant_3bit_nc, weights bf16).",
+  "block": "main",
+  "width": "0.9\\linewidth"
+ },
+ {
+  "kind": "table",
+  "name": "select_corr_bf16",
+  "caption": "Rank correlation of layer scores.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "select_stability_bf16",
+  "caption": "Stability of the selected layers when calibration windows are resampled.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "select_fork_tokens_bf16",
+  "caption": "Most frequent next tokens at fork positions.",
+  "block": "main"
+ },
+ {
+  "kind": "figure",
+  "name": "select_profile_gptq_w3",
+  "caption": "Per-layer KV-quantisation sensitivity (turboquant_3bit_nc, weights gptq_w3).",
+  "block": "main",
+  "width": "0.9\\linewidth"
+ },
+ {
+  "kind": "table",
+  "name": "select_corr_gptq_w3",
+  "caption": "Rank correlation of layer scores.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "select_stability_gptq_w3",
+  "caption": "Stability of the selected layers when calibration windows are resampled.",
+  "block": "main"
+ },
+ {
+  "kind": "figure",
+  "name": "select_profile_gptq_w4",
+  "caption": "Per-layer KV-quantisation sensitivity (turboquant_3bit_nc, weights gptq_w4).",
+  "block": "main",
+  "width": "0.9\\linewidth"
+ },
+ {
+  "kind": "table",
+  "name": "select_corr_gptq_w4",
+  "caption": "Rank correlation of layer scores.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "select_stability_gptq_w4",
+  "caption": "Stability of the selected layers when calibration windows are resampled.",
+  "block": "main"
+ }
+]

@@ -214,9 +214,17 @@
    }
   },
   "select": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 8.712239742279053,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794988061.0802724,
+   "started": 1794988061.0802724,
+   "finished": 1794988069.8036306,
+   "summary": {
+    "rules": 26
+   }
   },
   "c_bf16__bf16kv": {
    "status": "pending",
@@ -536,9 +544,9 @@
   "report": 3
  },
  "state": "running",
- "current": "prof_gptq_w4_reasoning",
+ "current": "select",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794988059.3388638,
+ "heartbeat": 1794988069.810552,
  "budget_stop": false
 }
