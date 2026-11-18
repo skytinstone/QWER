@@ -28,9 +28,30 @@
    }
   },
   "probe": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 1170.2044064998627,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794984641.7915833,
+   "started": 1794984641.7915833,
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "msg": "KV 점검: override_none"
+   },
+   "finished": 1794985812.005058,
+   "summary": {
+    "supported": {
+     "fp8": true,
+     "turboquant_k8v4": true,
+     "turboquant_4bit_nc": true,
+     "turboquant_k3v4_nc": true,
+     "turboquant_3bit_nc": true
+    },
+    "override_mp": true,
+    "override_inproc": false
+   }
   },
   "calib": {
    "status": "pending",
@@ -390,9 +411,9 @@
   "report": 3
  },
  "state": "running",
- "current": "env",
+ "current": "probe",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794984640.012966,
+ "heartbeat": 1794985812.0101137,
  "budget_stop": false
 }

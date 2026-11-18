@@ -1,0 +1,192 @@
+{
+ "supported": {
+  "fp8": true,
+  "turboquant_k8v4": true,
+  "turboquant_4bit_nc": true,
+  "turboquant_k3v4_nc": true,
+  "turboquant_3bit_nc": true
+ },
+ "override_mp": true,
+ "override_inproc": false,
+ "default_skip": {
+  "turboquant_k8v4": [
+   "0",
+   "1",
+   "34",
+   "35"
+  ],
+  "turboquant_4bit_nc": [
+   "0",
+   "1",
+   "34",
+   "35"
+  ],
+  "turboquant_k3v4_nc": [
+   "0",
+   "1",
+   "34",
+   "35"
+  ],
+  "turboquant_3bit_nc": [
+   "0",
+   "1",
+   "34",
+   "35"
+  ]
+ },
+ "probes": {
+  "bf16_kv": {
+   "kv_cache_dtype": null,
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 2115.6226355612766,
+   "sample": " To solve this, I need to find a formula for the sum of the first n positive integers. I remember that the sum of the first n positive integers is given by the formula $S_n = \\frac{n(n+1)}{2}$. Let me",
+   "skip_log": []
+  },
+  "fp8": {
+   "kv_cache_dtype": "fp8",
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 2143.7216844090726,
+   "sample": " To solve this, I need to find a formula for the sum of the first n positive integers. I remember that the sum of the first n positive integers is given by the formula $S_n = \\frac{n(n+1)}{2}$. Let me",
+   "skip_log": []
+  },
+  "turboquant_k8v4": {
+   "kv_cache_dtype": "turboquant_k8v4",
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 1881.4204574164396,
+   "sample": " To find the next 2 1 2 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 ",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "pid": 8062
+    }
+   ]
+  },
+  "turboquant_4bit_nc": {
+   "kv_cache_dtype": "turboquant_4bit_nc",
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 1631.2161686466281,
+   "sample": " To solve this, I need to find a pattern or a formula. I remember that the sum of the first n positive integers is given by the formula \\( S_n = \\frac{n(n+1)}{2} \\). Let me verify this with a small ex",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "pid": 8873
+    }
+   ]
+  },
+  "turboquant_k3v4_nc": {
+   "kv_cache_dtype": "turboquant_k3v4_nc",
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 1610.0090832193605,
+   "sample": " To solve this problem, I need to find the sum of the first 100 positive integers. I remember that there's a formula for the sum of the first n positive integers, which is n(n+1)/2. Let me verify this",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "pid": 9661
+    }
+   ]
+  },
+  "turboquant_3bit_nc": {
+   "kv_cache_dtype": "turboquant_3bit_nc",
+   "kv_skip_layers": null,
+   "ok": true,
+   "tok_s": 1601.7135653772152,
+   "sample": " To solve this problem, I need to find the sum of the first 100 positive integers. I remember that there's a formula for the sum of the first n positive integers. Let me recall... I think it's n(n+1)/",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "pid": 10448
+    }
+   ]
+  },
+  "override_mp": {
+   "kv_cache_dtype": "turboquant_3bit_nc",
+   "kv_skip_layers": "0,1",
+   "ok": true,
+   "tok_s": 1571.044603009186,
+   "sample": " To solve this problem, I need to find the sum of the first 100 positive integers. I remember that there's a formula for the sum of the first n positive integers. Let me recall... I think it's n(n+1)/",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [
+      "0",
+      "1"
+     ],
+     "pid": 11229
+    }
+   ]
+  },
+  "override_none": {
+   "kv_cache_dtype": "turboquant_3bit_nc",
+   "kv_skip_layers": "none",
+   "ok": true,
+   "tok_s": 1207.0937734214335,
+   "sample": " I know the formula is n(n+1)/2, but I don't understand why it works. Can you explain it step by step?\n\nOkay, let's try to figure out why the formula for the sum of the first n positive integers is n(",
+   "skip_log": [
+    {
+     "default": [
+      "0",
+      "1",
+      "34",
+      "35"
+     ],
+     "used": [],
+     "pid": 12011
+    }
+   ]
+  }
+ }
+}

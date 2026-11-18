@@ -1,0 +1,8 @@
+[
+ {
+  "kind": "table",
+  "name": "probe_probe",
+  "caption": "KV-cache configurations on this GPU and vLLM build (16 sequences, 256 tokens).",
+  "block": "main"
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "finished": 1794985812.005058,
+ "active_seconds": 1170.2044064998627,
+ "attempts": 1,
+ "summary": {
+  "supported": {
+   "fp8": true,
+   "turboquant_k8v4": true,
+   "turboquant_4bit_nc": true,
+   "turboquant_k3v4_nc": true,
+   "turboquant_3bit_nc": true
+  },
+  "override_mp": true,
+  "override_inproc": false
+ }
+}

@@ -1,11 +1,11 @@
 # QWER 실험 현황 — `kvq-qwen3-4b`
 
-마지막 갱신: 11-18 15:50 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
+마지막 갱신: 11-18 16:10 KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.
 
 | 단계 | 상태 | 소요 | 완료 시각 |
 |---|---|---|---|
 | 환경 점검 (`env`) | ✅ 완료 | 0분 | 11-18 15:50 |
-| KV 지원·플러그인 점검 (`probe`) | ⏳ 대기 | 0분 | - |
+| KV 지원·플러그인 점검 (`probe`) | ✅ 완료 | 19분 | 11-18 16:10 |
 | calibration 창 (`calib`) | ⏳ 대기 | 0분 | - |
 | 가중치 gptq_w3 (`w_gptq_w3`) | ⏳ 대기 | 0분 | - |
 | 가중치 gptq_w4 (`w_gptq_w4`) | ⏳ 대기 | 0분 | - |
@@ -64,5 +64,22 @@
 | vllm | 0.33.0 |
 | transformers | 5.20.2 |
 | gptqmodel | 7.6.0 |
+
+
+
+## KV 지원·플러그인 점검
+
+**KV-cache configurations on this GPU and vLLM build (16 sequences, 256 tokens).**
+
+| KV cache | Runs | Throughput (tok/s) | Layers kept (logged) |
+|---|---|---|---|
+| bf16_kv | yes | 2115.6 | - |
+| fp8 | yes | 2143.7 | - |
+| turboquant_k8v4 | yes | 1881.4 | ['0', '1', '34', '35'] |
+| turboquant_4bit_nc | yes | 1631.2 | ['0', '1', '34', '35'] |
+| turboquant_k3v4_nc | yes | 1610.0 | ['0', '1', '34', '35'] |
+| turboquant_3bit_nc | yes | 1601.7 | ['0', '1', '34', '35'] |
+| override_mp | yes | 1571.0 | ['0', '1'] |
+| override_none | yes | 1207.1 | [] |
 
 
