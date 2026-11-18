@@ -227,9 +227,33 @@
    }
   },
   "c_bf16__bf16kv": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 17343.798625946045,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794988071.6362638,
+   "started": 1794988071.6362638,
+   "progress": {
+    "done": 500,
+    "total": 500,
+    "msg": "bf16__bf16kv · math500 (500문제 완료)",
+    "t": 1795005415.3990045
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1795002361.0692174
+   },
+   "finished": 1795005415.4469292,
+   "summary": {
+    "collapsed": false,
+    "aime25": 74.2,
+    "hmmt25": 53.3,
+    "amc23": 99.4,
+    "gpqa_diamond": 66.9,
+    "math500": 97.8
+   }
   },
   "c_bf16__fp8": {
    "status": "pending",
@@ -544,9 +568,9 @@
   "report": 3
  },
  "state": "running",
- "current": "select",
+ "current": "c_bf16__bf16kv",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794988069.810552,
+ "heartbeat": 1795005415.4523244,
  "budget_stop": false
 }
