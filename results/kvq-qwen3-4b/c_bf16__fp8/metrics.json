@@ -1,0 +1,69 @@
+{
+ "signature": [
+  "bf16",
+  "fp8",
+  null
+ ],
+ "cell": {
+  "name": "bf16__fp8",
+  "weights": "bf16",
+  "kv": "fp8",
+  "skip": "-",
+  "sets": [
+   "test"
+  ],
+  "priority": 1,
+  "tier": "main"
+ },
+ "layers": null,
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 72.5,
+   "mean_tok": 21477.091666666667,
+   "trunc": 24.166666666666668,
+   "tok_per_correct": 29623.57471264368,
+   "mean_tok_correct": 17325.96551724138
+  },
+  "hmmt25": {
+   "n_problems": 30,
+   "n": 120,
+   "acc": 48.333333333333336,
+   "mean_tok": 24480.966666666667,
+   "trunc": 31.666666666666668,
+   "tok_per_correct": 50650.275862068964,
+   "mean_tok_correct": 18250.879310344826
+  },
+  "amc23": {
+   "n_problems": 40,
+   "n": 160,
+   "acc": 99.375,
+   "mean_tok": 11094.65,
+   "trunc": 0.0,
+   "tok_per_correct": 11164.427672955975,
+   "mean_tok_correct": 11026.993710691824
+  },
+  "gpqa_diamond": {
+   "n_problems": 198,
+   "n": 396,
+   "acc": 65.15151515151516,
+   "mean_tok": 9181.671717171717,
+   "trunc": 0.0,
+   "tok_per_correct": 14092.798449612403,
+   "mean_tok_correct": 7920.701550387597
+  },
+  "math500": {
+   "n_problems": 500,
+   "n": 500,
+   "acc": 97.6,
+   "mean_tok": 6753.33,
+   "trunc": 1.2,
+   "tok_per_correct": 6919.395491803279,
+   "mean_tok_correct": 6316.350409836065
+  }
+ },
+ "collapsed": false,
+ "skip_used": null,
+ "copied_from": {}
+}

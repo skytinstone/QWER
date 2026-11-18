@@ -1,0 +1,500 @@
+{"key": "math500-test/prealgebra/505.json", "answer": "6", "samples": [{"ok": true, "ntok": 581, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/algebra/1214.json", "answer": "1", "samples": [{"ok": true, "ntok": 619, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/algebra/109.json", "answer": "0", "samples": [{"ok": true, "ntok": 665, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/algebra/24.json", "answer": "2000", "samples": [{"ok": true, "ntok": 766, "trunc": false, "pred": "2000"}]}
+{"key": "math500-test/algebra/478.json", "answer": "65", "samples": [{"ok": true, "ntok": 786, "trunc": false, "pred": "65"}]}
+{"key": "math500-test/prealgebra/1922.json", "answer": "1251", "samples": [{"ok": true, "ntok": 804, "trunc": false, "pred": "1251"}]}
+{"key": "math500-test/algebra/864.json", "answer": "(-1,6)", "samples": [{"ok": true, "ntok": 807, "trunc": false, "pred": "(-1, 6)"}]}
+{"key": "math500-test/prealgebra/1907.json", "answer": "17", "samples": [{"ok": true, "ntok": 832, "trunc": false, "pred": "17"}]}
+{"key": "math500-test/precalculus/43.json", "answer": "(15,-29)", "samples": [{"ok": true, "ntok": 837, "trunc": false, "pred": "(15, -29)"}]}
+{"key": "math500-test/algebra/988.json", "answer": "11", "samples": [{"ok": true, "ntok": 840, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/algebra/1255.json", "answer": "6", "samples": [{"ok": true, "ntok": 840, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/prealgebra/192.json", "answer": "2", "samples": [{"ok": true, "ntok": 852, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/prealgebra/1458.json", "answer": "\\frac{1}{8}", "samples": [{"ok": true, "ntok": 852, "trunc": false, "pred": "\\frac{1}{8}"}]}
+{"key": "math500-test/algebra/1098.json", "answer": "6+9i", "samples": [{"ok": true, "ntok": 865, "trunc": false, "pred": "6 + 9i"}]}
+{"key": "math500-test/algebra/2251.json", "answer": "3", "samples": [{"ok": true, "ntok": 874, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/prealgebra/1924.json", "answer": "2k+2", "samples": [{"ok": true, "ntok": 878, "trunc": false, "pred": "2k + 2"}]}
+{"key": "math500-test/counting_and_probability/389.json", "answer": "28", "samples": [{"ok": true, "ntok": 888, "trunc": false, "pred": "28"}]}
+{"key": "math500-test/algebra/1004.json", "answer": "4", "samples": [{"ok": true, "ntok": 961, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/1761.json", "answer": "\\frac{3}{2}", "samples": [{"ok": true, "ntok": 963, "trunc": false, "pred": "\\frac{3}{2}"}]}
+{"key": "math500-test/prealgebra/1747.json", "answer": "1", "samples": [{"ok": true, "ntok": 975, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/prealgebra/1356.json", "answer": "\\frac{4}{9}", "samples": [{"ok": true, "ntok": 982, "trunc": false, "pred": "\\frac{4}{9}"}]}
+{"key": "math500-test/prealgebra/1388.json", "answer": "83", "samples": [{"ok": true, "ntok": 991, "trunc": false, "pred": "83"}]}
+{"key": "math500-test/prealgebra/572.json", "answer": "0.15", "samples": [{"ok": true, "ntok": 999, "trunc": false, "pred": "0.15"}]}
+{"key": "math500-test/prealgebra/1302.json", "answer": "11\\sqrt2", "samples": [{"ok": true, "ntok": 1001, "trunc": false, "pred": "11\\sqrt{2}"}]}
+{"key": "math500-test/intermediate_algebra/431.json", "answer": "(a+5)(b+2)", "samples": [{"ok": true, "ntok": 1051, "trunc": false, "pred": "(a + 5)(b + 2)"}]}
+{"key": "math500-test/algebra/769.json", "answer": "11", "samples": [{"ok": true, "ntok": 1072, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/prealgebra/307.json", "answer": "240", "samples": [{"ok": true, "ntok": 1078, "trunc": false, "pred": "240"}]}
+{"key": "math500-test/prealgebra/1247.json", "answer": "5", "samples": [{"ok": true, "ntok": 1080, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/geometry/248.json", "answer": "5", "samples": [{"ok": true, "ntok": 1094, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/counting_and_probability/23957.json", "answer": "210", "samples": [{"ok": true, "ntok": 1114, "trunc": false, "pred": "210"}]}
+{"key": "math500-test/algebra/2102.json", "answer": "56", "samples": [{"ok": true, "ntok": 1116, "trunc": false, "pred": "56"}]}
+{"key": "math500-test/algebra/2214.json", "answer": "4", "samples": [{"ok": true, "ntok": 1125, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/1272.json", "answer": "\\frac{13}{15}", "samples": [{"ok": true, "ntok": 1145, "trunc": false, "pred": "\\frac{13}{15}"}]}
+{"key": "math500-test/algebra/1519.json", "answer": "\\frac{\\sqrt{3}}{3}", "samples": [{"ok": true, "ntok": 1155, "trunc": false, "pred": "\\dfrac{\\sqrt{3}}{3}"}]}
+{"key": "math500-test/prealgebra/1113.json", "answer": "60", "samples": [{"ok": true, "ntok": 1156, "trunc": false, "pred": "60"}]}
+{"key": "math500-test/algebra/1787.json", "answer": "8", "samples": [{"ok": true, "ntok": 1156, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/prealgebra/1840.json", "answer": "78", "samples": [{"ok": true, "ntok": 1160, "trunc": false, "pred": "78"}]}
+{"key": "math500-test/algebra/2199.json", "answer": "7", "samples": [{"ok": true, "ntok": 1179, "trunc": false, "pred": "7"}]}
+{"key": "math500-test/prealgebra/1555.json", "answer": "5", "samples": [{"ok": true, "ntok": 1185, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/number_theory/572.json", "answer": "9", "samples": [{"ok": true, "ntok": 1249, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/precalculus/819.json", "answer": "\\text{(C)}", "samples": [{"ok": true, "ntok": 1268, "trunc": false, "pred": "C"}]}
+{"key": "math500-test/geometry/802.json", "answer": "12", "samples": [{"ok": true, "ntok": 1273, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/geometry/178.json", "answer": "2", "samples": [{"ok": true, "ntok": 1297, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/2157.json", "answer": "2", "samples": [{"ok": true, "ntok": 1299, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/prealgebra/2057.json", "answer": "90", "samples": [{"ok": true, "ntok": 1319, "trunc": false, "pred": "90"}]}
+{"key": "math500-test/precalculus/807.json", "answer": "\\left( 3, \\frac{\\pi}{2} \\right)", "samples": [{"ok": true, "ntok": 1386, "trunc": false, "pred": "(3, \\frac{\\pi}{2})"}]}
+{"key": "math500-test/geometry/456.json", "answer": "3", "samples": [{"ok": true, "ntok": 1402, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/prealgebra/951.json", "answer": "12", "samples": [{"ok": true, "ntok": 1406, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/algebra/2036.json", "answer": "3\\sqrt{13}", "samples": [{"ok": true, "ntok": 1413, "trunc": false, "pred": "3\\sqrt{13}"}]}
+{"key": "math500-test/intermediate_algebra/515.json", "answer": "\\frac43", "samples": [{"ok": true, "ntok": 1417, "trunc": false, "pred": "\\dfrac{4}{3}"}]}
+{"key": "math500-test/prealgebra/1807.json", "answer": "120", "samples": [{"ok": true, "ntok": 1418, "trunc": false, "pred": "120"}]}
+{"key": "math500-test/precalculus/441.json", "answer": "30^\\circ", "samples": [{"ok": true, "ntok": 1425, "trunc": false, "pred": "30"}]}
+{"key": "math500-test/algebra/1332.json", "answer": "9", "samples": [{"ok": true, "ntok": 1459, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/counting_and_probability/1060.json", "answer": "1260", "samples": [{"ok": true, "ntok": 1466, "trunc": false, "pred": "1260"}]}
+{"key": "math500-test/counting_and_probability/666.json", "answer": "225", "samples": [{"ok": true, "ntok": 1485, "trunc": false, "pred": "225"}]}
+{"key": "math500-test/number_theory/612.json", "answer": "2", "samples": [{"ok": true, "ntok": 1497, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/2584.json", "answer": "\\frac{14}{3}", "samples": [{"ok": true, "ntok": 1532, "trunc": false, "pred": "\\dfrac{14}{3}"}]}
+{"key": "math500-test/prealgebra/1804.json", "answer": "29", "samples": [{"ok": true, "ntok": 1534, "trunc": false, "pred": "29"}]}
+{"key": "math500-test/number_theory/521.json", "answer": "18", "samples": [{"ok": true, "ntok": 1541, "trunc": false, "pred": "18"}]}
+{"key": "math500-test/number_theory/1201.json", "answer": "1", "samples": [{"ok": true, "ntok": 1540, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/precalculus/452.json", "answer": "\\text{(E)}", "samples": [{"ok": true, "ntok": 1541, "trunc": false, "pred": "E"}]}
+{"key": "math500-test/precalculus/1105.json", "answer": "-\\frac{\\pi}{6}", "samples": [{"ok": true, "ntok": 1572, "trunc": false, "pred": "-\\frac{\\pi}{6}"}]}
+{"key": "math500-test/precalculus/541.json", "answer": "\\left( \\frac{3}{2}, -13 \\right)", "samples": [{"ok": true, "ntok": 1576, "trunc": false, "pred": "\\left( \\dfrac{3}{2}, -13 \\right)"}]}
+{"key": "math500-test/prealgebra/1558.json", "answer": "1.25", "samples": [{"ok": true, "ntok": 1580, "trunc": false, "pred": "1.25"}]}
+{"key": "math500-test/prealgebra/1622.json", "answer": "42", "samples": [{"ok": true, "ntok": 1612, "trunc": false, "pred": "42"}]}
+{"key": "math500-test/algebra/1937.json", "answer": "1600", "samples": [{"ok": true, "ntok": 1620, "trunc": false, "pred": "1600"}]}
+{"key": "math500-test/precalculus/779.json", "answer": "-2 + 7i", "samples": [{"ok": true, "ntok": 1638, "trunc": false, "pred": "-2 + 7i"}]}
+{"key": "math500-test/counting_and_probability/1114.json", "answer": "\\frac{11}{36}", "samples": [{"ok": true, "ntok": 1649, "trunc": false, "pred": "\\dfrac{11}{36}"}]}
+{"key": "math500-test/algebra/2593.json", "answer": "8000", "samples": [{"ok": true, "ntok": 1663, "trunc": false, "pred": "8000"}]}
+{"key": "math500-test/number_theory/234.json", "answer": "16", "samples": [{"ok": true, "ntok": 1667, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/intermediate_algebra/337.json", "answer": "22", "samples": [{"ok": true, "ntok": 1674, "trunc": false, "pred": "22"}]}
+{"key": "math500-test/intermediate_algebra/1168.json", "answer": "16", "samples": [{"ok": true, "ntok": 1715, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/algebra/907.json", "answer": "2", "samples": [{"ok": true, "ntok": 1724, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/567.json", "answer": "1", "samples": [{"ok": true, "ntok": 1733, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/prealgebra/1436.json", "answer": "6", "samples": [{"ok": true, "ntok": 1743, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/algebra/2046.json", "answer": "x^3+3x-6", "samples": [{"ok": true, "ntok": 1770, "trunc": false, "pred": "x^3 + 3x - 6"}]}
+{"key": "math500-test/prealgebra/1233.json", "answer": "10", "samples": [{"ok": true, "ntok": 1810, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/algebra/2159.json", "answer": "11", "samples": [{"ok": true, "ntok": 1810, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/algebra/346.json", "answer": "7", "samples": [{"ok": true, "ntok": 900, "trunc": false, "pred": "7"}]}
+{"key": "math500-test/prealgebra/1961.json", "answer": "\\frac{16}{27}", "samples": [{"ok": true, "ntok": 1887, "trunc": false, "pred": "\\frac{16}{27}"}]}
+{"key": "math500-test/prealgebra/930.json", "answer": "12", "samples": [{"ok": true, "ntok": 1891, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/number_theory/864.json", "answer": "52_8", "samples": [{"ok": true, "ntok": 1902, "trunc": false, "pred": "52"}]}
+{"key": "math500-test/algebra/305.json", "answer": "5", "samples": [{"ok": true, "ntok": 1903, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/algebra/621.json", "answer": "3.21", "samples": [{"ok": true, "ntok": 1916, "trunc": false, "pred": "3.21"}]}
+{"key": "math500-test/algebra/2193.json", "answer": "x=5", "samples": [{"ok": true, "ntok": 1947, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/algebra/351.json", "answer": "2", "samples": [{"ok": true, "ntok": 1947, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/1035.json", "answer": "3", "samples": [{"ok": true, "ntok": 2000, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/algebra/2570.json", "answer": "2107", "samples": [{"ok": true, "ntok": 2015, "trunc": false, "pred": "2107"}]}
+{"key": "math500-test/number_theory/45.json", "answer": "23", "samples": [{"ok": true, "ntok": 2029, "trunc": false, "pred": "23"}]}
+{"key": "math500-test/algebra/873.json", "answer": "33", "samples": [{"ok": true, "ntok": 2047, "trunc": false, "pred": "33"}]}
+{"key": "math500-test/counting_and_probability/508.json", "answer": "10,\\!080", "samples": [{"ok": true, "ntok": 2102, "trunc": false, "pred": "10080"}]}
+{"key": "math500-test/counting_and_probability/51.json", "answer": "\\frac{13}{18}", "samples": [{"ok": true, "ntok": 2117, "trunc": false, "pred": "\\dfrac{13}{18}"}]}
+{"key": "math500-test/algebra/2023.json", "answer": "1", "samples": [{"ok": true, "ntok": 2121, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/geometry/473.json", "answer": "864 \\mbox{ inches}^2", "samples": [{"ok": true, "ntok": 1505, "trunc": false, "pred": "864"}]}
+{"key": "math500-test/intermediate_algebra/1126.json", "answer": "16", "samples": [{"ok": true, "ntok": 2179, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/intermediate_algebra/134.json", "answer": "-50", "samples": [{"ok": true, "ntok": 2184, "trunc": false, "pred": "-50"}]}
+{"key": "math500-test/prealgebra/1908.json", "answer": "3", "samples": [{"ok": true, "ntok": 2198, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/prealgebra/105.json", "answer": "\\text{east}", "samples": [{"ok": true, "ntok": 2232, "trunc": false, "pred": "east"}]}
+{"key": "math500-test/prealgebra/1742.json", "answer": "\\dfrac{33}{100}", "samples": [{"ok": true, "ntok": 1395, "trunc": false, "pred": "\\frac{33}{100}"}]}
+{"key": "math500-test/algebra/187.json", "answer": "3", "samples": [{"ok": true, "ntok": 2240, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/algebra/722.json", "answer": "9901", "samples": [{"ok": true, "ntok": 2262, "trunc": false, "pred": "9901"}]}
+{"key": "math500-test/intermediate_algebra/149.json", "answer": "22", "samples": [{"ok": true, "ntok": 1533, "trunc": false, "pred": "22"}]}
+{"key": "math500-test/algebra/694.json", "answer": "16", "samples": [{"ok": true, "ntok": 1636, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/algebra/2551.json", "answer": "10", "samples": [{"ok": true, "ntok": 1493, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/prealgebra/993.json", "answer": "1250", "samples": [{"ok": true, "ntok": 1415, "trunc": false, "pred": "1250"}]}
+{"key": "math500-test/algebra/425.json", "answer": "-128", "samples": [{"ok": true, "ntok": 856, "trunc": false, "pred": "-128"}]}
+{"key": "math500-test/algebra/1265.json", "answer": "\\frac{3}{2}", "samples": [{"ok": true, "ntok": 2439, "trunc": false, "pred": "\\dfrac{3}{2}"}]}
+{"key": "math500-test/algebra/975.json", "answer": "-4", "samples": [{"ok": true, "ntok": 2451, "trunc": false, "pred": "-4"}]}
+{"key": "math500-test/prealgebra/1834.json", "answer": "\\sqrt{53}", "samples": [{"ok": true, "ntok": 1486, "trunc": false, "pred": "\\sqrt{53}"}]}
+{"key": "math500-test/number_theory/466.json", "answer": "1", "samples": [{"ok": true, "ntok": 1624, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/precalculus/580.json", "answer": "120^\\circ", "samples": [{"ok": true, "ntok": 1711, "trunc": false, "pred": "120"}]}
+{"key": "math500-test/number_theory/914.json", "answer": "9", "samples": [{"ok": true, "ntok": 2555, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/counting_and_probability/913.json", "answer": "6", "samples": [{"ok": true, "ntok": 1702, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/geometry/483.json", "answer": "15", "samples": [{"ok": true, "ntok": 1741, "trunc": false, "pred": "15"}]}
+{"key": "math500-test/prealgebra/1995.json", "answer": "\\frac{8}{21}", "samples": [{"ok": true, "ntok": 2003, "trunc": false, "pred": "\\frac{8}{21}"}]}
+{"key": "math500-test/counting_and_probability/377.json", "answer": "\\frac{448}{15625}", "samples": [{"ok": true, "ntok": 2587, "trunc": false, "pred": "\\dfrac{448}{15625}"}]}
+{"key": "math500-test/algebra/893.json", "answer": "-1", "samples": [{"ok": true, "ntok": 2622, "trunc": false, "pred": "-1"}]}
+{"key": "math500-test/precalculus/477.json", "answer": "3 \\sqrt{5}", "samples": [{"ok": true, "ntok": 2630, "trunc": false, "pred": "3\\sqrt{5}"}]}
+{"key": "math500-test/algebra/1936.json", "answer": "-1", "samples": [{"ok": true, "ntok": 993, "trunc": false, "pred": "-1"}]}
+{"key": "math500-test/number_theory/46.json", "answer": "40_9", "samples": [{"ok": true, "ntok": 2657, "trunc": false, "pred": "40"}]}
+{"key": "math500-test/intermediate_algebra/1714.json", "answer": "(5,\\infty)", "samples": [{"ok": true, "ntok": 1133, "trunc": false, "pred": "(5, \\infty)"}]}
+{"key": "math500-test/prealgebra/1973.json", "answer": "4", "samples": [{"ok": true, "ntok": 959, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/algebra/1275.json", "answer": "\\frac{\\sqrt{3}}{3}", "samples": [{"ok": true, "ntok": 2693, "trunc": false, "pred": "\\dfrac{\\sqrt{3}}{3}"}]}
+{"key": "math500-test/number_theory/156.json", "answer": "13", "samples": [{"ok": true, "ntok": 2750, "trunc": false, "pred": "13"}]}
+{"key": "math500-test/intermediate_algebra/623.json", "answer": "0", "samples": [{"ok": true, "ntok": 2763, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/geometry/353.json", "answer": "\\sqrt{5}", "samples": [{"ok": true, "ntok": 2785, "trunc": false, "pred": "\\sqrt{5}"}]}
+{"key": "math500-test/prealgebra/1686.json", "answer": "4", "samples": [{"ok": true, "ntok": 2838, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/precalculus/24313.json", "answer": "\\cot x", "samples": [{"ok": true, "ntok": 2849, "trunc": false, "pred": "\\cot x"}]}
+{"key": "math500-test/precalculus/1303.json", "answer": "\\sqrt{51}", "samples": [{"ok": true, "ntok": 2880, "trunc": false, "pred": "\\sqrt{51}"}]}
+{"key": "math500-test/counting_and_probability/803.json", "answer": "\\frac{1}{4}", "samples": [{"ok": true, "ntok": 2885, "trunc": false, "pred": "\\dfrac{1}{4}"}]}
+{"key": "math500-test/prealgebra/1423.json", "answer": "12\\pi", "samples": [{"ok": true, "ntok": 1354, "trunc": false, "pred": "12\\pi"}]}
+{"key": "math500-test/prealgebra/1317.json", "answer": "4", "samples": [{"ok": true, "ntok": 2104, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/954.json", "answer": "10", "samples": [{"ok": true, "ntok": 1313, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/number_theory/691.json", "answer": "255", "samples": [{"ok": true, "ntok": 1951, "trunc": false, "pred": "255"}]}
+{"key": "math500-test/number_theory/978.json", "answer": "7", "samples": [{"ok": true, "ntok": 3021, "trunc": false, "pred": "7"}]}
+{"key": "math500-test/prealgebra/1238.json", "answer": "2", "samples": [{"ok": true, "ntok": 1049, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/2253.json", "answer": "\\frac{3\\sqrt{3}}{4}", "samples": [{"ok": true, "ntok": 3078, "trunc": false, "pred": "\\dfrac{3\\sqrt{3}}{4}"}]}
+{"key": "math500-test/algebra/2486.json", "answer": "\\left(\\frac{3}{5},\\frac{8}{3}\\right]", "samples": [{"ok": true, "ntok": 1969, "trunc": false, "pred": "\\left( \\dfrac{3}{5}, \\dfrac{8}{3} \\right]"}]}
+{"key": "math500-test/algebra/2592.json", "answer": "26000", "samples": [{"ok": true, "ntok": 1270, "trunc": false, "pred": "26000"}]}
+{"key": "math500-test/algebra/2257.json", "answer": "\\frac9{19}", "samples": [{"ok": true, "ntok": 1776, "trunc": false, "pred": "\\dfrac{9}{19}"}]}
+{"key": "math500-test/prealgebra/153.json", "answer": "\\frac 59", "samples": [{"ok": true, "ntok": 3199, "trunc": false, "pred": "\\dfrac{5}{9}"}]}
+{"key": "math500-test/geometry/967.json", "answer": "72", "samples": [{"ok": true, "ntok": 3215, "trunc": false, "pred": "72"}]}
+{"key": "math500-test/algebra/1457.json", "answer": "-120", "samples": [{"ok": true, "ntok": 1339, "trunc": false, "pred": "-120"}]}
+{"key": "math500-test/prealgebra/1251.json", "answer": "8", "samples": [{"ok": true, "ntok": 3226, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/prealgebra/1655.json", "answer": "\\dfrac{17}{50}", "samples": [{"ok": true, "ntok": 3252, "trunc": false, "pred": "\\frac{17}{50}"}]}
+{"key": "math500-test/geometry/73.json", "answer": "4", "samples": [{"ok": true, "ntok": 1586, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/2086.json", "answer": "40", "samples": [{"ok": true, "ntok": 3308, "trunc": false, "pred": "40"}]}
+{"key": "math500-test/geometry/627.json", "answer": "17", "samples": [{"ok": true, "ntok": 3396, "trunc": false, "pred": "17"}]}
+{"key": "math500-test/algebra/1934.json", "answer": "13", "samples": [{"ok": true, "ntok": 3404, "trunc": false, "pred": "13"}]}
+{"key": "math500-test/counting_and_probability/119.json", "answer": "-125", "samples": [{"ok": true, "ntok": 3443, "trunc": false, "pred": "-125"}]}
+{"key": "math500-test/algebra/251.json", "answer": "2", "samples": [{"ok": true, "ntok": 1016, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/1303.json", "answer": "4", "samples": [{"ok": true, "ntok": 838, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/number_theory/847.json", "answer": "4210_{5}", "samples": [{"ok": true, "ntok": 3485, "trunc": false, "pred": "4210"}]}
+{"key": "math500-test/algebra/2232.json", "answer": "-3", "samples": [{"ok": true, "ntok": 3509, "trunc": false, "pred": "-3"}]}
+{"key": "math500-test/number_theory/737.json", "answer": "284", "samples": [{"ok": true, "ntok": 3560, "trunc": false, "pred": "284"}]}
+{"key": "math500-test/algebra/858.json", "answer": "-2", "samples": [{"ok": true, "ntok": 1613, "trunc": false, "pred": "-2"}]}
+{"key": "math500-test/algebra/524.json", "answer": "4005", "samples": [{"ok": true, "ntok": 2798, "trunc": false, "pred": "4005"}]}
+{"key": "math500-test/algebra/1199.json", "answer": "1", "samples": [{"ok": true, "ntok": 1110, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/precalculus/1289.json", "answer": "-41", "samples": [{"ok": true, "ntok": 1086, "trunc": false, "pred": "-41"}]}
+{"key": "math500-test/counting_and_probability/737.json", "answer": "58,500", "samples": [{"ok": true, "ntok": 1664, "trunc": false, "pred": "58500"}]}
+{"key": "math500-test/counting_and_probability/71.json", "answer": "3", "samples": [{"ok": true, "ntok": 3781, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/geometry/106.json", "answer": "31", "samples": [{"ok": true, "ntok": 1250, "trunc": false, "pred": "31"}]}
+{"key": "math500-test/number_theory/686.json", "answer": "4", "samples": [{"ok": true, "ntok": 1662, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/counting_and_probability/116.json", "answer": "4495", "samples": [{"ok": true, "ntok": 1735, "trunc": false, "pred": "4495"}]}
+{"key": "math500-test/prealgebra/1787.json", "answer": "1", "samples": [{"ok": true, "ntok": 2838, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/intermediate_algebra/1572.json", "answer": "5", "samples": [{"ok": true, "ntok": 1929, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/counting_and_probability/14.json", "answer": "\\frac14", "samples": [{"ok": true, "ntok": 1544, "trunc": false, "pred": "\\dfrac{1}{4}"}]}
+{"key": "math500-test/algebra/634.json", "answer": "4", "samples": [{"ok": true, "ntok": 2826, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/1298.json", "answer": "15x - 80", "samples": [{"ok": true, "ntok": 1104, "trunc": false, "pred": "15x - 80"}]}
+{"key": "math500-test/algebra/1349.json", "answer": "\\text{Evelyn}", "samples": [{"ok": true, "ntok": 3994, "trunc": false, "pred": "\\text{Evelyn}"}]}
+{"key": "math500-test/algebra/1529.json", "answer": "1", "samples": [{"ok": true, "ntok": 1970, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/number_theory/368.json", "answer": "4343_6", "samples": [{"ok": true, "ntok": 2123, "trunc": false, "pred": "4343"}]}
+{"key": "math500-test/algebra/849.json", "answer": "18", "samples": [{"ok": true, "ntok": 1167, "trunc": false, "pred": "18"}]}
+{"key": "math500-test/algebra/1547.json", "answer": "6r^2-4r-24", "samples": [{"ok": true, "ntok": 2011, "trunc": false, "pred": "6r^2 - 4r - 24"}]}
+{"key": "math500-test/geometry/347.json", "answer": "76^\\circ", "samples": [{"ok": true, "ntok": 3337, "trunc": false, "pred": "76"}]}
+{"key": "math500-test/algebra/841.json", "answer": "350", "samples": [{"ok": true, "ntok": 4176, "trunc": false, "pred": "350"}]}
+{"key": "math500-test/prealgebra/1297.json", "answer": "9", "samples": [{"ok": true, "ntok": 4178, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/geometry/254.json", "answer": "3", "samples": [{"ok": true, "ntok": 4238, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/precalculus/695.json", "answer": "(-\\infty, 0]", "samples": [{"ok": true, "ntok": 2943, "trunc": false, "pred": "(-\\infty, 0]"}]}
+{"key": "math500-test/prealgebra/977.json", "answer": "23", "samples": [{"ok": true, "ntok": 1157, "trunc": false, "pred": "23"}]}
+{"key": "math500-test/counting_and_probability/761.json", "answer": "3", "samples": [{"ok": true, "ntok": 992, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/prealgebra/1730.json", "answer": "6", "samples": [{"ok": true, "ntok": 2503, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/number_theory/132.json", "answer": "0", "samples": [{"ok": true, "ntok": 954, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/algebra/101.json", "answer": "x \\in [-2,7]", "samples": [{"ok": true, "ntok": 1584, "trunc": false, "pred": "[-2, 7]"}]}
+{"key": "math500-test/algebra/518.json", "answer": "\\frac 34", "samples": [{"ok": true, "ntok": 1304, "trunc": false, "pred": "\\frac{3}{4}"}]}
+{"key": "math500-test/intermediate_algebra/446.json", "answer": "9", "samples": [{"ok": true, "ntok": 3060, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/counting_and_probability/216.json", "answer": "1940", "samples": [{"ok": true, "ntok": 2745, "trunc": false, "pred": "1940"}]}
+{"key": "math500-test/prealgebra/1784.json", "answer": "326.5", "samples": [{"ok": true, "ntok": 1280, "trunc": false, "pred": "326.5"}]}
+{"key": "math500-test/algebra/2680.json", "answer": "5r^5", "samples": [{"ok": true, "ntok": 844, "trunc": false, "pred": "5r^5"}]}
+{"key": "math500-test/prealgebra/1512.json", "answer": "7\\pi", "samples": [{"ok": true, "ntok": 3594, "trunc": false, "pred": "7\\pi"}]}
+{"key": "math500-test/number_theory/1055.json", "answer": "203", "samples": [{"ok": true, "ntok": 4607, "trunc": false, "pred": "203"}]}
+{"key": "math500-test/algebra/2264.json", "answer": "1+2i", "samples": [{"ok": true, "ntok": 2012, "trunc": false, "pred": "1 + 2i"}]}
+{"key": "math500-test/algebra/1072.json", "answer": "\\frac{243}{625}", "samples": [{"ok": true, "ntok": 4662, "trunc": false, "pred": "\\dfrac{243}{625}"}]}
+{"key": "math500-test/prealgebra/2066.json", "answer": "22", "samples": [{"ok": true, "ntok": 1783, "trunc": false, "pred": "22"}]}
+{"key": "math500-test/algebra/1960.json", "answer": "9", "samples": [{"ok": true, "ntok": 1263, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/intermediate_algebra/1898.json", "answer": "-5", "samples": [{"ok": true, "ntok": 4751, "trunc": false, "pred": "-5"}]}
+{"key": "math500-test/prealgebra/2019.json", "answer": "4.5", "samples": [{"ok": true, "ntok": 665, "trunc": false, "pred": "4.5"}]}
+{"key": "math500-test/algebra/1282.json", "answer": "11", "samples": [{"ok": true, "ntok": 3829, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/number_theory/931.json", "answer": "49", "samples": [{"ok": true, "ntok": 4844, "trunc": false, "pred": "49"}]}
+{"key": "math500-test/intermediate_algebra/1555.json", "answer": "12", "samples": [{"ok": true, "ntok": 4855, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/precalculus/34.json", "answer": "-4", "samples": [{"ok": true, "ntok": 4908, "trunc": false, "pred": "-4"}]}
+{"key": "math500-test/number_theory/1065.json", "answer": "17", "samples": [{"ok": true, "ntok": 5031, "trunc": false, "pred": "17"}]}
+{"key": "math500-test/precalculus/263.json", "answer": "\\begin{pmatrix} -2 \\\\ -14 \\\\ -7 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 5085, "trunc": false, "pred": "\\begin{pmatrix} -2 \\\\ -14 \\\\ -7 \\end{pmatrix}"}]}
+{"key": "math500-test/prealgebra/1044.json", "answer": "5.4 \\text{ cents}", "samples": [{"ok": true, "ntok": 3701, "trunc": false, "pred": "5.4"}]}
+{"key": "math500-test/intermediate_algebra/591.json", "answer": "24", "samples": [{"ok": true, "ntok": 5121, "trunc": false, "pred": "24"}]}
+{"key": "math500-test/algebra/246.json", "answer": "8", "samples": [{"ok": true, "ntok": 5123, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/algebra/1031.json", "answer": "\\frac{11}{2}", "samples": [{"ok": true, "ntok": 2210, "trunc": false, "pred": "\\dfrac{11}{2}"}]}
+{"key": "math500-test/algebra/1837.json", "answer": "5", "samples": [{"ok": true, "ntok": 5168, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/algebra/114.json", "answer": "4", "samples": [{"ok": true, "ntok": 2042, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/algebra/2735.json", "answer": "\\frac{11+9a}{20}", "samples": [{"ok": true, "ntok": 3692, "trunc": false, "pred": "\\dfrac{9a + 11}{20}"}]}
+{"key": "math500-test/algebra/170.json", "answer": "11", "samples": [{"ok": true, "ntok": 2422, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/algebra/1338.json", "answer": "66", "samples": [{"ok": true, "ntok": 3227, "trunc": false, "pred": "66"}]}
+{"key": "math500-test/intermediate_algebra/1123.json", "answer": "\\frac{10}{11}", "samples": [{"ok": true, "ntok": 5330, "trunc": false, "pred": "\\dfrac{10}{11}"}]}
+{"key": "math500-test/algebra/661.json", "answer": "36", "samples": [{"ok": true, "ntok": 5336, "trunc": false, "pred": "36"}]}
+{"key": "math500-test/prealgebra/1743.json", "answer": "3", "samples": [{"ok": true, "ntok": 2750, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/precalculus/990.json", "answer": "6 - 5i", "samples": [{"ok": true, "ntok": 5447, "trunc": false, "pred": "6 - 5i"}]}
+{"key": "math500-test/counting_and_probability/1014.json", "answer": "480", "samples": [{"ok": true, "ntok": 3297, "trunc": false, "pred": "480"}]}
+{"key": "math500-test/geometry/221.json", "answer": "30", "samples": [{"ok": true, "ntok": 5603, "trunc": false, "pred": "30"}]}
+{"key": "math500-test/number_theory/357.json", "answer": "21", "samples": [{"ok": true, "ntok": 5623, "trunc": false, "pred": "21"}]}
+{"key": "math500-test/geometry/1108.json", "answer": "(2,4)", "samples": [{"ok": true, "ntok": 4090, "trunc": false, "pred": "(2,4)"}]}
+{"key": "math500-test/algebra/2626.json", "answer": "\\$32,\\!348", "samples": [{"ok": true, "ntok": 5687, "trunc": false, "pred": "32348"}]}
+{"key": "math500-test/intermediate_algebra/207.json", "answer": "-1", "samples": [{"ok": true, "ntok": 5710, "trunc": false, "pred": "-1"}]}
+{"key": "math500-test/algebra/1143.json", "answer": "17", "samples": [{"ok": true, "ntok": 5726, "trunc": false, "pred": "17"}]}
+{"key": "math500-test/counting_and_probability/339.json", "answer": "12", "samples": [{"ok": true, "ntok": 4493, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/algebra/2064.json", "answer": "81", "samples": [{"ok": true, "ntok": 5823, "trunc": false, "pred": "81"}]}
+{"key": "math500-test/algebra/291.json", "answer": "\\frac{2}{3}", "samples": [{"ok": true, "ntok": 5887, "trunc": false, "pred": "\\dfrac{2}{3}"}]}
+{"key": "math500-test/number_theory/533.json", "answer": "1030", "samples": [{"ok": true, "ntok": 5057, "trunc": false, "pred": "1030"}]}
+{"key": "math500-test/intermediate_algebra/860.json", "answer": "\\text{ellipse}", "samples": [{"ok": true, "ntok": 3679, "trunc": false, "pred": "\\text{ellipse}"}]}
+{"key": "math500-test/number_theory/515.json", "answer": "27", "samples": [{"ok": true, "ntok": 6042, "trunc": false, "pred": "27"}]}
+{"key": "math500-test/number_theory/1257.json", "answer": "204_5", "samples": [{"ok": true, "ntok": 6065, "trunc": false, "pred": "204"}]}
+{"key": "math500-test/number_theory/634.json", "answer": "333", "samples": [{"ok": true, "ntok": 5275, "trunc": false, "pred": "333"}]}
+{"key": "math500-test/algebra/276.json", "answer": "12", "samples": [{"ok": true, "ntok": 4623, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/algebra/2427.json", "answer": "10", "samples": [{"ok": true, "ntok": 6169, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/intermediate_algebra/428.json", "answer": "3, 5, 7", "samples": [{"ok": true, "ntok": 6182, "trunc": false, "pred": "3, 5, 7"}]}
+{"key": "math500-test/algebra/972.json", "answer": "\\frac{11}{2}", "samples": [{"ok": true, "ntok": 6250, "trunc": false, "pred": "\\dfrac{11}{2}"}]}
+{"key": "math500-test/algebra/1842.json", "answer": "49", "samples": [{"ok": true, "ntok": 4772, "trunc": false, "pred": "49"}]}
+{"key": "math500-test/counting_and_probability/1009.json", "answer": "28", "samples": [{"ok": true, "ntok": 6275, "trunc": false, "pred": "28"}]}
+{"key": "math500-test/algebra/529.json", "answer": "81", "samples": [{"ok": true, "ntok": 4051, "trunc": false, "pred": "81"}]}
+{"key": "math500-test/intermediate_algebra/47.json", "answer": "(-2,1)", "samples": [{"ok": true, "ntok": 6476, "trunc": false, "pred": "(-2, 1)"}]}
+{"key": "math500-test/number_theory/1172.json", "answer": "103", "samples": [{"ok": true, "ntok": 5232, "trunc": false, "pred": "103"}]}
+{"key": "math500-test/number_theory/1287.json", "answer": "8", "samples": [{"ok": true, "ntok": 5457, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/precalculus/1300.json", "answer": "\\begin{pmatrix} -1/3 \\\\ 2/3 \\\\ 5/3 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 6566, "trunc": false, "pred": "\\begin{pmatrix} -\\dfrac{1}{3} \\\\ \\dfrac{2}{3} \\\\ \\dfrac{5}{3} \\end{pmatrix}"}]}
+{"key": "math500-test/intermediate_algebra/1217.json", "answer": "x^5 - x^4 + x^3 - x^2 + x - 1", "samples": [{"ok": true, "ntok": 6741, "trunc": false, "pred": "x^5 - x^4 + x^3 - x^2 + x - 1"}]}
+{"key": "math500-test/intermediate_algebra/1837.json", "answer": "34", "samples": [{"ok": true, "ntok": 6749, "trunc": false, "pred": "34"}]}
+{"key": "math500-test/number_theory/149.json", "answer": "66", "samples": [{"ok": true, "ntok": 6849, "trunc": false, "pred": "66"}]}
+{"key": "math500-test/precalculus/675.json", "answer": "4", "samples": [{"ok": true, "ntok": 6885, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/algebra/1078.json", "answer": "(-\\sqrt{3}, \\sqrt{3})", "samples": [{"ok": true, "ntok": 4745, "trunc": false, "pred": "(-\\sqrt{3}, \\sqrt{3})"}]}
+{"key": "math500-test/precalculus/659.json", "answer": "5x - 7y + 11z + 4 = 0", "samples": [{"ok": true, "ntok": 7088, "trunc": false, "pred": "5x - 7y + 11z + 4 = 0"}]}
+{"key": "math500-test/precalculus/920.json", "answer": "\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 7122, "trunc": false, "pred": "\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}"}]}
+{"key": "math500-test/algebra/2058.json", "answer": "13", "samples": [{"ok": true, "ntok": 7139, "trunc": false, "pred": "13"}]}
+{"key": "math500-test/precalculus/1313.json", "answer": "46", "samples": [{"ok": true, "ntok": 7343, "trunc": false, "pred": "46"}]}
+{"key": "math500-test/number_theory/89.json", "answer": "900", "samples": [{"ok": true, "ntok": 7409, "trunc": false, "pred": "900"}]}
+{"key": "math500-test/number_theory/627.json", "answer": "3", "samples": [{"ok": true, "ntok": 7426, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/precalculus/697.json", "answer": "-\\sqrt{3}", "samples": [{"ok": true, "ntok": 7608, "trunc": false, "pred": "-\\sqrt{3}"}]}
+{"key": "math500-test/precalculus/986.json", "answer": "144", "samples": [{"ok": true, "ntok": 7703, "trunc": false, "pred": "144"}]}
+{"key": "math500-test/intermediate_algebra/986.json", "answer": "\\frac{16}{5}", "samples": [{"ok": true, "ntok": 7760, "trunc": false, "pred": "\\dfrac{16}{5}"}]}
+{"key": "math500-test/algebra/2517.json", "answer": "-\\frac{35}{9}", "samples": [{"ok": true, "ntok": 7770, "trunc": false, "pred": "-\\dfrac{35}{9}"}]}
+{"key": "math500-test/intermediate_algebra/991.json", "answer": "3", "samples": [{"ok": true, "ntok": 7935, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/intermediate_algebra/1388.json", "answer": "1,-2", "samples": [{"ok": true, "ntok": 8047, "trunc": false, "pred": "-2,1"}]}
+{"key": "math500-test/intermediate_algebra/2046.json", "answer": "2", "samples": [{"ok": true, "ntok": 8046, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/intermediate_algebra/279.json", "answer": "10", "samples": [{"ok": true, "ntok": 8265, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/geometry/1097.json", "answer": "63", "samples": [{"ok": true, "ntok": 6973, "trunc": false, "pred": "63"}]}
+{"key": "math500-test/algebra/1578.json", "answer": "10", "samples": [{"ok": true, "ntok": 8338, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/intermediate_algebra/1300.json", "answer": "16", "samples": [{"ok": true, "ntok": 7248, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/counting_and_probability/894.json", "answer": "540", "samples": [{"ok": true, "ntok": 8499, "trunc": false, "pred": "540"}]}
+{"key": "math500-test/precalculus/742.json", "answer": "\\frac{9}{100}", "samples": [{"ok": true, "ntok": 6863, "trunc": false, "pred": "\\dfrac{9}{100}"}]}
+{"key": "math500-test/intermediate_algebra/1210.json", "answer": "-13x+3", "samples": [{"ok": true, "ntok": 8594, "trunc": false, "pred": "-13x + 3"}]}
+{"key": "math500-test/counting_and_probability/25149.json", "answer": "63", "samples": [{"ok": true, "ntok": 7482, "trunc": false, "pred": "63"}]}
+{"key": "math500-test/number_theory/753.json", "answer": "13", "samples": [{"ok": true, "ntok": 8674, "trunc": false, "pred": "13"}]}
+{"key": "math500-test/intermediate_algebra/607.json", "answer": "13535", "samples": [{"ok": true, "ntok": 8692, "trunc": false, "pred": "13535"}]}
+{"key": "math500-test/intermediate_algebra/102.json", "answer": "2", "samples": [{"ok": true, "ntok": 8695, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/precalculus/927.json", "answer": "90^\\circ", "samples": [{"ok": true, "ntok": 8710, "trunc": false, "pred": "90"}]}
+{"key": "math500-test/precalculus/44.json", "answer": "120^\\circ", "samples": [{"ok": true, "ntok": 8772, "trunc": false, "pred": "120"}]}
+{"key": "math500-test/intermediate_algebra/2196.json", "answer": "\\frac{1}{4}", "samples": [{"ok": true, "ntok": 8968, "trunc": false, "pred": "\\dfrac{1}{4}"}]}
+{"key": "math500-test/algebra/509.json", "answer": "\\frac{13}{6}", "samples": [{"ok": true, "ntok": 7202, "trunc": false, "pred": "\\dfrac{13}{6}"}]}
+{"key": "math500-test/number_theory/203.json", "answer": "14", "samples": [{"ok": true, "ntok": 7824, "trunc": false, "pred": "14"}]}
+{"key": "math500-test/number_theory/598.json", "answer": ".0000672", "samples": [{"ok": true, "ntok": 9350, "trunc": false, "pred": "0.0000672"}]}
+{"key": "math500-test/geometry/1140.json", "answer": "\\frac{3840}{289}", "samples": [{"ok": true, "ntok": 9489, "trunc": false, "pred": "\\dfrac{3840}{289}"}]}
+{"key": "math500-test/algebra/1082.json", "answer": "23", "samples": [{"ok": true, "ntok": 9559, "trunc": false, "pred": "23"}]}
+{"key": "math500-test/intermediate_algebra/2152.json", "answer": "0", "samples": [{"ok": true, "ntok": 8031, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/precalculus/881.json", "answer": "\\begin{pmatrix} -18 \\\\ -49 \\\\ 96 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 8339, "trunc": false, "pred": "\\begin{pmatrix} -18 \\\\ -49 \\\\ 96 \\end{pmatrix}"}]}
+{"key": "math500-test/number_theory/838.json", "answer": "6", "samples": [{"ok": true, "ntok": 9901, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/number_theory/631.json", "answer": "36", "samples": [{"ok": true, "ntok": 8850, "trunc": false, "pred": "36"}]}
+{"key": "math500-test/algebra/686.json", "answer": "4", "samples": [{"ok": true, "ntok": 10017, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/intermediate_algebra/232.json", "answer": "81", "samples": [{"ok": true, "ntok": 10259, "trunc": false, "pred": "81"}]}
+{"key": "math500-test/number_theory/483.json", "answer": "3", "samples": [{"ok": true, "ntok": 7824, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/number_theory/516.json", "answer": "2516_8", "samples": [{"ok": true, "ntok": 10455, "trunc": false, "pred": "2516"}]}
+{"key": "math500-test/intermediate_algebra/1410.json", "answer": "\\frac65", "samples": [{"ok": true, "ntok": 10463, "trunc": false, "pred": "\\dfrac{6}{5}"}]}
+{"key": "math500-test/intermediate_algebra/1422.json", "answer": "4", "samples": [{"ok": true, "ntok": 10468, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/algebra/297.json", "answer": "1736", "samples": [{"ok": true, "ntok": 10474, "trunc": false, "pred": "1736"}]}
+{"key": "math500-test/precalculus/285.json", "answer": "6", "samples": [{"ok": true, "ntok": 10603, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/number_theory/911.json", "answer": "3", "samples": [{"ok": true, "ntok": 9115, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/precalculus/1056.json", "answer": "288 \\pi", "samples": [{"ok": false, "ntok": 10634, "trunc": false, "pred": "x^2 + y^2 + z^2 \\leq 36"}]}
+{"key": "math500-test/counting_and_probability/159.json", "answer": "28800", "samples": [{"ok": true, "ntok": 10693, "trunc": false, "pred": "28800"}]}
+{"key": "math500-test/algebra/733.json", "answer": "6", "samples": [{"ok": true, "ntok": 10704, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/intermediate_algebra/966.json", "answer": "16", "samples": [{"ok": true, "ntok": 10926, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/intermediate_algebra/662.json", "answer": "1 \\pm \\sqrt{19}", "samples": [{"ok": true, "ntok": 11085, "trunc": false, "pred": "1 - \\sqrt{19}, 1 + \\sqrt{19}"}]}
+{"key": "math500-test/number_theory/488.json", "answer": "58", "samples": [{"ok": true, "ntok": 9923, "trunc": false, "pred": "58"}]}
+{"key": "math500-test/algebra/791.json", "answer": "41", "samples": [{"ok": true, "ntok": 9611, "trunc": false, "pred": "41"}]}
+{"key": "math500-test/intermediate_algebra/582.json", "answer": "850", "samples": [{"ok": true, "ntok": 11184, "trunc": false, "pred": "850"}]}
+{"key": "math500-test/geometry/947.json", "answer": "-\\frac{24}{25}", "samples": [{"ok": true, "ntok": 9579, "trunc": false, "pred": "-\\dfrac{24}{25}"}]}
+{"key": "math500-test/intermediate_algebra/1063.json", "answer": "1+274i", "samples": [{"ok": true, "ntok": 11352, "trunc": false, "pred": "1 + 274i"}]}
+{"key": "math500-test/precalculus/1172.json", "answer": "7", "samples": [{"ok": true, "ntok": 10414, "trunc": false, "pred": "7"}]}
+{"key": "math500-test/intermediate_algebra/1000.json", "answer": "3", "samples": [{"ok": true, "ntok": 11575, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/intermediate_algebra/1566.json", "answer": "2k", "samples": [{"ok": true, "ntok": 8184, "trunc": false, "pred": "2k"}]}
+{"key": "math500-test/geometry/702.json", "answer": "160", "samples": [{"ok": true, "ntok": 11631, "trunc": false, "pred": "160"}]}
+{"key": "math500-test/counting_and_probability/525.json", "answer": "144", "samples": [{"ok": true, "ntok": 11825, "trunc": false, "pred": "144"}]}
+{"key": "math500-test/number_theory/109.json", "answer": "4", "samples": [{"ok": true, "ntok": 4783, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/intermediate_algebra/754.json", "answer": "\\text{(B)}", "samples": [{"ok": true, "ntok": 10787, "trunc": false, "pred": "B"}]}
+{"key": "math500-test/intermediate_algebra/1151.json", "answer": "1", "samples": [{"ok": true, "ntok": 12059, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/prealgebra/1865.json", "answer": "12", "samples": [{"ok": true, "ntok": 3180, "trunc": false, "pred": "12^{\\text{th}}"}]}
+{"key": "math500-test/intermediate_algebra/90.json", "answer": "898", "samples": [{"ok": true, "ntok": 11180, "trunc": false, "pred": "898"}]}
+{"key": "math500-test/intermediate_algebra/1354.json", "answer": "\\frac{1997}{2}", "samples": [{"ok": true, "ntok": 12374, "trunc": false, "pred": "\\dfrac{1997}{2}"}]}
+{"key": "math500-test/geometry/172.json", "answer": "8", "samples": [{"ok": true, "ntok": 12449, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/intermediate_algebra/1411.json", "answer": "440", "samples": [{"ok": true, "ntok": 11463, "trunc": false, "pred": "440"}]}
+{"key": "math500-test/geometry/538.json", "answer": "(8,-2)", "samples": [{"ok": true, "ntok": 4162, "trunc": false, "pred": "(8, -2)"}]}
+{"key": "math500-test/intermediate_algebra/1197.json", "answer": "\\frac{3}{56}", "samples": [{"ok": true, "ntok": 12633, "trunc": false, "pred": "\\dfrac{3}{56}"}]}
+{"key": "math500-test/intermediate_algebra/183.json", "answer": "(2,\\infty)", "samples": [{"ok": true, "ntok": 12686, "trunc": false, "pred": "(2, \\infty)"}]}
+{"key": "math500-test/intermediate_algebra/894.json", "answer": "2", "samples": [{"ok": true, "ntok": 12701, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/geometry/226.json", "answer": "180^\\circ", "samples": [{"ok": true, "ntok": 11850, "trunc": false, "pred": "180"}]}
+{"key": "math500-test/prealgebra/1227.json", "answer": "60", "samples": [{"ok": true, "ntok": 1600, "trunc": false, "pred": "60"}]}
+{"key": "math500-test/precalculus/190.json", "answer": "\\frac{9}{256}", "samples": [{"ok": true, "ntok": 12791, "trunc": false, "pred": "\\frac{9}{256}"}]}
+{"key": "math500-test/number_theory/183.json", "answer": "14", "samples": [{"ok": true, "ntok": 12813, "trunc": false, "pred": "14"}]}
+{"key": "math500-test/prealgebra/1572.json", "answer": "60", "samples": [{"ok": true, "ntok": 1888, "trunc": false, "pred": "60"}]}
+{"key": "math500-test/geometry/65.json", "answer": "30^\\circ", "samples": [{"ok": true, "ntok": 12865, "trunc": false, "pred": "30"}]}
+{"key": "math500-test/prealgebra/1353.json", "answer": "4", "samples": [{"ok": true, "ntok": 7051, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/intermediate_algebra/1247.json", "answer": "-256", "samples": [{"ok": true, "ntok": 12911, "trunc": false, "pred": "-256"}]}
+{"key": "math500-test/algebra/2391.json", "answer": "10", "samples": [{"ok": true, "ntok": 1587, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/prealgebra/874.json", "answer": "116", "samples": [{"ok": false, "ntok": 12948, "trunc": false, "pred": "154"}]}
+{"key": "math500-test/prealgebra/65.json", "answer": "6", "samples": [{"ok": true, "ntok": 1827, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/precalculus/1199.json", "answer": "\\pi", "samples": [{"ok": true, "ntok": 12983, "trunc": false, "pred": "\\pi"}]}
+{"key": "math500-test/algebra/2743.json", "answer": "29", "samples": [{"ok": true, "ntok": 1126, "trunc": false, "pred": "29"}]}
+{"key": "math500-test/algebra/892.json", "answer": "2", "samples": [{"ok": true, "ntok": 13023, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/counting_and_probability/230.json", "answer": "\\frac{2}{21}", "samples": [{"ok": true, "ntok": 13100, "trunc": false, "pred": "\\frac{2}{21}"}]}
+{"key": "math500-test/number_theory/427.json", "answer": "25", "samples": [{"ok": true, "ntok": 5035, "trunc": false, "pred": "25"}]}
+{"key": "math500-test/intermediate_algebra/117.json", "answer": "15", "samples": [{"ok": true, "ntok": 11554, "trunc": false, "pred": "15"}]}
+{"key": "math500-test/prealgebra/2037.json", "answer": "550", "samples": [{"ok": true, "ntok": 864, "trunc": false, "pred": "550"}]}
+{"key": "math500-test/precalculus/1201.json", "answer": "11", "samples": [{"ok": true, "ntok": 12122, "trunc": false, "pred": "11"}]}
+{"key": "math500-test/algebra/1339.json", "answer": "600", "samples": [{"ok": true, "ntok": 1676, "trunc": false, "pred": "600"}]}
+{"key": "math500-test/algebra/668.json", "answer": "45", "samples": [{"ok": true, "ntok": 1002, "trunc": false, "pred": "45"}]}
+{"key": "math500-test/precalculus/117.json", "answer": "30^\\circ", "samples": [{"ok": true, "ntok": 13502, "trunc": false, "pred": "30"}]}
+{"key": "math500-test/precalculus/989.json", "answer": "12", "samples": [{"ok": true, "ntok": 13527, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/algebra/776.json", "answer": "-2", "samples": [{"ok": true, "ntok": 2023, "trunc": false, "pred": "-2"}]}
+{"key": "math500-test/number_theory/342.json", "answer": "0", "samples": [{"ok": true, "ntok": 844, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/algebra/2789.json", "answer": "47", "samples": [{"ok": true, "ntok": 1089, "trunc": false, "pred": "47"}]}
+{"key": "math500-test/algebra/2080.json", "answer": "14", "samples": [{"ok": true, "ntok": 1350, "trunc": false, "pred": "14"}]}
+{"key": "math500-test/prealgebra/260.json", "answer": "36^\\circ", "samples": [{"ok": true, "ntok": 12690, "trunc": false, "pred": "36"}]}
+{"key": "math500-test/geometry/283.json", "answer": "8", "samples": [{"ok": true, "ntok": 13795, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/precalculus/96.json", "answer": "\\frac{7}{4}", "samples": [{"ok": true, "ntok": 7490, "trunc": false, "pred": "\\dfrac{7}{4}"}]}
+{"key": "math500-test/algebra/1425.json", "answer": "2", "samples": [{"ok": true, "ntok": 982, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/prealgebra/846.json", "answer": "84", "samples": [{"ok": true, "ntok": 986, "trunc": false, "pred": "84"}]}
+{"key": "math500-test/intermediate_algebra/1408.json", "answer": "-2", "samples": [{"ok": true, "ntok": 13822, "trunc": false, "pred": "-2"}]}
+{"key": "math500-test/intermediate_algebra/776.json", "answer": "3", "samples": [{"ok": true, "ntok": 11868, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/prealgebra/1203.json", "answer": "\\$36", "samples": [{"ok": true, "ntok": 1005, "trunc": false, "pred": "36"}]}
+{"key": "math500-test/number_theory/1032.json", "answer": "2220", "samples": [{"ok": true, "ntok": 13911, "trunc": false, "pred": "2220"}]}
+{"key": "math500-test/counting_and_probability/190.json", "answer": "6", "samples": [{"ok": true, "ntok": 1157, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/intermediate_algebra/690.json", "answer": "(1,-16,-4,43)", "samples": [{"ok": true, "ntok": 7177, "trunc": false, "pred": "(1, -16, -4, 43)"}]}
+{"key": "math500-test/prealgebra/996.json", "answer": "9", "samples": [{"ok": true, "ntok": 1435, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/prealgebra/1252.json", "answer": "200", "samples": [{"ok": true, "ntok": 1310, "trunc": false, "pred": "200"}]}
+{"key": "math500-test/algebra/1343.json", "answer": "256", "samples": [{"ok": true, "ntok": 1744, "trunc": false, "pred": "256"}]}
+{"key": "math500-test/algebra/2470.json", "answer": "137 \\frac{1}{2}", "samples": [{"ok": true, "ntok": 1359, "trunc": false, "pred": "137\\frac{1}{2}"}]}
+{"key": "math500-test/prealgebra/1640.json", "answer": "32", "samples": [{"ok": true, "ntok": 1995, "trunc": false, "pred": "32"}]}
+{"key": "math500-test/algebra/2176.json", "answer": "3", "samples": [{"ok": true, "ntok": 12545, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/intermediate_algebra/1994.json", "answer": "p - q", "samples": [{"ok": true, "ntok": 14306, "trunc": false, "pred": "p - q"}]}
+{"key": "math500-test/algebra/2476.json", "answer": "10", "samples": [{"ok": true, "ntok": 1587, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/number_theory/239.json", "answer": "2", "samples": [{"ok": true, "ntok": 1546, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/algebra/2043.json", "answer": "(-\\infty, 2) \\cup (3, \\infty)", "samples": [{"ok": true, "ntok": 2127, "trunc": false, "pred": "(-\\infty, 2) \\cup (3, \\infty)"}]}
+{"key": "math500-test/algebra/224.json", "answer": "8", "samples": [{"ok": true, "ntok": 1661, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/counting_and_probability/430.json", "answer": "\\frac{1}{3}", "samples": [{"ok": true, "ntok": 14497, "trunc": false, "pred": "\\frac{1}{3}"}]}
+{"key": "math500-test/counting_and_probability/765.json", "answer": "110", "samples": [{"ok": false, "ntok": 14639, "trunc": false, "pred": "115"}]}
+{"key": "math500-test/intermediate_algebra/1407.json", "answer": "6", "samples": [{"ok": true, "ntok": 8624, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/precalculus/1146.json", "answer": "\\frac{35}{64}", "samples": [{"ok": true, "ntok": 14712, "trunc": false, "pred": "\\dfrac{35}{64}"}]}
+{"key": "math500-test/algebra/1184.json", "answer": "129", "samples": [{"ok": true, "ntok": 13653, "trunc": false, "pred": "129"}]}
+{"key": "math500-test/intermediate_algebra/190.json", "answer": "2", "samples": [{"ok": true, "ntok": 12923, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/geometry/965.json", "answer": "28", "samples": [{"ok": true, "ntok": 13343, "trunc": false, "pred": "28"}]}
+{"key": "math500-test/geometry/547.json", "answer": "54", "samples": [{"ok": true, "ntok": 14912, "trunc": false, "pred": "54"}]}
+{"key": "math500-test/algebra/2430.json", "answer": "8", "samples": [{"ok": true, "ntok": 2354, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/precalculus/625.json", "answer": "\\begin{pmatrix} 16/49 \\\\ 48/49 \\\\ 24/49 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 3354, "trunc": false, "pred": "\\begin{pmatrix} \\dfrac{16}{49} \\\\ \\dfrac{48}{49} \\\\ \\dfrac{24}{49} \\end{pmatrix}"}]}
+{"key": "math500-test/intermediate_algebra/128.json", "answer": "\\text{even}", "samples": [{"ok": true, "ntok": 15117, "trunc": false, "pred": "even"}]}
+{"key": "math500-test/intermediate_algebra/362.json", "answer": "40", "samples": [{"ok": true, "ntok": 15148, "trunc": false, "pred": "40"}]}
+{"key": "math500-test/geometry/843.json", "answer": "6\\sqrt{2}", "samples": [{"ok": true, "ntok": 3328, "trunc": false, "pred": "6\\sqrt{2}"}]}
+{"key": "math500-test/geometry/183.json", "answer": "145^\\circ", "samples": [{"ok": true, "ntok": 15210, "trunc": false, "pred": "145"}]}
+{"key": "math500-test/algebra/1814.json", "answer": "143", "samples": [{"ok": true, "ntok": 2500, "trunc": false, "pred": "143"}]}
+{"key": "math500-test/intermediate_algebra/1992.json", "answer": "(0,9) \\cup (9,36)", "samples": [{"ok": true, "ntok": 6282, "trunc": false, "pred": "(0, 9) \\cup (9, 36)"}]}
+{"key": "math500-test/algebra/2700.json", "answer": "\\frac{3}{2}", "samples": [{"ok": true, "ntok": 15651, "trunc": false, "pred": "\\dfrac{3}{2}"}]}
+{"key": "math500-test/algebra/1796.json", "answer": "2\\sqrt{5}", "samples": [{"ok": true, "ntok": 4138, "trunc": false, "pred": "2\\sqrt{5}"}]}
+{"key": "math500-test/intermediate_algebra/752.json", "answer": "3", "samples": [{"ok": true, "ntok": 2934, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/algebra/435.json", "answer": "25", "samples": [{"ok": true, "ntok": 2985, "trunc": false, "pred": "25"}]}
+{"key": "math500-test/precalculus/1291.json", "answer": "1 - 12i", "samples": [{"ok": true, "ntok": 5105, "trunc": false, "pred": "1 - 12i"}]}
+{"key": "math500-test/geometry/795.json", "answer": "\\frac{\\sqrt{21}}{5}", "samples": [{"ok": true, "ntok": 5953, "trunc": false, "pred": "\\dfrac{\\sqrt{21}}{5}"}]}
+{"key": "math500-test/algebra/1553.json", "answer": "3", "samples": [{"ok": true, "ntok": 3613, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/counting_and_probability/282.json", "answer": "\\frac{1}{2}", "samples": [{"ok": true, "ntok": 16065, "trunc": false, "pred": "\\frac{1}{2}"}]}
+{"key": "math500-test/counting_and_probability/181.json", "answer": "19", "samples": [{"ok": true, "ntok": 16168, "trunc": false, "pred": "19"}]}
+{"key": "math500-test/intermediate_algebra/964.json", "answer": "1", "samples": [{"ok": true, "ntok": 16200, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/prealgebra/1128.json", "answer": "64", "samples": [{"ok": true, "ntok": 3354, "trunc": false, "pred": "64"}]}
+{"key": "math500-test/intermediate_algebra/101.json", "answer": "10", "samples": [{"ok": true, "ntok": 3486, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/precalculus/398.json", "answer": "\\begin{pmatrix} 1/5 \\\\ -18/5 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 5404, "trunc": false, "pred": "\\begin{pmatrix} \\dfrac{1}{5} \\\\ -\\dfrac{18}{5} \\end{pmatrix}"}]}
+{"key": "math500-test/intermediate_algebra/1232.json", "answer": "\\frac{5}{13}", "samples": [{"ok": true, "ntok": 3692, "trunc": false, "pred": "\\dfrac{5}{13}"}]}
+{"key": "math500-test/number_theory/417.json", "answer": "11,\\! 111,\\! 111,\\! 100", "samples": [{"ok": true, "ntok": 16573, "trunc": false, "pred": "11111111100"}]}
+{"key": "math500-test/number_theory/459.json", "answer": "\\frac{639}{40}", "samples": [{"ok": true, "ntok": 3908, "trunc": false, "pred": "\\dfrac{639}{40}"}]}
+{"key": "math500-test/intermediate_algebra/1405.json", "answer": "16 \\sqrt{3}", "samples": [{"ok": true, "ntok": 10056, "trunc": false, "pred": "16\\sqrt{3}"}]}
+{"key": "math500-test/algebra/853.json", "answer": "12", "samples": [{"ok": true, "ntok": 7015, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/intermediate_algebra/1544.json", "answer": "6", "samples": [{"ok": true, "ntok": 15697, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/intermediate_algebra/199.json", "answer": "x^8 + x^7 + x^6 + x^5 + x^4 + x^3 + x^2 + x + 1", "samples": [{"ok": true, "ntok": 4755, "trunc": false, "pred": "x^8 + x^7 + x^6 + x^5 + x^4 + x^3 + x^2 + x + 1"}]}
+{"key": "math500-test/number_theory/1000.json", "answer": "44", "samples": [{"ok": true, "ntok": 4506, "trunc": false, "pred": "44"}]}
+{"key": "math500-test/number_theory/769.json", "answer": "9", "samples": [{"ok": true, "ntok": 5856, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/prealgebra/1114.json", "answer": "15\\mbox{ cm}^2", "samples": [{"ok": true, "ntok": 4430, "trunc": false, "pred": "15"}]}
+{"key": "math500-test/prealgebra/1991.json", "answer": "\\text{Navin}", "samples": [{"ok": true, "ntok": 6959, "trunc": false, "pred": "Navin"}]}
+{"key": "math500-test/counting_and_probability/870.json", "answer": "\\frac{1}{3}", "samples": [{"ok": true, "ntok": 15831, "trunc": false, "pred": "\\frac{1}{3}"}]}
+{"key": "math500-test/algebra/2277.json", "answer": "0", "samples": [{"ok": true, "ntok": 7364, "trunc": false, "pred": "0"}]}
+{"key": "math500-test/precalculus/323.json", "answer": "y = 2x + 3", "samples": [{"ok": true, "ntok": 4744, "trunc": false, "pred": "y = 2x + 3"}]}
+{"key": "math500-test/intermediate_algebra/1014.json", "answer": "50", "samples": [{"ok": true, "ntok": 5624, "trunc": false, "pred": "50"}]}
+{"key": "math500-test/number_theory/255.json", "answer": "4", "samples": [{"ok": true, "ntok": 5310, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/prealgebra/1187.json", "answer": "21", "samples": [{"ok": true, "ntok": 10352, "trunc": false, "pred": "21"}]}
+{"key": "math500-test/precalculus/826.json", "answer": "\\frac{1}{16}", "samples": [{"ok": true, "ntok": 12870, "trunc": false, "pred": "\\dfrac{1}{16}"}]}
+{"key": "math500-test/precalculus/681.json", "answer": "\\frac{1}{8}", "samples": [{"ok": true, "ntok": 6459, "trunc": false, "pred": "\\dfrac{1}{8}"}]}
+{"key": "math500-test/intermediate_algebra/834.json", "answer": "9", "samples": [{"ok": true, "ntok": 5153, "trunc": false, "pred": "9"}]}
+{"key": "math500-test/intermediate_algebra/1166.json", "answer": "100", "samples": [{"ok": true, "ntok": 12426, "trunc": false, "pred": "100"}]}
+{"key": "math500-test/precalculus/356.json", "answer": "y = -2x", "samples": [{"ok": true, "ntok": 5188, "trunc": false, "pred": "y = -2x"}]}
+{"key": "math500-test/counting_and_probability/10.json", "answer": "4", "samples": [{"ok": true, "ntok": 5756, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/precalculus/145.json", "answer": "\\begin{pmatrix} -7 \\\\ 16 \\\\ 5 \\end{pmatrix}", "samples": [{"ok": true, "ntok": 6547, "trunc": false, "pred": "\\begin{pmatrix} -7 \\\\ 16 \\\\ 5 \\end{pmatrix}"}]}
+{"key": "math500-test/number_theory/410.json", "answer": ".35625", "samples": [{"ok": true, "ntok": 6032, "trunc": false, "pred": "0.35625"}]}
+{"key": "math500-test/algebra/2780.json", "answer": "\\$18.90", "samples": [{"ok": true, "ntok": 5430, "trunc": false, "pred": "18.90"}]}
+{"key": "math500-test/counting_and_probability/238.json", "answer": "10080", "samples": [{"ok": true, "ntok": 13749, "trunc": false, "pred": "10080"}]}
+{"key": "math500-test/number_theory/1128.json", "answer": "2", "samples": [{"ok": true, "ntok": 5913, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/number_theory/820.json", "answer": "8", "samples": [{"ok": true, "ntok": 11789, "trunc": false, "pred": "8"}]}
+{"key": "math500-test/intermediate_algebra/956.json", "answer": "(6,31,-1)", "samples": [{"ok": true, "ntok": 18827, "trunc": false, "pred": "(6, 31, -1)"}]}
+{"key": "math500-test/geometry/229.json", "answer": "16", "samples": [{"ok": true, "ntok": 18860, "trunc": false, "pred": "16"}]}
+{"key": "math500-test/number_theory/22.json", "answer": "2", "samples": [{"ok": true, "ntok": 6089, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/intermediate_algebra/1102.json", "answer": "-2,1", "samples": [{"ok": true, "ntok": 6301, "trunc": false, "pred": "-2,1"}]}
+{"key": "math500-test/counting_and_probability/134.json", "answer": "720", "samples": [{"ok": true, "ntok": 19146, "trunc": false, "pred": "720"}]}
+{"key": "math500-test/precalculus/1082.json", "answer": "\\frac{8}{15}", "samples": [{"ok": true, "ntok": 6305, "trunc": false, "pred": "\\dfrac{8}{15}"}]}
+{"key": "math500-test/geometry/615.json", "answer": "106^\\circ", "samples": [{"ok": true, "ntok": 6406, "trunc": false, "pred": "106"}]}
+{"key": "math500-test/prealgebra/1646.json", "answer": "80", "samples": [{"ok": false, "ntok": 19266, "trunc": false, "pred": "130"}]}
+{"key": "math500-test/prealgebra/805.json", "answer": "41", "samples": [{"ok": true, "ntok": 6778, "trunc": false, "pred": "41"}]}
+{"key": "math500-test/number_theory/679.json", "answer": "59", "samples": [{"ok": true, "ntok": 7297, "trunc": false, "pred": "59"}]}
+{"key": "math500-test/algebra/824.json", "answer": "12", "samples": [{"ok": true, "ntok": 7384, "trunc": false, "pred": "12"}]}
+{"key": "math500-test/number_theory/13.json", "answer": "64", "samples": [{"ok": true, "ntok": 7850, "trunc": false, "pred": "64"}]}
+{"key": "math500-test/prealgebra/378.json", "answer": "10", "samples": [{"ok": true, "ntok": 20553, "trunc": false, "pred": "10"}]}
+{"key": "math500-test/intermediate_algebra/1981.json", "answer": "(2,12) \\cup (12,102)", "samples": [{"ok": true, "ntok": 7713, "trunc": false, "pred": "(2, 12) \\cup (12, 102)"}]}
+{"key": "math500-test/geometry/465.json", "answer": "120", "samples": [{"ok": false, "ntok": 18966, "trunc": false, "pred": "150"}]}
+{"key": "math500-test/geometry/846.json", "answer": "90^\\circ", "samples": [{"ok": true, "ntok": 12802, "trunc": false, "pred": "90"}]}
+{"key": "math500-test/intermediate_algebra/121.json", "answer": "64", "samples": [{"ok": true, "ntok": 8793, "trunc": false, "pred": "64"}]}
+{"key": "math500-test/intermediate_algebra/1365.json", "answer": "15", "samples": [{"ok": true, "ntok": 7942, "trunc": false, "pred": "15"}]}
+{"key": "math500-test/intermediate_algebra/1791.json", "answer": "-\\frac{3}{8}", "samples": [{"ok": true, "ntok": 10482, "trunc": false, "pred": "-\\dfrac{3}{8}"}]}
+{"key": "math500-test/intermediate_algebra/960.json", "answer": "\\frac{17}{21}", "samples": [{"ok": true, "ntok": 19812, "trunc": false, "pred": "\\frac{17}{21}"}]}
+{"key": "math500-test/number_theory/72.json", "answer": "121", "samples": [{"ok": true, "ntok": 8182, "trunc": false, "pred": "121"}]}
+{"key": "math500-test/precalculus/1252.json", "answer": "1", "samples": [{"ok": true, "ntok": 8242, "trunc": false, "pred": "1"}]}
+{"key": "math500-test/prealgebra/465.json", "answer": "5", "samples": [{"ok": true, "ntok": 19845, "trunc": false, "pred": "5"}]}
+{"key": "math500-test/algebra/2779.json", "answer": "20", "samples": [{"ok": true, "ntok": 8621, "trunc": false, "pred": "20"}]}
+{"key": "math500-test/intermediate_algebra/1849.json", "answer": "501", "samples": [{"ok": true, "ntok": 21486, "trunc": false, "pred": "501"}]}
+{"key": "math500-test/number_theory/1090.json", "answer": "202", "samples": [{"ok": true, "ntok": 8711, "trunc": false, "pred": "202"}]}
+{"key": "math500-test/number_theory/1185.json", "answer": "6", "samples": [{"ok": true, "ntok": 12896, "trunc": false, "pred": "6"}]}
+{"key": "math500-test/number_theory/1002.json", "answer": "1440", "samples": [{"ok": true, "ntok": 10099, "trunc": false, "pred": "1440"}]}
+{"key": "math500-test/number_theory/928.json", "answer": "3", "samples": [{"ok": true, "ntok": 11243, "trunc": false, "pred": "3"}]}
+{"key": "math500-test/intermediate_algebra/345.json", "answer": "504", "samples": [{"ok": true, "ntok": 22191, "trunc": false, "pred": "504"}]}
+{"key": "math500-test/precalculus/499.json", "answer": "\\left[ \\frac{\\pi^2}{8}, \\frac{5 \\pi^2}{4} \\right]", "samples": [{"ok": true, "ntok": 10192, "trunc": false, "pred": "\\left[ \\dfrac{\\pi^2}{8}, \\dfrac{5\\pi^2}{4} \\right]"}]}
+{"key": "math500-test/intermediate_algebra/1462.json", "answer": "331", "samples": [{"ok": true, "ntok": 10208, "trunc": false, "pred": "331"}]}
+{"key": "math500-test/precalculus/768.json", "answer": "3 \\pm 2 \\sqrt{2}", "samples": [{"ok": false, "ntok": 21225, "trunc": false, "pred": "-3 - 2\\sqrt{2}, -3 + 2\\sqrt{2}, 3 - 2\\sqrt{2}, 3 + 2\\sqrt{2}"}]}
+{"key": "math500-test/counting_and_probability/1003.json", "answer": "29", "samples": [{"ok": true, "ntok": 9805, "trunc": false, "pred": "29"}]}
+{"key": "math500-test/counting_and_probability/199.json", "answer": "13", "samples": [{"ok": true, "ntok": 9924, "trunc": false, "pred": "13"}]}
+{"key": "math500-test/intermediate_algebra/1454.json", "answer": "70 \\sqrt{2}", "samples": [{"ok": true, "ntok": 22979, "trunc": false, "pred": "70\\sqrt{2}"}]}
+{"key": "math500-test/intermediate_algebra/1797.json", "answer": "2 \\sqrt{5}", "samples": [{"ok": true, "ntok": 11998, "trunc": false, "pred": "2\\sqrt{5}"}]}
+{"key": "math500-test/prealgebra/1139.json", "answer": "4", "samples": [{"ok": true, "ntok": 23131, "trunc": false, "pred": "4"}]}
+{"key": "math500-test/precalculus/902.json", "answer": "\\sqrt{66}", "samples": [{"ok": true, "ntok": 13235, "trunc": false, "pred": "\\sqrt{66}"}]}
+{"key": "math500-test/geometry/434.json", "answer": "28", "samples": [{"ok": true, "ntok": 23785, "trunc": false, "pred": "28"}]}
+{"key": "math500-test/intermediate_algebra/1111.json", "answer": "\\frac{20000}{\\pi}", "samples": [{"ok": true, "ntok": 14192, "trunc": false, "pred": "\\dfrac{20000}{\\pi}"}]}
+{"key": "math500-test/geometry/686.json", "answer": "18+2\\pi", "samples": [{"ok": true, "ntok": 23747, "trunc": false, "pred": "18 + 2\\pi"}]}
+{"key": "math500-test/precalculus/703.json", "answer": "8 \\pi", "samples": [{"ok": true, "ntok": 12281, "trunc": false, "pred": "8\\pi"}]}
+{"key": "math500-test/counting_and_probability/188.json", "answer": "\\frac{1}{2}", "samples": [{"ok": true, "ntok": 15878, "trunc": false, "pred": "\\dfrac{1}{2}"}]}
+{"key": "math500-test/prealgebra/631.json", "answer": "2", "samples": [{"ok": true, "ntok": 15118, "trunc": false, "pred": "2"}]}
+{"key": "math500-test/precalculus/801.json", "answer": "55^\\circ", "samples": [{"ok": true, "ntok": 21504, "trunc": false, "pred": "55"}]}
+{"key": "math500-test/precalculus/1202.json", "answer": "27", "samples": [{"ok": true, "ntok": 13956, "trunc": false, "pred": "27"}]}
+{"key": "math500-test/geometry/711.json", "answer": "1+2\\sqrt{3}", "samples": [{"ok": true, "ntok": 24213, "trunc": false, "pred": "1 + 2\\sqrt{3}"}]}
+{"key": "math500-test/geometry/477.json", "answer": "216", "samples": [{"ok": true, "ntok": 13465, "trunc": false, "pred": "216"}]}
+{"key": "math500-test/precalculus/1133.json", "answer": "3R^2", "samples": [{"ok": true, "ntok": 15043, "trunc": false, "pred": "3R^2"}]}
+{"key": "math500-test/intermediate_algebra/1508.json", "answer": "-1", "samples": [{"ok": true, "ntok": 14038, "trunc": false, "pred": "-1"}]}
+{"key": "math500-test/prealgebra/1733.json", "answer": "-9", "samples": [{"ok": true, "ntok": 26925, "trunc": false, "pred": "-9"}]}
+{"key": "math500-test/intermediate_algebra/1279.json", "answer": "\\frac{2}{1005}", "samples": [{"ok": true, "ntok": 14770, "trunc": false, "pred": "\\frac{2}{1005}"}]}
+{"key": "math500-test/intermediate_algebra/955.json", "answer": "17", "samples": [{"ok": true, "ntok": 20628, "trunc": false, "pred": "17"}]}
+{"key": "math500-test/precalculus/1281.json", "answer": "11 \\sqrt{5} + 11", "samples": [{"ok": true, "ntok": 23091, "trunc": false, "pred": "11 + 11\\sqrt{5}"}]}
+{"key": "math500-test/intermediate_algebra/1779.json", "answer": "15", "samples": [{"ok": true, "ntok": 16402, "trunc": false, "pred": "15"}]}
+{"key": "math500-test/intermediate_algebra/2146.json", "answer": "406", "samples": [{"ok": true, "ntok": 17709, "trunc": false, "pred": "406"}]}
+{"key": "math500-test/intermediate_algebra/1467.json", "answer": "8n^2 + 4n + 1", "samples": [{"ok": true, "ntok": 16650, "trunc": false, "pred": "8n^2 + 4n + 1"}]}
+{"key": "math500-test/intermediate_algebra/1806.json", "answer": "\\frac{13}{4}", "samples": [{"ok": true, "ntok": 20388, "trunc": false, "pred": "\\dfrac{13}{4}"}]}
+{"key": "math500-test/intermediate_algebra/558.json", "answer": "(3,4]", "samples": [{"ok": true, "ntok": 31912, "trunc": false, "pred": "(3, 4]"}]}
+{"key": "math500-test/prealgebra/1930.json", "answer": "7", "samples": [{"ok": true, "ntok": 19179, "trunc": false, "pred": "7"}]}
+{"key": "math500-test/intermediate_algebra/1930.json", "answer": "\\frac{1}{4}", "samples": [{"ok": true, "ntok": 19521, "trunc": false, "pred": "\\dfrac{1}{4}"}]}
+{"key": "math500-test/intermediate_algebra/2022.json", "answer": "64", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "math500-test/geometry/880.json", "answer": "2\\sqrt{113}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "math500-test/prealgebra/1003.json", "answer": "\\frac{270}7\\text{ degrees}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "math500-test/intermediate_algebra/1510.json", "answer": "0", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "math500-test/geometry/826.json", "answer": "1\\frac{4}{5}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "math500-test/geometry/817.json", "answer": "\\frac{14}{3}", "samples": [{"ok": true, "ntok": 23066, "trunc": false, "pred": "\\frac{14}{3}"}]}
+{"key": "math500-test/intermediate_algebra/158.json", "answer": "27648", "samples": [{"ok": true, "ntok": 20900, "trunc": false, "pred": "27648"}]}
+{"key": "math500-test/geometry/561.json", "answer": "\\frac{7}{2}", "samples": [{"ok": true, "ntok": 22535, "trunc": false, "pred": "\\dfrac{7}{2}"}]}
+{"key": "math500-test/intermediate_algebra/1350.json", "answer": "14", "samples": [{"ok": true, "ntok": 23625, "trunc": false, "pred": "14"}]}
+{"key": "math500-test/intermediate_algebra/2015.json", "answer": "\\{1\\pm\\sqrt{5},-2\\}", "samples": [{"ok": true, "ntok": 27211, "trunc": false, "pred": "\\{-2,\\ 1 - \\sqrt{5},\\ 1 + \\sqrt{5}\\}"}]}
+{"key": "math500-test/prealgebra/914.json", "answer": "75^\\circ", "samples": [{"ok": true, "ntok": 29953, "trunc": false, "pred": "75"}]}
+{"key": "math500-test/counting_and_probability/731.json", "answer": "\\frac{1}{2}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
