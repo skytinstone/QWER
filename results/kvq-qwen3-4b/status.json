@@ -118,9 +118,28 @@
    }
   },
   "prof_bf16_generic": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 200.20214986801147,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794987252.7053158,
+   "started": 1794987252.7053158,
+   "progress": {
+    "done": 1152,
+    "total": 1152,
+    "msg": "KV 프로필 bf16/generic 1152/1152",
+    "t": 1794987452.9058647
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 47,
+    "t": 1794987272.7358172
+   },
+   "finished": 1794987452.917635,
+   "summary": {
+    "profile": "/content/drive/MyDrive/qwer_work/kvq-qwen3-4b/kvq/profile_bf16_generic.pt"
+   }
   },
   "prof_bf16_reasoning": {
    "status": "pending",
@@ -460,9 +479,9 @@
   "report": 3
  },
  "state": "running",
- "current": "w_gptq_w4",
+ "current": "prof_bf16_generic",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794987250.929643,
+ "heartbeat": 1794987452.9230173,
  "budget_stop": false
 }
