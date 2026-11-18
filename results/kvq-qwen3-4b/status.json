@@ -54,9 +54,20 @@
    }
   },
   "calib": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 30.463685035705566,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1794985813.7786415,
+   "started": 1794985813.7786415,
+   "finished": 1794985844.2565324,
+   "summary": {
+    "windows": [
+     "generic.pt",
+     "reasoning.pt"
+    ]
+   }
   },
   "w_gptq_w3": {
    "status": "pending",
@@ -411,9 +422,9 @@
   "report": 3
  },
  "state": "running",
- "current": "probe",
+ "current": "calib",
  "host": "de61f0d29628",
  "pid": 5000,
- "heartbeat": 1794985812.0101137,
+ "heartbeat": 1794985844.2617962,
  "budget_stop": false
 }

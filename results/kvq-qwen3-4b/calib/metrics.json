@@ -1,0 +1,6 @@
+{
+ "windows": {
+  "reasoning": "copied from results/qwen3-4b_cl/fp_traces/fp_train.pt",
+  "generic": "generated"
+ }
+}
