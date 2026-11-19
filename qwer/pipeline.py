@@ -85,6 +85,25 @@ def run(config_path, redo=()):
     log(f"=== {paths.run} 실행 (세션 {len(state.data['sessions'])}) ===")
 
     limit = cfg.get("max_gpu_hours")
+    # 이번 세션(런타임)의 시간 상한: 남은 컴퓨팅 단위로 정한다. 끝까지 못 갈 단계는 시작하지 않고(낭비 없음),
+    # 예상보다 길어져 상한에 닿으면 저장 후 멈춘다(문제 단위로 저장돼 다음에 이어서 가능).
+    sess_limit, sess_start = cfg.get("session_gpu_hours"), time.time()
+
+    def sess_left():
+        return sess_limit - (time.time() - sess_start) / 3600
+
+    if sess_limit:
+        log(f"이번 세션 시간 상한: {sess_limit:.1f}시간 (남은 컴퓨팅 단위 기준)")
+
+        def sess_guard():
+            while not stop_beat.wait(30):
+                if sess_left() <= 0:
+                    state.data["budget_stop"] = True
+                    log(f"세션 시간 상한 {sess_limit:.1f}시간 도달 → 저장 후 멈춤")
+                    _thread.interrupt_main()
+                    return
+
+        threading.Thread(target=sess_guard, daemon=True).start()
 
     def used_hours():
         now = time.time()
@@ -121,6 +140,12 @@ def run(config_path, redo=()):
             missing = [r for r in spec.requires if state.stage(r)["status"] != "done"]
             if missing:
                 st.update(status="waiting", reason="선행 단계 미완료: " + ", ".join(missing))
+                state.save()
+                continue
+            if sess_limit and spec.est_minutes / 60 > sess_left():
+                st.update(status="pending", reason=f"세션 시간 부족: 남은 {sess_left():.1f}시간 < 예상 {spec.est_minutes / 60:.1f}시간")
+                state.data["budget_stop"] = True
+                log(f"⏭ {spec.title}: 남은 {sess_left():.1f}시간으로는 예상 {spec.est_minutes / 60:.1f}시간을 못 채움 → 시작 안 함")
                 state.save()
                 continue
             resumed = st["status"] == "interrupted" or bool((st.get("progress") or {}).get("done"))

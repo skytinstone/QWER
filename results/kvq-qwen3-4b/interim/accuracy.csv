@@ -1,0 +1,4 @@
+cell,aime25,hmmt25,amc23,gpqa_diamond,math500
+BF16 KV,74.2,53.3,99.4,66.9,97.8
+FP8 KV,72.5,48.3,99.4,65.2,97.6
+TurboQuant 4bit (vLLM default),61.7,39.2,85.0,–,–

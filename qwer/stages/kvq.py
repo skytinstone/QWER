@@ -702,7 +702,8 @@ def specs(cfg):
     cap_after = max((c["priority"] for c in cs if c["tier"] == _k(cfg)["capacity_tier"]), default=None)
     for c in cs:
         req = ["select"] + (["probe"] if c["kv"] != "bf16" else []) + ([f"w_{c['weights']}"] if c["weights"] in ws else [])
-        out.append(StageSpec(f"c_{c['name']}", f"셀 {c['name']}", lambda ctx, c=c: eval_cell(ctx, c), 300, req))
+        est = _k(cfg).get("cell_est_minutes", {}).get(c["kv"], 300)  # 세션 시간 상한 판단에 쓰는 셀 예상 시간(KV 종류별)
+        out.append(StageSpec(f"c_{c['name']}", f"셀 {c['name']}", lambda ctx, c=c: eval_cell(ctx, c), est, req))
         if cap_after is not None and c is [x for x in cs if x["priority"] <= cap_after][-1]:
             out.append(StageSpec("capacity", "용량·처리량", capacity, 60, ["select", "probe"]))
     out.append(StageSpec("report", "종합 (표·대비·Pareto·효율)", report, 3, ["select"]))

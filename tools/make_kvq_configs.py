@@ -87,8 +87,35 @@ def build(name, m):
     return cfg
 
 
+def build_core():
+    """컴퓨팅 단위가 모자라 줄인 4B 실행 (docs/kvq_plan.md 변경 기록 2026-11-19, 해당 셀 결과를 보기 전).
+
+    kvq-qwen3-4b 와 같은 run 이름이라 이미 끝난 준비 단계(점검·calibration·프로필·층 선택)와 BF16/FP8 셀을 그대로 쓴다.
+    가장 변별력 있는 AIME25·HMMT25 만, 문제당 2개 샘플(셀당 120개 생성, TurboQuant 실측 약 200 tok/s → 3.5~4.5시간).
+    순서: H1(분기 4 vs 경계 4) 두 셀이 먼저, 그다음 H2(무작위 4). 세션 시간 상한으로 끝까지 못 갈 셀은 시작하지 않는다."""
+    cfg = build("qwen3_4b", MODELS["qwen3_4b"])
+    cfg.pop("max_gpu_hours")
+    cfg["eval"] = {**EVAL, "benchmarks": ["aime25", "hmmt25"], "samples": {"aime25": 2, "hmmt25": 2}}
+    cfg["sets"] = {"core": ["aime25", "hmmt25"]}
+    cfg["kvq"] = {**cfg["kvq"], "scores": {"fork": SCORES["fork"]}, "capacity_tier": "none",
+                  "cell_est_minutes": {Q3: 270}}
+    cfg["weights"] = {}
+    cfg["grid"] = [
+        {"tier": "ref", "priority": 0, "set": "core", "weights": ["bf16"], "kv": ["bf16", "fp8"]},  # 이미 완료(4개 샘플)
+        {"tier": "core", "priority": 1, "set": "core", "weights": ["bf16"], "kv": [Q3], "skip": ["fork:4"]},
+        {"tier": "core", "priority": 2, "set": "core", "weights": ["bf16"], "kv": [Q3], "skip": ["boundary:4"]},
+        {"tier": "core", "priority": 3, "set": "core", "weights": ["bf16"], "kv": [Q3], "skip": ["random:4:0"]},
+    ]
+    cfg["contrasts"] = [["bf16__3bit__fork-4", "bf16__3bit__boundary-4", "core"],
+                        ["bf16__3bit__fork-4", "bf16__3bit__rand-4", "core"]]
+    return cfg
+
+
 if __name__ == "__main__":
     for name, m in MODELS.items():
         path = ROOT / "configs" / f"kvq_{name}.json"
         path.write_text(json.dumps(build(name, m), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(path)
+    path = ROOT / "configs" / "kvq_qwen3_4b_core.json"
+    path.write_text(json.dumps(build_core(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(path)

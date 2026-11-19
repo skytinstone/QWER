@@ -60,14 +60,14 @@ def configs():
     out = {}
     for name in ("smoke", "qwen3_4b", "qwen3_4b_cl", "qwen3_4b_diag", "qwen3_4b_retry", "qwen3_4b_v2",
                  "study_qwen3_4b", "study_qwen3_1p7b", "study_r1_llama8b", "study_qwen3_8b", "study_phi4_mini",
-                 "fork_qwen3_4b", "kvq_qwen3_4b", "kvq_qwen3_8b", "kvq_r1_llama8b", "kvq_phi4_mini"):
+                 "fork_qwen3_4b", "kvq_qwen3_4b", "kvq_qwen3_4b_core", "kvq_qwen3_8b", "kvq_r1_llama8b", "kvq_phi4_mini"):
         cfg = json.loads((ROOT / "configs" / f"{name}.json").read_text(encoding="utf-8"))
         for k in ("work_dir", "models_dir", "repo_dir"):
             cfg.pop(k, None)  # 설정 셀의 경로로 채운다
         out[{"qwen3_4b": "main", "qwen3_4b_cl": "cl", "qwen3_4b_diag": "diag", "qwen3_4b_retry": "retry", "qwen3_4b_v2": "v2",
              "study_qwen3_4b": "study-4b", "study_qwen3_1p7b": "study-1.7b", "study_r1_llama8b": "study-r1-llama-8b",
              "study_qwen3_8b": "study-8b", "study_phi4_mini": "study-phi4-mini", "fork_qwen3_4b": "fork-4b",
-             "kvq_qwen3_4b": "kvq-4b", "kvq_qwen3_8b": "kvq-8b", "kvq_r1_llama8b": "kvq-r1-llama-8b",
+             "kvq_qwen3_4b": "kvq-4b", "kvq_qwen3_4b_core": "kvq-4b-core", "kvq_qwen3_8b": "kvq-8b", "kvq_r1_llama8b": "kvq-r1-llama-8b",
              "kvq_phi4_mini": "kvq-phi4-mini"}.get(name, name)] = cfg
     return pprint.pformat(out, width=110, sort_dicts=False)
 
@@ -92,7 +92,14 @@ def build():
     cells.append(code(f'''
 # ① 설정 — 여기만 고치면 됩니다
 NOTEBOOK_VERSION = "{code_hash(ROOT)}"   # 이 노트북에 담긴 코드의 지문. ② 셀이 출력하는 저장소 지문과 같으면 최신
-RUN = "kvq-4b"   # 논문 본 실험 QWER-KV(docs/kvq_plan.md): "kvq-4b"(전체 격자) / "kvq-8b" / "kvq-r1-llama-8b" / "kvq-phi4-mini"(주 표)
+RUN = "kvq-4b-core"   # ★ 지금 돌릴 것: 남은 컴퓨팅 단위로 끝까지 가는 4B 핵심 실행 (분기 4 · 경계 4 · 무작위 4, AIME25·HMMT25)
+# 컴퓨팅 단위 보호: Colab 오른쪽 위 "리소스"에서 남은 단위와 시간당 사용량(A100)을 보고 적으세요.
+# 이 세션은 (남은 단위 − 여유 RESERVE_UNITS) ÷ 시간당 단위 만큼만 돌고, 그 안에 못 끝낼 셀은 시작하지 않습니다.
+UNITS_LEFT = None        # 예: 126
+UNITS_PER_HOUR = None    # 예: 6.7  (리소스 창에 표시된 값)
+RESERVE_UNITS = 10       # 설치·모델 로드·자동 연결 해제 전 대기용 여유
+# 다른 RUN 값 (단위를 더 확보했을 때):
+#   "kvq-4b"   # 논문 본 실험 QWER-KV(docs/kvq_plan.md): "kvq-4b"(전체 격자) / "kvq-8b" / "kvq-r1-llama-8b" / "kvq-phi4-mini"(주 표)
 #             모델별 실행은 서로 독립이라 런타임 여러 개에서 동시에 돌려도 된다 (Drive 작업 폴더가 run 이름별로 나뉨)
 #             "fork-4b": QWER-Fork 파일럿(완료)
 #             확장 연구(docs/study_plan.md): "study-4b"(상한 26시간) / "study-1.7b" / "study-r1-llama-8b" / "study-phi4-mini" / "study-8b"
@@ -156,6 +163,12 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--fo
                check=True)
 
 cfg = {**CONFIGS[RUN], "work_dir": WORK_DIR, "models_dir": MODELS_DIR, "repo_dir": REPO_DIR}
+if UNITS_LEFT is not None or UNITS_PER_HOUR is not None:
+    assert UNITS_LEFT and UNITS_PER_HOUR, "UNITS_LEFT 와 UNITS_PER_HOUR 를 둘 다 적으세요"
+    cfg["session_gpu_hours"] = round(max(0.0, (UNITS_LEFT - RESERVE_UNITS) / UNITS_PER_HOUR - 0.3), 2)
+    print(f"이번 세션 시간 상한: {cfg['session_gpu_hours']}시간 (= ({UNITS_LEFT} − {RESERVE_UNITS}) ÷ {UNITS_PER_HOUR} − 설치 0.3시간)")
+elif RUN.endswith("-core"):
+    raise RuntimeError("⛔ kvq-4b-core 는 컴퓨팅 단위 보호를 위해 ① 의 UNITS_LEFT·UNITS_PER_HOUR 를 적어야 시작합니다.")
 CONFIG = f"configs/{RUN}.json"
 with open(CONFIG, "w", encoding="utf-8") as f:
     json.dump(cfg, f, ensure_ascii=False, indent=2)

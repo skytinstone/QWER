@@ -1,0 +1,152 @@
+{
+  "run_name": "kvq-qwen3-4b",
+  "pipeline": "kvq",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "model_key": "qwen3-4b",
+  "work_dir": "/content/drive/MyDrive/qwer_work",
+  "models_dir": "/content/qwer_models",
+  "repo_dir": ".",
+  "git": {
+    "enabled": true,
+    "remote": "origin",
+    "branch": "main",
+    "push": true
+  },
+  "group": {
+    "4": 128,
+    "3": 128
+  },
+  "ptq": {
+    "damp": 0.01,
+    "mb": 4
+  },
+  "paper": false,
+  "eval": {
+    "benchmarks": [
+      "aime25",
+      "hmmt25"
+    ],
+    "samples": {
+      "aime25": 2,
+      "hmmt25": 2
+    },
+    "limit": {},
+    "max_tokens": 32768,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "chunk": 64,
+    "stream": 1,
+    "tp": 1,
+    "gpu_util": 0.9,
+    "save_text": false
+  },
+  "sets": {
+    "core": [
+      "aime25",
+      "hmmt25"
+    ]
+  },
+  "calib": {
+    "source": "openr1_math",
+    "n_train": 64,
+    "max_tokens": 16384,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "reuse_windows": "results/qwen3-4b_cl/fp_traces/fp_train.pt",
+    "reuse_traces": null
+  },
+  "generic_calib": {
+    "dataset": [
+      "Salesforce/wikitext",
+      "wikitext-2-raw-v1",
+      "train"
+    ],
+    "n_windows": 32,
+    "seq_len": 2048,
+    "seed": 0
+  },
+  "kvq": {
+    "preset": "turboquant_3bit_nc",
+    "profile_windows": 32,
+    "scores": {
+      "fork": {
+        "fork": "kv",
+        "rho": 0.1
+      }
+    },
+    "capacity_tier": "none",
+    "cell_est_minutes": {
+      "turboquant_3bit_nc": 270
+    }
+  },
+  "weights": {},
+  "grid": [
+    {
+      "tier": "ref",
+      "priority": 0,
+      "set": "core",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "bf16",
+        "fp8"
+      ]
+    },
+    {
+      "tier": "core",
+      "priority": 1,
+      "set": "core",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "fork:4"
+      ]
+    },
+    {
+      "tier": "core",
+      "priority": 2,
+      "set": "core",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "boundary:4"
+      ]
+    },
+    {
+      "tier": "core",
+      "priority": 3,
+      "set": "core",
+      "weights": [
+        "bf16"
+      ],
+      "kv": [
+        "turboquant_3bit_nc"
+      ],
+      "skip": [
+        "random:4:0"
+      ]
+    }
+  ],
+  "contrasts": [
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__boundary-4",
+      "core"
+    ],
+    [
+      "bf16__3bit__fork-4",
+      "bf16__3bit__rand-4",
+      "core"
+    ]
+  ]
+}

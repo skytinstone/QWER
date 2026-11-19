@@ -263,3 +263,50 @@ def test_probe_degenerate_output_marks_preset_unsupported():
     assert kvq.degenerate(bad) and not kvq.degenerate(good) and not kvq.degenerate("short")
     assert not kvq._usable({"ok": True, "sample": bad}) and kvq._usable({"ok": True, "sample": good})
     assert not kvq._usable({"ok": False, "sample": good})
+
+
+def test_session_budget_skips_cells_that_cannot_finish(tmp_path, monkeypatch):
+    import json as _json
+    import time as _time
+
+    from qwer import pipeline as P
+    from qwer.runtime import Paths, StageSpec
+
+    real, off, ran = _time.time, [0.0], []
+    monkeypatch.setattr(_time, "time", lambda: real() + off[0])
+    cfg = {"run_name": "t", "work_dir": str(tmp_path / "w"), "models_dir": str(tmp_path / "m"),
+           "repo_dir": str(tmp_path / "r"), "git": {"enabled": False}, "session_gpu_hours": 8.0}
+
+    def f(n, h):
+        def g(ctx):
+            ran.append(n)
+            off[0] += h * 3600
+            return {}
+        return g
+
+    specs = [StageSpec("c1", "C1", f("c1", 3.6), 270), StageSpec("c2", "C2", f("c2", 3.6), 270),
+             StageSpec("report", "R", f("report", 0.01), 3)]
+    cp = tmp_path / "c.json"
+    cp.write_text(_json.dumps(cfg))
+    monkeypatch.setattr(P, "load", lambda c: (cfg, Paths.from_config(cfg, c), specs))
+    monkeypatch.setattr(P.gitsync, "sync", lambda *a, **k: None)
+    monkeypatch.setattr(P.paper, "write_stage", lambda *a, **k: None)
+    monkeypatch.setattr(P.paper, "update_index", lambda *a, **k: None)
+    P.run(str(cp))
+    st = _json.loads(Paths.from_config(cfg, str(cp)).status.read_text(encoding="utf-8"))["stages"]
+    assert ran == ["c1", "report"] and st["c2"]["status"] == "pending" and "세션 시간 부족" in st["c2"]["reason"]
+
+
+def test_core_config_reuses_run_and_selected_layers():
+    import json as _json
+    from pathlib import Path as _P
+
+    from qwer.stages import kvq
+    root = _P(__file__).resolve().parent.parent
+    core = _json.loads((root / "configs" / "kvq_qwen3_4b_core.json").read_text(encoding="utf-8"))
+    full = _json.loads((root / "configs" / "kvq_qwen3_4b.json").read_text(encoding="utf-8"))
+    assert core["run_name"] == full["run_name"]  # 끝난 준비 단계·셀을 그대로 씀
+    names = [s.name for s in kvq.specs(core)]
+    assert names[-4:] == ["c_bf16__3bit__fork-4", "c_bf16__3bit__boundary-4", "c_bf16__3bit__rand-4-s0", "report"]
+    assert set(names) <= {s.name for s in kvq.specs(full)} | {"report"}
+    assert "capacity" not in names and core["eval"]["samples"] == {"aime25": 2, "hmmt25": 2}
