@@ -350,9 +350,30 @@
    "active_seconds": 0
   },
   "c_bf16__3bit__boundary-4": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 16270.794820785522,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1795090228.565533,
+   "started": 1795090228.565533,
+   "progress": {
+    "done": 30,
+    "total": 30,
+    "msg": "bf16__3bit__boundary-4 · hmmt25 (30문제 완료)",
+    "t": 1795106499.3133917
+   },
+   "rate_base": {
+    "attempt": 1,
+    "done": 0,
+    "t": 1795098589.8967552
+   },
+   "finished": 1795106499.3736649,
+   "summary": {
+    "collapsed": false,
+    "aime25": 50.0,
+    "hmmt25": 45.0
+   }
   },
   "c_bf16__3bit__rand-4-s0": {
    "status": "pending",
@@ -556,9 +577,9 @@
   "report": 3
  },
  "state": "running",
- "current": "c_bf16__3bit__fork-4",
+ "current": "c_bf16__3bit__boundary-4",
  "host": "bd5868dd1c99",
  "pid": 2226,
- "heartbeat": 1795090227.0017488,
+ "heartbeat": 1795106499.3780065,
  "budget_stop": false
 }

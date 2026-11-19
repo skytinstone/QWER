@@ -1,0 +1,30 @@
+{"key": "hmmt25-20", "answer": "26", "samples": [{"ok": true, "ntok": 7860, "trunc": false, "pred": "26"}, {"ok": true, "ntok": 5424, "trunc": false, "pred": "26"}]}
+{"key": "hmmt25-1", "answer": "3375", "samples": [{"ok": true, "ntok": 8525, "trunc": false, "pred": "3375"}, {"ok": true, "ntok": 5172, "trunc": false, "pred": "3375"}]}
+{"key": "hmmt25-0", "answer": "103", "samples": [{"ok": true, "ntok": 12001, "trunc": false, "pred": "103"}, {"ok": true, "ntok": 9011, "trunc": false, "pred": "103"}]}
+{"key": "hmmt25-21", "answer": "63", "samples": [{"ok": true, "ntok": 17930, "trunc": false, "pred": "63"}, {"ok": true, "ntok": 12817, "trunc": false, "pred": "63"}]}
+{"key": "hmmt25-4", "answer": "890", "samples": [{"ok": true, "ntok": 19182, "trunc": false, "pred": "890"}, {"ok": true, "ntok": 16408, "trunc": false, "pred": "890"}]}
+{"key": "hmmt25-27", "answer": "\\sqrt{6}", "samples": [{"ok": true, "ntok": 13902, "trunc": false, "pred": "\\sqrt{6}"}, {"ok": true, "ntok": 18296, "trunc": false, "pred": "\\sqrt{6}"}]}
+{"key": "hmmt25-22", "answer": "8\\sqrt{10}", "samples": [{"ok": true, "ntok": 16034, "trunc": false, "pred": "8\\sqrt{10}"}, {"ok": true, "ntok": 20760, "trunc": false, "pred": "8\\sqrt{10}"}]}
+{"key": "hmmt25-18", "answer": "\\frac{4}{9}", "samples": [{"ok": false, "ntok": 21031, "trunc": false, "pred": "\\frac{1}{3}"}, {"ok": false, "ntok": 6541, "trunc": false, "pred": "1"}]}
+{"key": "hmmt25-25", "answer": "9\\sqrt{15}", "samples": [{"ok": true, "ntok": 22136, "trunc": false, "pred": "9\\sqrt{15}"}, {"ok": true, "ntok": 16215, "trunc": false, "pred": "9\\sqrt{15}"}]}
+{"key": "hmmt25-2", "answer": "\\frac{1}{576}", "samples": [{"ok": true, "ntok": 17571, "trunc": false, "pred": "\\dfrac{1}{576}"}, {"ok": false, "ntok": 22261, "trunc": false, "pred": "576"}]}
+{"key": "hmmt25-26", "answer": "\\frac{7}{18}", "samples": [{"ok": true, "ntok": 13868, "trunc": false, "pred": "\\dfrac{7}{18}"}, {"ok": true, "ntok": 22643, "trunc": false, "pred": "\\frac{7}{18}"}]}
+{"key": "hmmt25-19", "answer": "\\frac{448}{3}", "samples": [{"ok": false, "ntok": 23931, "trunc": false, "pred": "210"}, {"ok": false, "ntok": 14409, "trunc": false, "pred": "210"}]}
+{"key": "hmmt25-5", "answer": "\\frac{1311}{2017}", "samples": [{"ok": false, "ntok": 24203, "trunc": false, "pred": "\\dfrac{2016}{2017}"}, {"ok": false, "ntok": 18627, "trunc": false, "pred": "\\frac{1}{2017}"}]}
+{"key": "hmmt25-14", "answer": "200", "samples": [{"ok": false, "ntok": 24274, "trunc": false, "pred": "202"}, {"ok": false, "ntok": 15114, "trunc": false, "pred": "202"}]}
+{"key": "hmmt25-3", "answer": "-984", "samples": [{"ok": true, "ntok": 24336, "trunc": false, "pred": "-984"}, {"ok": true, "ntok": 21525, "trunc": false, "pred": "-984"}]}
+{"key": "hmmt25-8", "answer": "1037", "samples": [{"ok": true, "ntok": 21555, "trunc": false, "pred": "1037"}, {"ok": true, "ntok": 24369, "trunc": false, "pred": "1037"}]}
+{"key": "hmmt25-17", "answer": "\\frac{2025}{101}", "samples": [{"ok": false, "ntok": 25310, "trunc": false, "pred": "1925"}, {"ok": false, "ntok": 10144, "trunc": false, "pred": "1"}]}
+{"key": "hmmt25-7", "answer": "1-\\frac{2}{\\pi}", "samples": [{"ok": true, "ntok": 27014, "trunc": false, "pred": "1 - \\frac{2}{\\pi}"}, {"ok": false, "ntok": 19780, "trunc": false, "pred": "\\dfrac{1}{e}"}]}
+{"key": "hmmt25-10", "answer": "56", "samples": [{"ok": false, "ntok": 25164, "trunc": false, "pred": "8"}, {"ok": false, "ntok": 28521, "trunc": false, "pred": "8"}]}
+{"key": "hmmt25-13", "answer": "2304", "samples": [{"ok": false, "ntok": 28995, "trunc": false, "pred": "20"}, {"ok": false, "ntok": 22164, "trunc": false, "pred": "16"}]}
+{"key": "hmmt25-16", "answer": "2^{25} \\cdot 26!", "samples": [{"ok": false, "ntok": 29335, "trunc": false, "pred": "26!"}, {"ok": false, "ntok": 27054, "trunc": false, "pred": "26!"}]}
+{"key": "hmmt25-15", "answer": "6300", "samples": [{"ok": false, "ntok": 31045, "trunc": false, "pred": "17100"}, {"ok": false, "ntok": 19329, "trunc": false, "pred": "12600"}]}
+{"key": "hmmt25-11", "answer": "29", "samples": [{"ok": true, "ntok": 32055, "trunc": false, "pred": "29"}, {"ok": true, "ntok": 14325, "trunc": false, "pred": "29"}]}
+{"key": "hmmt25-6", "answer": "\\frac{9 \\sqrt{23}}{23}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
+{"key": "hmmt25-9", "answer": "\\frac{-1+\\sqrt{17}}{2}, \\frac{-1-\\sqrt{17}}{2}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": false, "ntok": 26775, "trunc": false, "pred": "\\frac{15 + 3\\sqrt{145}}{2}, \\frac{15 - 3\\sqrt{145}}{2}"}]}
+{"key": "hmmt25-12", "answer": "105", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": true, "ntok": 28103, "trunc": false, "pred": "105"}]}
+{"key": "hmmt25-23", "answer": "20", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": false, "ntok": 26694, "trunc": false, "pred": "99"}]}
+{"key": "hmmt25-24", "answer": "\\sqrt{23}-2 \\sqrt{3}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": false, "ntok": 21704, "trunc": false, "pred": "2"}]}
+{"key": "hmmt25-29", "answer": "\\sqrt{\\frac{95}{24}}", "samples": [{"ok": false, "ntok": 26521, "trunc": false, "pred": "18"}, {"ok": false, "ntok": 17888, "trunc": false, "pred": "33"}]}
+{"key": "hmmt25-28", "answer": "14+4\\sqrt{37}", "samples": [{"ok": false, "ntok": 32768, "trunc": true, "pred": null}, {"ok": false, "ntok": 32768, "trunc": true, "pred": null}]}
