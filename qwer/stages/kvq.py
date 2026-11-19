@@ -194,10 +194,13 @@ def probe(ctx):
     if not mp_ok:
         res["override_inproc"] = run("override_inproc", k["preset"], "0,1", 1)
         inproc = applied(res["override_inproc"], ["0", "1"])
-    supported = {p: bool(res[p].get("ok")) for p in ["fp8"] + k["probe_presets"]}
+    supported = {p: _usable(res[p]) for p in ["fp8"] + k["probe_presets"]}
+    for p, ok in supported.items():
+        if res[p].get("ok") and not ok:
+            ctx.log(f"⚠️ {p}: 실행은 되지만 출력이 반복으로 무너짐 → 미지원으로 처리 ({res[p].get('sample', '')[:80]!r})")
     default_skip = {p: next((e["default"] for e in res[p].get("skip_log", [])), None) for p in k["probe_presets"]}
     ctx.table(["KV cache", "Runs", "Throughput (tok/s)", "Layers kept (logged)"],
-              [[t, "yes" if r.get("ok") else "no", r.get("tok_s"),
+              [[t, ("yes" if _usable(r) else "degenerate") if r.get("ok") else "no", r.get("tok_s"),
                 str(r["skip_log"][-1]["used"]) if r.get("skip_log") else "-"] for t, r in res.items()],
               "probe", "KV-cache configurations on this GPU and vLLM build (16 sequences, 256 tokens).")
     ctx.metrics(supported=supported, override_mp=mp_ok, override_inproc=inproc, default_skip=default_skip, probes=res)
@@ -206,8 +209,26 @@ def probe(ctx):
     return {"supported": supported, "override_mp": mp_ok, "override_inproc": inproc}
 
 
+def degenerate(text, min_words=20):
+    """탐욕 생성 출력이 반복으로 무너졌는지. 정상 추론 문장은 서로 다른 단어 비율이 높고 한 단어가 지배하지 않는다.
+    (kvq-4b: turboquant_k8v4 가 A100 에서 실행은 되지만 '2 1 2 1 1 1 …' 만 출력 → 셀 하나 5.5시간 낭비)"""
+    w = text.split()
+    if len(w) < min_words:
+        return False
+    top = max(w.count(x) for x in set(w))
+    return len(set(w)) / len(w) < 0.25 or top / len(w) > 0.4
+
+
+def _usable(r):
+    return bool(r.get("ok")) and not degenerate(r.get("sample") or "")
+
+
 def _probe(ctx):
-    return read_json(ctx.paths.results / "probe" / "metrics.json", {})
+    pr = read_json(ctx.paths.results / "probe" / "metrics.json", {})
+    for p, r in pr.get("probes", {}).items():  # 이미 끝난 probe 결과에도 출력 검사를 적용한다
+        if p in pr.get("supported", {}) and not _usable(r):
+            pr["supported"][p] = False
+    return pr
 
 
 def calib(ctx):
@@ -465,7 +486,7 @@ def eval_cell(ctx, cell):
     if kv not in ("bf16", None):
         pr = _probe(ctx)
         if not pr.get("supported", {}).get(kv):
-            raise StageNotReady(f"{kv} 미지원 (probe) → 이 셀 생략")
+            raise StageNotReady(f"{kv} 미지원 또는 출력 붕괴 (probe) → 이 셀 생략")
         extra["kv_cache_dtype"] = kv
         if cell["skip"] != "-":
             layers = _skips(ctx).get(cell["weights"], {}).get(cell["skip"], "missing")

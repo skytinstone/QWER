@@ -205,7 +205,7 @@ def probe(a):
         t0 = time.time()
         outs = llm.generate([prompt] * 16, sp, use_tqdm=False)
         res.update(ok=True, tok_s=sum(len(o.outputs[0].token_ids) for o in outs) / (time.time() - t0),
-                   sample=outs[0].outputs[0].text[:200])
+                   sample=outs[0].outputs[0].text[:1000])
     except Exception as e:  # noqa: BLE001 — 지원 여부 확인이 목적
         res["error"] = repr(e)[-1500:]
     atomic_write_json(a.out, res)

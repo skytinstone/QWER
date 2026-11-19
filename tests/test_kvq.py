@@ -253,3 +253,13 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     assert all("p_holm" in v for v in rep["contrasts"].values())
     assert (repo / "results" / "kvq-qwen3-4b" / "paper_preview" / "figures" / "report_pareto.pdf").exists()
     assert read_json(res_dir / "capacity" / "metrics.json")["capacity"]
+
+
+def test_probe_degenerate_output_marks_preset_unsupported():
+    from qwer.stages import kvq
+    bad = " To find the next 2 1 2 1 2" + " 1" * 70
+    good = (" To solve this problem, I need to find the sum of the first 100 positive integers. I remember that "
+            "there's a formula for the sum of the first n positive integers, which is n(n+1)/2.")
+    assert kvq.degenerate(bad) and not kvq.degenerate(good) and not kvq.degenerate("short")
+    assert not kvq._usable({"ok": True, "sample": bad}) and kvq._usable({"ok": True, "sample": good})
+    assert not kvq._usable({"ok": False, "sample": good})
