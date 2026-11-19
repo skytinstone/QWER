@@ -1,0 +1,57 @@
+{
+ "signature": [
+  "bf16",
+  "turboquant_3bit_nc",
+  [
+   0,
+   5,
+   10,
+   11
+  ]
+ ],
+ "cell": {
+  "name": "bf16__3bit__fork-4",
+  "weights": "bf16",
+  "kv": "turboquant_3bit_nc",
+  "skip": "fork:4",
+  "sets": [
+   "core"
+  ],
+  "priority": 1,
+  "tier": "core"
+ },
+ "layers": [
+  0,
+  5,
+  10,
+  11
+ ],
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 60,
+   "acc": 53.333333333333336,
+   "mean_tok": 22177.9,
+   "trunc": 23.333333333333332,
+   "tok_per_correct": 41583.5625,
+   "mean_tok_correct": 15682
+  },
+  "hmmt25": {
+   "n_problems": 30,
+   "n": 60,
+   "acc": 40.0,
+   "mean_tok": 22591.633333333335,
+   "trunc": 20.0,
+   "tok_per_correct": 56479.083333333336,
+   "mean_tok_correct": 16867.75
+  }
+ },
+ "collapsed": false,
+ "skip_used": [
+  "0",
+  "5",
+  "10",
+  "11"
+ ],
+ "copied_from": {}
+}
