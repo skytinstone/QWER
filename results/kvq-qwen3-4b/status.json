@@ -553,9 +553,18 @@
    "active_seconds": 0
   },
   "report": {
-   "status": "pending",
-   "attempts": 0,
-   "active_seconds": 0
+   "status": "done",
+   "attempts": 1,
+   "active_seconds": 8.525333881378174,
+   "reason": null,
+   "error": null,
+   "attempt_started": 1795133531.505318,
+   "started": 1795133531.505318,
+   "finished": 1795133540.0504196,
+   "summary": {
+    "cells": 5,
+    "contrasts": 2
+   }
   }
  },
  "order": [
@@ -598,9 +607,9 @@
   "report": 3
  },
  "state": "running",
- "current": "c_bf16__3bit__rand-4-s0",
+ "current": "report",
  "host": "bd5868dd1c99",
  "pid": 2226,
- "heartbeat": 1795133530.0766313,
+ "heartbeat": 1795133540.0556586,
  "budget_stop": false
 }

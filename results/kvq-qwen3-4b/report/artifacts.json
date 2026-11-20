@@ -1,0 +1,14 @@
+[
+ {
+  "kind": "table",
+  "name": "report_table_core",
+  "caption": "Accuracy (%) on the core set; Average is the mean over benchmarks. KV memory per 32k-token sequence.",
+  "block": "main"
+ },
+ {
+  "kind": "table",
+  "name": "report_contrasts",
+  "caption": "Pre-registered contrasts: benchmark-stratified paired bootstrap of the average, Holm-corrected.",
+  "block": "main"
+ }
+]

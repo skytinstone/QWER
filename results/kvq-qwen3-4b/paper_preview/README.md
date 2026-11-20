@@ -14,7 +14,7 @@
 | 셀 bf16__3bit__fork-4 (`c_bf16__3bit__fork-4`) | ✅ 완료 | 293분 | 11-19 21:10 |
 | 셀 bf16__3bit__boundary-4 (`c_bf16__3bit__boundary-4`) | ✅ 완료 | 271분 | 11-20 01:41 |
 | 셀 bf16__3bit__rand-4-s0 (`c_bf16__3bit__rand-4-s0`) | ✅ 완료 | 450분 | 11-20 09:12 |
-| 종합 (표·대비·Pareto·효율) (`report`) | ⏳ 대기 | 0분 | - |
+| 종합 (표·대비·Pareto·효율) (`report`) | ✅ 완료 | 0분 | 11-20 09:12 |
 
 ## 환경 점검
 
@@ -190,5 +190,27 @@
 | fork | 0.84 |
 | alltok | 0.93 |
 | entropy | 0.87 |
+
+
+
+## 종합 (표·대비·Pareto·효율)
+
+**Accuracy (%) on the core set; Average is the mean over benchmarks. KV memory per 32k-token sequence.**
+
+| Cell | aime25 | hmmt25 | Average | KV GiB @32k |
+|---|---|---|---|---|
+| bf16__bf16kv | 74.2 | 53.3 | 63.7 | 4.5 |
+| bf16__fp8 | 72.5 | 48.3 | 60.4 | 2.2 |
+| bf16__3bit__fork-4 | 53.3 | 40.0 | 46.7 | 1.3 |
+| bf16__3bit__boundary-4 | 50.0 | 45.0 | 47.5 | 1.3 |
+| bf16__3bit__rand-4-s0 | 11.7 | 3.3 | 7.5 | 1.3 |
+
+
+**Pre-registered contrasts: benchmark-stratified paired bootstrap of the average, Holm-corrected.**
+
+| Contrast | dAvg (pt) | p | p (Holm) |
+|---|---|---|---|
+| bf16__3bit__fork-4 vs bf16__3bit__boundary-4 [core] | -0.8 [-7.5, 6.7] | 0.926 | 0.926 |
+| bf16__3bit__fork-4 vs bf16__3bit__rand-4 [core] | +39.2 [27.5, 50.8] | 0.000 | 0.000 |
 
 
