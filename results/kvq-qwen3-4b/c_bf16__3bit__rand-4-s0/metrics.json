@@ -1,0 +1,57 @@
+{
+ "signature": [
+  "bf16",
+  "turboquant_3bit_nc",
+  [
+   2,
+   16,
+   24,
+   26
+  ]
+ ],
+ "cell": {
+  "name": "bf16__3bit__rand-4-s0",
+  "weights": "bf16",
+  "kv": "turboquant_3bit_nc",
+  "skip": "random:4:0",
+  "sets": [
+   "core"
+  ],
+  "priority": 3,
+  "tier": "core"
+ },
+ "layers": [
+  2,
+  16,
+  24,
+  26
+ ],
+ "summary": {
+  "aime25": {
+   "n_problems": 30,
+   "n": 60,
+   "acc": 11.666666666666666,
+   "mean_tok": 29375.433333333334,
+   "trunc": 83.33333333333333,
+   "tok_per_correct": 251789.42857142858,
+   "mean_tok_correct": 11393.714285714286
+  },
+  "hmmt25": {
+   "n_problems": 30,
+   "n": 60,
+   "acc": 3.3333333333333335,
+   "mean_tok": 28796.0,
+   "trunc": 76.66666666666667,
+   "tok_per_correct": 863880.0,
+   "mean_tok_correct": 12189
+  }
+ },
+ "collapsed": false,
+ "skip_used": [
+  "2",
+  "16",
+  "24",
+  "26"
+ ],
+ "copied_from": {}
+}
