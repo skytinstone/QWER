@@ -15,7 +15,8 @@
   {
    "start": 1795072635.5556974,
    "host": "bd5868dd1c99",
-   "pid": 2226
+   "pid": 2226,
+   "end": 1795133541.2884078
   }
  ],
  "stages": {
@@ -606,10 +607,11 @@
   "c_bf16__3bit__rand-4-s0": 270,
   "report": 3
  },
- "state": "running",
- "current": "report",
+ "state": "partial",
+ "current": null,
  "host": "bd5868dd1c99",
  "pid": 2226,
- "heartbeat": 1795133540.0556586,
- "budget_stop": false
+ "heartbeat": 1795133541.2884421,
+ "budget_stop": false,
+ "ended": 1795133541.2884037
 }
