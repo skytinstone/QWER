@@ -1,0 +1,228 @@
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Alimaskina et~al.(2026)Alimaskina, Rudas, Shveykin, Molodtsov,
+  Vasiliev, and Beznosikov]{alimaskina2026targeted}
+Ekaterina Alimaskina, Darya Rudas, Denis Shveykin, Gleb Molodtsov, Pavel
+  Vasiliev, and Aleksandr Beznosikov.
+\newblock Extreme low-bit inference in reasoning models: Failure modes and
+  targeted recovery, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.02011}.
+\newblock arXiv:2606.02011.
+
+\bibitem[Bao et~al.(2026)Bao, Yan, Zhang, Chen, Zhang, and Zhang]{bao2026ratio}
+Chengzhu Bao, Xianglong Yan, Tianao Zhang, Jiaqi Chen, Shaoqiu Zhang, and Yulun
+  Zhang.
+\newblock {RATIO: Reasoning Analysis and Token-level Inference Optimization for
+  Quantized Reasoning Models}.
+\newblock \emph{arXiv preprint arXiv:2609.39801}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.39801}.
+\newblock arXiv:2609.39801.
+
+\bibitem[Choi et~al.(2026)Choi, Song, and Yoo]{choi2026laquant}
+Euntae Choi, Sumin Song, and Sungjoo Yoo.
+\newblock {LAQuant: A Simple Overhead-free Large Reasoning Model Quantization
+  by Layer-wise Lookahead Loss}.
+\newblock \emph{arXiv preprint arXiv:2605.08755}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2605.08755}.
+\newblock arXiv:2605.08755.
+
+\bibitem[{DeepSeek-AI}(2025)]{deepseek2025r1}
+{DeepSeek-AI}.
+\newblock {DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via
+  Reinforcement Learning}.
+\newblock \emph{Nature}, 645:\penalty0 633--638, 2025.
+\newblock \doi{10.1038/s41586-025-09422-z}.
+\newblock URL \url{https://arxiv.org/abs/2501.12948}.
+\newblock arXiv:2501.12948 (first version 2025).
+
+\bibitem[Frantar et~al.(2022)Frantar, Singh, and Alistarh]{frantar2022obc}
+Elias Frantar, Sidak~Pal Singh, and Dan Alistarh.
+\newblock {Optimal Brain Compression: A Framework for Accurate Post-Training
+  Quantization and Pruning}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2208.11580}.
+\newblock arXiv:2208.11580 (first version 2022).
+
+\bibitem[Frantar et~al.(2023)Frantar, Ashkboos, Hoefler, and
+  Alistarh]{frantar2023gptq}
+Elias Frantar, Saleh Ashkboos, Torsten Hoefler, and Dan Alistarh.
+\newblock {GPTQ: Accurate Post-Training Quantization for Generative Pre-trained
+  Transformers}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2210.17323}.
+\newblock arXiv:2210.17323 (first version 2022).
+
+\bibitem[Frantar et~al.(2025)Frantar, Castro, Chen, Hoefler, and
+  Alistarh]{frantar2025marlin}
+Elias Frantar, Roberto~L. Castro, Jiale Chen, Torsten Hoefler, and Dan
+  Alistarh.
+\newblock {MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large
+  Language Models}.
+\newblock In \emph{Proceedings of the ACM SIGPLAN Annual Symposium on
+  Principles and Practice of Parallel Programming (PPoPP)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2408.11743}.
+\newblock DOI 10.1145/3710848.3710871; arXiv:2408.11743 (first version 2024).
+
+\bibitem[Hassibi and Stork(1993)]{hassibi1993obs}
+Babak Hassibi and David~G. Stork.
+\newblock Second order derivatives for network pruning: {Optimal Brain
+  Surgeon}.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS)},
+  1993.
+
+\bibitem[{Hugging Face}(2025{\natexlab{a}})]{mathverify}
+{Hugging Face}.
+\newblock {Math-Verify}.
+\newblock \url{https://github.com/huggingface/Math-Verify}, 2025{\natexlab{a}}.
+\newblock GitHub repository.
+
+\bibitem[{Hugging Face}(2025{\natexlab{b}})]{openr1}
+{Hugging Face}.
+\newblock {Open R1}: Fully open reproduction of {DeepSeek-R1}.
+\newblock \url{https://github.com/huggingface/open-r1}, 2025{\natexlab{b}}.
+\newblock GitHub repository.
+
+\bibitem[Kim et~al.(2025)Kim, El~Halabi, Park, Schaefer, Lee, Park, Lee, and
+  Song]{kim2025guidedquant}
+Jinuk Kim, Marwa El~Halabi, Wonpyo Park, Clemens~JS Schaefer, Deokjae Lee,
+  Yeonhong Park, Jae~W. Lee, and Hyun~Oh Song.
+\newblock {GuidedQuant: Large Language Model Quantization via Exploiting End
+  Loss Guidance}.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.07004}.
+\newblock arXiv:2505.07004 (first version 2025).
+
+\bibitem[Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica]{kwon2023vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock {Efficient Memory Management for Large Language Model Serving with
+  PagedAttention}.
+\newblock In \emph{Proceedings of the ACM SIGOPS Symposium on Operating Systems
+  Principles (SOSP)}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2309.06180}.
+\newblock arXiv:2309.06180 (first version 2023).
+
+\bibitem[Li et~al.(2025)Li, Yin, Lee, Xiao, and Panda]{li2025gptaq}
+Yuhang Li, Ruokai Yin, Donghyun Lee, Shiting Xiao, and Priyadarshini Panda.
+\newblock {GPTAQ: Efficient Finetuning-Free Quantization for Asymmetric
+  Calibration}.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.02692}.
+\newblock arXiv:2504.02692 (first version 2025).
+
+\bibitem[Lian et~al.(2026)Lian, Krichene, Huang, Tanaka, Ruwase, Zhang, and
+  Zhang]{lian2026quantizationinflates}
+Xinyu Lian, Walid Krichene, Beichen Huang, Masahiro Tanaka, Olatunji Ruwase,
+  Li~Zhang, and Minjia Zhang.
+\newblock {Quantization Inflates Reasoning: Token Inflation as a Hidden Cost of
+  Low-Bit Reasoning Models}.
+\newblock \emph{arXiv preprint arXiv:2606.25519}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.25519}.
+\newblock arXiv:2606.25519.
+
+\bibitem[Liang et~al.(2026)Liang, Chen, Zhang, Han, and
+  Liu]{liang2026paroquant}
+Yesheng Liang, Haisheng Chen, Zihan Zhang, Song Han, and Zhijian Liu.
+\newblock {ParoQuant: Pairwise Rotation Quantization for Efficient Reasoning
+  LLM Inference}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2511.10645}.
+\newblock arXiv:2511.10645 (first version 2025).
+
+\bibitem[Lin et~al.(2024)Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan,
+  and Han]{lin2024awq}
+Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang,
+  Guangxuan Xiao, Xingyu Dang, Chuang Gan, and Song Han.
+\newblock {AWQ: Activation-aware Weight Quantization for LLM Compression and
+  Acceleration}.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2306.00978}.
+\newblock arXiv:2306.00978 (first version 2023).
+
+\bibitem[Liu et~al.(2025)Liu, Sun, Zhang, Bai, Yu, Yu, Yuan, and
+  Hou]{liu2025quantizationhurts}
+Ruikang Liu, Yuxuan Sun, Manyi Zhang, Haoli Bai, Xianzhi Yu, Tiezheng Yu, Chun
+  Yuan, and Lu~Hou.
+\newblock {Quantization Hurts Reasoning? An Empirical Study on Quantized
+  Reasoning Models}.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.04823}.
+\newblock arXiv:2504.04823 (first version 2025).
+
+\bibitem[Lotfi et~al.(2026)Lotfi, Kirichenko, Li, and
+  Liu]{lotfi2026quantizedthinklonger}
+Sanae Lotfi, Polina Kirichenko, Steven Li, and Zechun Liu.
+\newblock {Quantized Reasoning Models Think They Need to Think Longer, but They
+  Do Not}.
+\newblock \emph{arXiv preprint arXiv:2606.00206}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.00206}.
+\newblock arXiv:2606.00206.
+
+\bibitem[{Mathematical Association of America}()]{maa_aime}
+{Mathematical Association of America}.
+\newblock {American Invitational Mathematics Examination (AIME)}.
+\newblock \url{https://maa.org/student-programs/amc/}.
+\newblock Problems also archived at
+  \url{https://artofproblemsolving.com/wiki/index.php/AIME_Problems_and_Solutions}.
+
+\bibitem[Ruan et~al.(2026)Ruan, Chen, Zhao, Guo, and Qin]{ruan2026recap}
+Chi Ruan, Yujie Chen, Zixiang Zhao, Jingcai Guo, and Haotong Qin.
+\newblock {RECAP: Calibrating Low-Bit Reasoning Models on the History They
+  Read}.
+\newblock \emph{arXiv preprint arXiv:2610.15259}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.15259}.
+\newblock arXiv:2610.15259.
+
+\bibitem[Sung et~al.(2025)Sung, Yadav, Li, Yoon, and Bansal]{sung2025rsq}
+Yi-Lin Sung, Prateek Yadav, Jialu Li, Jaehong Yoon, and Mohit Bansal.
+\newblock {RSQ: Learning from Important Tokens Leads to Better Quantized LLMs}.
+\newblock \emph{arXiv preprint arXiv:2503.01820}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.01820}.
+\newblock arXiv:2503.01820.
+
+\bibitem[Wang et~al.(2026)Wang, Li, Kang, Fan, and Yao]{wang2026ayot}
+Shigeng Wang, Chao Li, Yangyuxuan Kang, Jiawei Fan, and Anbang Yao.
+\newblock {Attend to Your Own Thoughts: Breaking the Barrier for Post-Training
+  Quantization of Reasoning LLMs through the Lens of 1.58-Bit Quantization}.
+\newblock \emph{arXiv preprint arXiv:2608.01078}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.01078}.
+\newblock arXiv:2608.01078.
+
+\bibitem[Wolf et~al.(2020)Wolf, Debut, Sanh, Chaumond, Delangue, Moi, Cistac,
+  Rault, Louf, Funtowicz, et~al.]{wolf2020transformers}
+Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue,
+  Anthony Moi, Pierric Cistac, Tim Rault, R{\'e}mi Louf, Morgan Funtowicz,
+  et~al.
+\newblock Transformers: State-of-the-art natural language processing.
+\newblock In \emph{Proceedings of EMNLP: System Demonstrations}, 2020.
+
+\bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao, Huang,
+  Lv, Zheng, Liu, Zhou, Huang, Hu, Ge, Wei, Lin, Tang, Yang, Tu, Zhang, Yang,
+  Yang, Zhou, Zhou, Lin, Dang, Bao, Yang, Yu, Deng, Li, Xue, Li, Zhang, Wang,
+  Zhu, Men, Gao, Liu, Luo, Li, Tang, Yin, Ren, Wang, Zhang, Ren, Fan, Su,
+  Zhang, Zhang, Wan, Liu, Wang, Cui, Zhang, Zhou, and Qiu]{yang2025qwen3}
+An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen
+  Yu, Chang Gao, Chengen Huang, Chenxu Lv, Chujie Zheng, Dayiheng Liu, Fan
+  Zhou, Fei Huang, Feng Hu, Hao Ge, Haoran Wei, Huan Lin, Jialong Tang, Jian
+  Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang, Jiaxi Yang, Jing Zhou,
+  Jingren Zhou, Junyang Lin, Kai Dang, Keqin Bao, Kexin Yang, Le~Yu, Lianghao
+  Deng, Mei Li, Mingfeng Xue, Mingze Li, Pei Zhang, Peng Wang, Qin Zhu, Rui
+  Men, Ruize Gao, Shixuan Liu, Shuang Luo, Tianhao Li, Tianyi Tang, Wenbiao
+  Yin, Xingzhang Ren, Xinyu Wang, Xinyu Zhang, Xuancheng Ren, Yang Fan, Yang
+  Su, Yichang Zhang, Yinger Zhang, Yu~Wan, Yuqiong Liu, Zekun Wang, Zeyu Cui,
+  Zhenru Zhang, Zhipeng Zhou, and Zihan Qiu.
+\newblock {Qwen3 Technical Report}.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.09388}.
+\newblock arXiv:2505.09388.
+
+\end{thebibliography}
