@@ -12,7 +12,7 @@ Reasoning language models spend most of their inference cost on long chains of t
 2. A test of reweighting the GPTQ Hessian by the measured token-level divergence on the quantized model's own traces: the first design failed a gate fixed in advance, and a single retry with KL-only weights reduced holdout KL by about 7% on unseen problems.
 3. An end-to-end evaluation with paired bootstrap intervals, reported together with negative results: the selected model gains 6.7 points with an interval that contains zero, and a training variant with the same weights loses 16.7 points.
 
-A preprint of this work is publicly available on arXiv ([arXiv ID]). The manuscript has not been published elsewhere and is not under consideration by any other journal. The author declares no competing interests. Code, configurations and per-problem results are publicly available, and all benchmarks used are public.
+An earlier version of this work, without the end-to-end AIME 2025 evaluation of the selected and trained models, has been submitted to arXiv; the identifier will follow. The manuscript has not been published in any peer-reviewed venue and is not under consideration by any other journal. The author declares no competing interests. Code, configurations and per-problem results are publicly available, and all benchmarks used are public.
 
 Thank you for considering this submission.
 
