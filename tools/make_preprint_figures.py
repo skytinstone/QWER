@@ -14,7 +14,7 @@ INK, GRID = "#2b2b2b", "#e4e4e4"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#9a9a9a",
                      "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "text.color": INK,
                      "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
-                     "legend.frameon": False})
+                     "legend.frameon": False, "pdf.fonttype": 42, "ps.fonttype": 42})
 
 
 def save(fig, name):

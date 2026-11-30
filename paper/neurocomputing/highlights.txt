@@ -1,0 +1,5 @@
+Three-bit GPTQ cuts Qwen3-4B-Thinking AIME 2025 accuracy by 22.5 points vs BF16
+Mean output length changes by only 3.1%; the damage is mainly wrong answers
+Divergence-weighted GPTQ Hessian lowers holdout KL by about 7% on unseen problems
+The selected model gains 6.7 points on AIME 2025, but the interval includes zero
+Training with the same weights loses 16.7 points and runs to the token budget

@@ -1,0 +1,92 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{deepseek2025r1}
+{DeepSeek-AI}, \href{https://arxiv.org/abs/2501.12948}{{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}}, Nature 645 (2025) 633--638, arXiv:2501.12948 (first version 2025).
+\newblock \href {https://doi.org/10.1038/s41586-025-09422-z} {\path{doi:10.1038/s41586-025-09422-z}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2501.12948}
+
+\bibitem{yang2025qwen3}
+A.~Yang, A.~Li, B.~Yang, B.~Zhang, B.~Hui, B.~Zheng, B.~Yu, C.~Gao, C.~Huang, C.~Lv, C.~Zheng, D.~Liu, F.~Zhou, F.~Huang, F.~Hu, H.~Ge, H.~Wei, H.~Lin, J.~Tang, J.~Yang, J.~Tu, J.~Zhang, J.~Yang, J.~Yang, J.~Zhou, J.~Zhou, J.~Lin, K.~Dang, K.~Bao, K.~Yang, L.~Yu, L.~Deng, M.~Li, M.~Xue, M.~Li, P.~Zhang, P.~Wang, Q.~Zhu, R.~Men, R.~Gao, S.~Liu, S.~Luo, T.~Li, T.~Tang, W.~Yin, X.~Ren, X.~Wang, X.~Zhang, X.~Ren, Y.~Fan, Y.~Su, Y.~Zhang, Y.~Zhang, Y.~Wan, Y.~Liu, Z.~Wang, Z.~Cui, Z.~Zhang, Z.~Zhou, Z.~Qiu, \href{https://arxiv.org/abs/2505.09388}{{Qwen3 Technical Report}}, arXiv preprint arXiv:2505.09388ArXiv:2505.09388 (2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2505.09388}
+
+\bibitem{frantar2025marlin}
+E.~Frantar, R.~L. Castro, J.~Chen, T.~Hoefler, D.~Alistarh, \href{https://arxiv.org/abs/2408.11743}{{MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models}}, in: Proceedings of the ACM SIGPLAN Annual Symposium on Principles and Practice of Parallel Programming (PPoPP), 2025, dOI 10.1145/3710848.3710871; arXiv:2408.11743 (first version 2024).
+\newline\urlprefix\url{https://arxiv.org/abs/2408.11743}
+
+\bibitem{kwon2023vllm}
+W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H. Yu, J.~E. Gonzalez, H.~Zhang, I.~Stoica, \href{https://arxiv.org/abs/2309.06180}{{Efficient Memory Management for Large Language Model Serving with PagedAttention}}, in: Proceedings of the ACM SIGOPS Symposium on Operating Systems Principles (SOSP), 2023, arXiv:2309.06180 (first version 2023).
+\newline\urlprefix\url{https://arxiv.org/abs/2309.06180}
+
+\bibitem{liu2025quantizationhurts}
+R.~Liu, Y.~Sun, M.~Zhang, H.~Bai, X.~Yu, T.~Yu, C.~Yuan, L.~Hou, \href{https://arxiv.org/abs/2504.04823}{{Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models}}, in: Conference on Language Modeling (COLM), 2025, arXiv:2504.04823 (first version 2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2504.04823}
+
+\bibitem{lotfi2026quantizedthinklonger}
+S.~Lotfi, P.~Kirichenko, S.~Li, Z.~Liu, \href{https://arxiv.org/abs/2606.00206}{{Quantized Reasoning Models Think They Need to Think Longer, but They Do Not}}, arXiv preprint arXiv:2606.00206ArXiv:2606.00206 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2606.00206}
+
+\bibitem{lian2026quantizationinflates}
+X.~Lian, W.~Krichene, B.~Huang, M.~Tanaka, O.~Ruwase, L.~Zhang, M.~Zhang, \href{https://arxiv.org/abs/2606.25519}{{Quantization Inflates Reasoning: Token Inflation as a Hidden Cost of Low-Bit Reasoning Models}}, arXiv preprint arXiv:2606.25519ArXiv:2606.25519 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2606.25519}
+
+\bibitem{wang2026ayot}
+S.~Wang, C.~Li, Y.~Kang, J.~Fan, A.~Yao, \href{https://arxiv.org/abs/2608.01078}{{Attend to Your Own Thoughts: Breaking the Barrier for Post-Training Quantization of Reasoning LLMs through the Lens of 1.58-Bit Quantization}}, arXiv preprint arXiv:2608.01078ArXiv:2608.01078 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2608.01078}
+
+\bibitem{choi2026laquant}
+E.~Choi, S.~Song, S.~Yoo, \href{https://arxiv.org/abs/2605.08755}{{LAQuant: A Simple Overhead-free Large Reasoning Model Quantization by Layer-wise Lookahead Loss}}, arXiv preprint arXiv:2605.08755ArXiv:2605.08755 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2605.08755}
+
+\bibitem{frantar2023gptq}
+E.~Frantar, S.~Ashkboos, T.~Hoefler, D.~Alistarh, \href{https://arxiv.org/abs/2210.17323}{{GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers}}, in: International Conference on Learning Representations (ICLR), 2023, arXiv:2210.17323 (first version 2022).
+\newline\urlprefix\url{https://arxiv.org/abs/2210.17323}
+
+\bibitem{hassibi1993obs}
+B.~Hassibi, D.~G. Stork, Second order derivatives for network pruning: {Optimal Brain Surgeon}, in: Advances in Neural Information Processing Systems (NIPS), 1993.
+
+\bibitem{frantar2022obc}
+E.~Frantar, S.~P. Singh, D.~Alistarh, \href{https://arxiv.org/abs/2208.11580}{{Optimal Brain Compression: A Framework for Accurate Post-Training Quantization and Pruning}}, in: Advances in Neural Information Processing Systems (NeurIPS), 2022, arXiv:2208.11580 (first version 2022).
+\newline\urlprefix\url{https://arxiv.org/abs/2208.11580}
+
+\bibitem{lin2024awq}
+J.~Lin, J.~Tang, H.~Tang, S.~Yang, W.-M. Chen, W.-C. Wang, G.~Xiao, X.~Dang, C.~Gan, S.~Han, \href{https://arxiv.org/abs/2306.00978}{{AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration}}, in: Proceedings of Machine Learning and Systems (MLSys), 2024, arXiv:2306.00978 (first version 2023).
+\newline\urlprefix\url{https://arxiv.org/abs/2306.00978}
+
+\bibitem{li2025gptaq}
+Y.~Li, R.~Yin, D.~Lee, S.~Xiao, P.~Panda, \href{https://arxiv.org/abs/2504.02692}{{GPTAQ: Efficient Finetuning-Free Quantization for Asymmetric Calibration}}, in: International Conference on Machine Learning (ICML), 2025, arXiv:2504.02692 (first version 2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2504.02692}
+
+\bibitem{alimaskina2026targeted}
+E.~Alimaskina, D.~Rudas, D.~Shveykin, G.~Molodtsov, P.~Vasiliev, A.~Beznosikov, Extreme low-bit inference in reasoning models: Failure modes and targeted recovery (2026).
+\newblock \href {http://arxiv.org/abs/2606.02011} {\path{arXiv:2606.02011}}.
+
+\bibitem{ruan2026recap}
+C.~Ruan, Y.~Chen, Z.~Zhao, J.~Guo, H.~Qin, \href{https://arxiv.org/abs/2610.15259}{{RECAP: Calibrating Low-Bit Reasoning Models on the History They Read}}, arXiv preprint arXiv:2610.15259ArXiv:2610.15259 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2610.15259}
+
+\bibitem{chen2025efficientqat}
+M.~Chen, W.~Shao, P.~Xu, J.~Wang, P.~Gao, K.~Zhang, P.~Luo, \href{https://arxiv.org/abs/2407.11062}{{EfficientQAT: Efficient Quantization-Aware Training for Large Language Models}}, in: Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL), 2025, arXiv:2407.11062 (first version 2024).
+\newline\urlprefix\url{https://arxiv.org/abs/2407.11062}
+
+\bibitem{openr1}
+{Hugging Face}, {Open R1}: Fully open reproduction of {DeepSeek-R1}, \url{https://github.com/huggingface/open-r1}, gitHub repository (2025).
+
+\bibitem{maa_aime}
+{Mathematical Association of America}, {American Invitational Mathematics Examination (AIME)}, \url{https://maa.org/student-programs/amc/}, problems also archived at \url{https://artofproblemsolving.com/wiki/index.php/AIME_Problems_and_Solutions}.
+
+\bibitem{mathverify}
+{Hugging Face}, {Math-Verify}, \url{https://github.com/huggingface/Math-Verify}, gitHub repository (2025).
+
+\bibitem{wolf2020transformers}
+T.~Wolf, L.~Debut, V.~Sanh, J.~Chaumond, C.~Delangue, A.~Moi, P.~Cistac, T.~Rault, R.~Louf, M.~Funtowicz, et~al., Transformers: State-of-the-art natural language processing, in: Proceedings of EMNLP: System Demonstrations, 2020.
+
+\bibitem{liang2026paroquant}
+Y.~Liang, H.~Chen, Z.~Zhang, S.~Han, Z.~Liu, \href{https://arxiv.org/abs/2511.10645}{{ParoQuant: Pairwise Rotation Quantization for Efficient Reasoning LLM Inference}}, in: International Conference on Learning Representations (ICLR), 2026, venue per arXiv Comments field; arXiv:2511.10645 (first version 2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2511.10645}
+
+\end{thebibliography}
