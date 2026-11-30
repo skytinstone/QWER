@@ -18,10 +18,6 @@ A.~Yang, A.~Li, B.~Yang, B.~Zhang, B.~Hui, B.~Zheng, B.~Yu, C.~Gao, C.~Huang, C.
 E.~Frantar, R.~L. Castro, J.~Chen, T.~Hoefler, D.~Alistarh, \href{https://arxiv.org/abs/2408.11743}{{MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models}}, in: Proceedings of the ACM SIGPLAN Annual Symposium on Principles and Practice of Parallel Programming (PPoPP), 2025, dOI 10.1145/3710848.3710871; arXiv:2408.11743 (first version 2024).
 \newline\urlprefix\url{https://arxiv.org/abs/2408.11743}
 
-\bibitem{kwon2023vllm}
-W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H. Yu, J.~E. Gonzalez, H.~Zhang, I.~Stoica, \href{https://arxiv.org/abs/2309.06180}{{Efficient Memory Management for Large Language Model Serving with PagedAttention}}, in: Proceedings of the ACM SIGOPS Symposium on Operating Systems Principles (SOSP), 2023, arXiv:2309.06180 (first version 2023).
-\newline\urlprefix\url{https://arxiv.org/abs/2309.06180}
-
 \bibitem{liu2025quantizationhurts}
 R.~Liu, Y.~Sun, M.~Zhang, H.~Bai, X.~Yu, T.~Yu, C.~Yuan, L.~Hou, \href{https://arxiv.org/abs/2504.04823}{{Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models}}, in: Conference on Language Modeling (COLM), 2025, arXiv:2504.04823 (first version 2025).
 \newline\urlprefix\url{https://arxiv.org/abs/2504.04823}
@@ -62,12 +58,25 @@ Y.~Li, R.~Yin, D.~Lee, S.~Xiao, P.~Panda, \href{https://arxiv.org/abs/2504.02692
 \newline\urlprefix\url{https://arxiv.org/abs/2504.02692}
 
 \bibitem{alimaskina2026targeted}
-E.~Alimaskina, D.~Rudas, D.~Shveykin, G.~Molodtsov, P.~Vasiliev, A.~Beznosikov, Extreme low-bit inference in reasoning models: Failure modes and targeted recovery (2026).
+E.~Alimaskina, D.~Rudas, D.~Shveykin, G.~Molodtsov, P.~Vasiliev, A.~Beznosikov, \href{https://arxiv.org/abs/2606.02011}{Extreme low-bit inference in reasoning models: Failure modes and targeted recovery}, arXiv:2606.02011 (2026).
 \newblock \href {http://arxiv.org/abs/2606.02011} {\path{arXiv:2606.02011}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2606.02011}
 
 \bibitem{ruan2026recap}
 C.~Ruan, Y.~Chen, Z.~Zhao, J.~Guo, H.~Qin, \href{https://arxiv.org/abs/2610.15259}{{RECAP: Calibrating Low-Bit Reasoning Models on the History They Read}}, arXiv preprint arXiv:2610.15259ArXiv:2610.15259 (2026).
 \newline\urlprefix\url{https://arxiv.org/abs/2610.15259}
+
+\bibitem{sung2025rsq}
+Y.-L. Sung, P.~Yadav, J.~Li, J.~Yoon, M.~Bansal, \href{https://arxiv.org/abs/2503.01820}{{RSQ: Learning from Important Tokens Leads to Better Quantized LLMs}}, arXiv preprint arXiv:2503.01820ArXiv:2503.01820 (2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2503.01820}
+
+\bibitem{kim2025guidedquant}
+J.~Kim, M.~El~Halabi, W.~Park, C.~J. Schaefer, D.~Lee, Y.~Park, J.~W. Lee, H.~O. Song, \href{https://arxiv.org/abs/2505.07004}{{GuidedQuant: Large Language Model Quantization via Exploiting End Loss Guidance}}, in: International Conference on Machine Learning (ICML), 2025, arXiv:2505.07004 (first version 2025).
+\newline\urlprefix\url{https://arxiv.org/abs/2505.07004}
+
+\bibitem{bao2026ratio}
+C.~Bao, X.~Yan, T.~Zhang, J.~Chen, S.~Zhang, Y.~Zhang, \href{https://arxiv.org/abs/2609.39801}{{RATIO: Reasoning Analysis and Token-level Inference Optimization for Quantized Reasoning Models}}, arXiv preprint arXiv:2609.39801ArXiv:2609.39801 (2026).
+\newline\urlprefix\url{https://arxiv.org/abs/2609.39801}
 
 \bibitem{chen2025efficientqat}
 M.~Chen, W.~Shao, P.~Xu, J.~Wang, P.~Gao, K.~Zhang, P.~Luo, \href{https://arxiv.org/abs/2407.11062}{{EfficientQAT: Efficient Quantization-Aware Training for Large Language Models}}, in: Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL), 2025, arXiv:2407.11062 (first version 2024).
@@ -82,11 +91,15 @@ M.~Chen, W.~Shao, P.~Xu, J.~Wang, P.~Gao, K.~Zhang, P.~Luo, \href{https://arxiv.
 \bibitem{mathverify}
 {Hugging Face}, {Math-Verify}, \url{https://github.com/huggingface/Math-Verify}, gitHub repository (2025).
 
+\bibitem{kwon2023vllm}
+W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H. Yu, J.~E. Gonzalez, H.~Zhang, I.~Stoica, \href{https://arxiv.org/abs/2309.06180}{{Efficient Memory Management for Large Language Model Serving with PagedAttention}}, in: Proceedings of the ACM SIGOPS Symposium on Operating Systems Principles (SOSP), 2023, arXiv:2309.06180 (first version 2023).
+\newline\urlprefix\url{https://arxiv.org/abs/2309.06180}
+
 \bibitem{wolf2020transformers}
 T.~Wolf, L.~Debut, V.~Sanh, J.~Chaumond, C.~Delangue, A.~Moi, P.~Cistac, T.~Rault, R.~Louf, M.~Funtowicz, et~al., Transformers: State-of-the-art natural language processing, in: Proceedings of EMNLP: System Demonstrations, 2020.
 
 \bibitem{liang2026paroquant}
-Y.~Liang, H.~Chen, Z.~Zhang, S.~Han, Z.~Liu, \href{https://arxiv.org/abs/2511.10645}{{ParoQuant: Pairwise Rotation Quantization for Efficient Reasoning LLM Inference}}, in: International Conference on Learning Representations (ICLR), 2026, venue per arXiv Comments field; arXiv:2511.10645 (first version 2025).
+Y.~Liang, H.~Chen, Z.~Zhang, S.~Han, Z.~Liu, \href{https://arxiv.org/abs/2511.10645}{{ParoQuant: Pairwise Rotation Quantization for Efficient Reasoning LLM Inference}}, in: International Conference on Learning Representations (ICLR), 2026, arXiv:2511.10645 (first version 2025).
 \newline\urlprefix\url{https://arxiv.org/abs/2511.10645}
 
 \end{thebibliography}
