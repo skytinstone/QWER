@@ -4,6 +4,8 @@
 창:   문제 순서대로 tok(prompt + response, add_special_tokens=False) + [eos] 를 이은 스트림에서 random.Random(0) 으로
       128개 × 2,048 토큰 (qwer.stages.study._sample_windows).
 저장: /workspace/calib/<model>/<source>/{traces.jsonl, windows.pt}, 그리고 재현용 창 사본 results/acl/calib/<model>_<source>.pt.
+calibration 시드 s>0 (담당자 결정 B4): 폴더 <source>_s<s>, 궤적 샘플링 시드 crc32(id)+s, 창 추출 시드 s.
+재사용 창(reuse_windows, v1 창)은 시드 0 에만 쓴다.
 """
 import json
 import shutil
@@ -14,47 +16,51 @@ from . import data, prompts, store
 from .cells import ROOT, axes
 
 
-def calib_dir(model, source):
-    return data.work_dir() / "calib" / model / source
+def _tag(source, seed=0):
+    return source if not seed else f"{source}_s{seed}"
 
 
-def windows_path(model, source):
-    return calib_dir(model, source) / "windows.pt"
+def calib_dir(model, source, seed=0):
+    return data.work_dir() / "calib" / model / _tag(source, seed)
 
 
-def repo_copy(model, source):
-    return ROOT / "results" / "acl" / "calib" / f"{model}_{source}.pt"
+def windows_path(model, source, seed=0):
+    return calib_dir(model, source, seed) / "windows.pt"
 
 
-def _publish(model, source, src):
-    dst = repo_copy(model, source)
+def repo_copy(model, source, seed=0):
+    return ROOT / "results" / "acl" / "calib" / f"{model}_{_tag(source, seed)}.pt"
+
+
+def _publish(model, source, src, seed=0):
+    dst = repo_copy(model, source, seed)
     dst.parent.mkdir(parents=True, exist_ok=True)
     if src != dst:
         shutil.copyfile(src, dst)
 
 
-def ensure_windows(model, source, regenerate=False, log=print):
-    """창 텐서 경로. 이미 있으면 그대로, 재사용 파일이 있으면 복사, 아니면 생성."""
-    out = windows_path(model, source)
+def ensure_windows(model, source, regenerate=False, log=print, seed=0):
+    """창 텐서 경로. 이미 있으면 그대로, 재사용 파일이 있으면 복사(시드 0 만), 아니면 생성."""
+    out = windows_path(model, source, seed)
     if out.exists() and not regenerate:
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
-    reuse = axes().get("reuse_windows", {}).get(f"{model}/{source}")
+    reuse = None if seed else axes().get("reuse_windows", {}).get(f"{model}/{source}")
     if reuse and not regenerate:
         log(f"[calib] {model}/{source}: 기존 창 재사용 {reuse}")
         shutil.copyfile(ROOT / reuse, out)
         _publish(model, source, out)
         return out
-    committed = repo_copy(model, source)
+    committed = repo_copy(model, source, seed)
     if committed.exists() and not regenerate:  # 다른 Pod·이전 실행이 만든 창(git)
         log(f"[calib] {model}/{source}: git 의 창 사용 {committed}")
         shutil.copyfile(committed, out)
         return out
     if source == "wiki":
-        _wiki_windows(model, out)
+        _wiki_windows(model, out, seed)
     else:
-        _trace_windows(model, source, out, log)
-    _publish(model, source, out)
+        _trace_windows(model, source, out, log, seed)
+    _publish(model, source, out, seed)
     return out
 
 
@@ -64,7 +70,7 @@ def _tokenizer(model):
     return AutoTokenizer.from_pretrained(axes()["models"][model]["hf_id"])
 
 
-def _wiki_windows(model, out):
+def _wiki_windows(model, out, seed=0):
     import torch
     from datasets import load_dataset
 
@@ -75,22 +81,22 @@ def _wiki_windows(model, out):
     tok = _tokenizer(model)
     texts = [t for t in load_dataset(repo, conf, split=split)["text"] if t.strip()]
     stream = tok("\n\n".join(texts), add_special_tokens=False)["input_ids"]
-    torch.save(_sample_windows(stream, cw["n_windows"], cw["seq_len"], cw["seed"], "WikiText"), out)
+    torch.save(_sample_windows(stream, cw["n_windows"], cw["seq_len"], cw["seed"] + seed, "WikiText"), out)
 
 
-def generate_traces(model, source, log=print):
+def generate_traces(model, source, log=print, seed=0):
     """궤적 jsonl (문제당 한 줄: id, prompt, response, n_gen_tokens, truncated). 끊겨도 남은 문제부터."""
     from vllm import LLM, SamplingParams
 
     from .generate import run_requests
 
     cfg, ax = axes()["calib_sources"][source], axes()
-    path = calib_dir(model, source) / "traces.jsonl"
+    path = calib_dir(model, source, seed) / "traces.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     done = {r["id"] for r in store.read(path) if "id" in r}  # 끊겨 깨진 마지막 줄은 건너뛴다
     probs = data.load_subset(source)
     todo = [p for p in probs if p["id"] not in done]
-    log(f"[calib] {model}/{source}: {len(done)}/{len(probs)} 완료, {len(todo)} 남음")
+    log(f"[calib] {model}/{_tag(source, seed)}: {len(done)}/{len(probs)} 완료, {len(todo)} 남음")
     if todo:
         llm = LLM(model=ax["models"][model]["hf_id"], dtype="bfloat16", seed=0,
                   max_model_len=cfg["max_tokens"] + 2048, gpu_memory_utilization=0.9, enable_prefix_caching=True)
@@ -99,7 +105,7 @@ def generate_traces(model, source, log=print):
         reqs = []
         for p in todo:
             sp = SamplingParams(n=1, temperature=cfg["temperature"], top_p=cfg["top_p"], top_k=cfg["top_k"],
-                                max_tokens=cfg["max_tokens"], seed=zlib.crc32(p["id"].encode()))  # v1 과 같은 seed 규칙
+                                max_tokens=cfg["max_tokens"], seed=zlib.crc32(p["id"].encode()) + seed)  # 시드 0 은 v1 과 같은 규칙
             reqs.append((p["id"], prompts.prompt_ids(model, p["problem"], tok), sp, p))
 
         def finish(rid, out, p, wall):
@@ -112,12 +118,12 @@ def generate_traces(model, source, log=print):
     return path
 
 
-def _trace_windows(model, source, out, log):
+def _trace_windows(model, source, out, log, seed=0):
     import torch
 
     from ..stages.study import _sample_windows
 
-    path = generate_traces(model, source, log)
+    path = generate_traces(model, source, log, seed)
     recs = {}
     for line in open(path, encoding="utf-8"):
         try:
@@ -135,5 +141,5 @@ def _trace_windows(model, source, out, log):
         stream += tok(recs[k]["prompt"] + recs[k]["response"], add_special_tokens=False)["input_ids"]
         stream.append(tok.eos_token_id)
     cw = axes()["calib_windows"]
-    torch.save(_sample_windows(stream, cw["n_windows"], cw["seq_len"], cw["seed"], f"{model}/{source} 궤적"), out)
-    log(f"[calib] {model}/{source}: 스트림 {len(stream):,} 토큰 → {out}")
+    torch.save(_sample_windows(stream, cw["n_windows"], cw["seq_len"], cw["seed"] + seed, f"{model}/{source} 궤적"), out)
+    log(f"[calib] {model}/{_tag(source, seed)}: 스트림 {len(stream):,} 토큰 → {out}")

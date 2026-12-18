@@ -169,7 +169,7 @@ def h4(samples_by_problem, top_frac=0.2):
 
 TOST_MARGIN = math.log(1.1)
 SHARE_MIN_CTIR = 0.05     # 루프·잘림 몫은 전체 CTIR 이 5% 이상일 때만 보고 (분모가 0 근처면 의미 없음)
-COMMON_MIN = 200          # 6셀 공통 정답 집합이 이보다 작으면 대비별 쌍 집합으로도 계산 (H.3)
+COMMON_MIN = 200          # (H.3, 기록용) 이제 쌍 집합은 항상 계산한다(B2). 공통 집합이 이보다 작으면 보고서에 경고
 HOLM_ALPHA = 0.05
 
 
@@ -230,35 +230,44 @@ def contrast(conds, terms, seed=SEED, b=B):
     return {"est": est, "lo": lo, "hi": hi, "p": boot_p(boots), "n": len(probs), "boots": boots}
 
 
-def confirmatory(c):
-    """확증 검정 3개. c = dict(bf_s, bf_g, self_s, self_g, wiki_s, wiki_g) → 각 {pid: samples}.
-    방식 'common6': 6셀 공통 정답 집합. 그 크기가 COMMON_MIN 미만이면 방식 'pairwise'(D: 4셀, C: 3셀, I: 6셀)도 계산.
-    각 방식 안에서 세 p 에 Holm(α=0.05)."""
-    six = [c["bf_s"], c["bf_g"], c["self_s"], c["self_g"], c["wiki_s"], c["wiki_g"]]
-    BS, BG, SS, SG, WS, WG = range(6)
-    D = [(1, SG, BG), (-1, SS, BS)]
-    C = [(1, WS, BS), (-1, SS, BS)]
-    I = [(1, WG, BG), (-1, WS, BS), (-1, SG, BG), (1, SS, BS)]
-    out = {"common6": {k: contrast(six, t) for k, t in (("D", D), ("C", C), ("I", I))}}
+_SIX = ("bf_s", "bf_g", "self_s", "self_g", "wiki_s", "wiki_g")
+_BS, _BG, _SS, _SG, _WS, _WG = range(6)
+TERMS6 = {"D": [(1, _SG, _BG), (-1, _SS, _BS)], "C": [(1, _WS, _BS), (-1, _SS, _BS)],
+          "I": [(1, _WG, _BG), (-1, _WS, _BS), (-1, _SG, _BG), (1, _SS, _BS)]}
+# 대비별 쌍 집합: 그 대비에 들어가는 셀만 (I 는 6셀 전부라 공통 집합과 같다)
+PAIRWISE = {"D": (("bf_s", "bf_g", "self_s", "self_g"), [(1, 3, 1), (-1, 2, 0)]),
+            "C": (("bf_s", "self_s", "wiki_s"), [(1, 2, 0), (-1, 1, 0)])}
+
+
+def _holm_block(block):
+    ps = [block[k]["p"] for k in ("D", "C", "I")]
+    ok = all(p is not None for p in ps)   # 하나라도 계산 못 하면(문제 < 5) 그 방식은 Holm 을 하지 않는다
+    for k, r in zip(("D", "C", "I"), holm(ps) if ok else [None] * 3):
+        block[k]["holm_reject"] = r
+    block["holm_done"] = ok
+
+
+def _family(c, fn):
+    """같은 D, C, I 를 공통 6셀 집합과 대비별 집합에서 (각 방식 안에서 Holm). fn = contrast 또는 contrast_ctir."""
+    six = [c[k] for k in _SIX]
+    out = {"common6": {k: fn(six, t) for k, t in TERMS6.items()}}
+    pw = {k: fn([c[x] for x in cells], t) for k, (cells, t) in PAIRWISE.items()}
+    pw["I"] = dict(out["common6"]["I"])   # 복사: 같은 dict 이면 쌍 집합 Holm 이 공통 집합의 holm_reject 를 덮어쓴다
+    out["pairwise"] = pw
     out["n_common6"] = out["common6"]["D"]["n"]
-    methods = ["common6"]
-    if out["n_common6"] < COMMON_MIN:
-        out["pairwise"] = {
-            "D": contrast([c["bf_s"], c["bf_g"], c["self_s"], c["self_g"]], [(1, 3, 1), (-1, 2, 0)]),
-            "C": contrast([c["bf_s"], c["self_s"], c["wiki_s"]], [(1, 2, 0), (-1, 1, 0)]),
-            "I": out["common6"]["I"],
-        }
-        methods.append("pairwise")
-    for m in methods:
-        ps = [out[m][k]["p"] for k in ("D", "C", "I")]
-        ok = all(p is not None for p in ps)   # 하나라도 계산 못 하면(문제 < 5) 그 방식은 Holm 을 하지 않는다
-        for k, r in zip(("D", "C", "I"), holm(ps) if ok else [None] * 3):
-            out[m][k]["holm_reject"] = r
-        out[m]["holm_done"] = ok
-    out["methods"] = methods
-    if len(methods) == 2 and out["common6"]["holm_done"] and out["pairwise"]["holm_done"]:
+    for m in ("common6", "pairwise"):
+        _holm_block(out[m])
+    out["methods"] = ["common6", "pairwise"]
+    if out["common6"]["holm_done"] and out["pairwise"]["holm_done"]:
         out["agree"] = all(out["common6"][k]["holm_reject"] == out["pairwise"][k]["holm_reject"] for k in ("D", "C", "I"))
     return out
+
+
+def confirmatory(c):
+    """확증 검정 3개(L 척도). c = dict(bf_s, bf_g, self_s, self_g, wiki_s, wiki_g) → 각 {pid: samples}.
+    공통 6셀 집합(주)과 대비별 쌍 집합(D 4셀, C 3셀, I 6셀) 모두 계산한다(담당자 결정 B2: 집합 일치 규칙에 둘 다 필요.
+    이전에는 공통 집합이 COMMON_MIN 미만일 때만 쌍 집합을 계산했다). 각 방식 안에서 세 p 에 Holm(α=0.05)."""
+    return _family(c, contrast)
 
 
 def _mean_tokens(samples, keep=None):
@@ -392,14 +401,136 @@ def contrast_ctir(conds, terms, seed=SEED, b=B):
 
 
 def confirmatory_ctir(c):
-    """확증 검정과 같은 D, C, I 를 CTIR(전체 샘플, 루프·잘림 포함) 척도로. 탐색적이며, 세 p 에 Holm 을 따로 적용한다."""
-    six = [c["bf_s"], c["bf_g"], c["self_s"], c["self_g"], c["wiki_s"], c["wiki_g"]]
-    BS, BG, SS, SG, WS, WG = range(6)
-    terms = {"D": [(1, SG, BG), (-1, SS, BS)], "C": [(1, WS, BS), (-1, SS, BS)],
-             "I": [(1, WG, BG), (-1, WS, BS), (-1, SG, BG), (1, SS, BS)]}
-    out = {k: contrast_ctir(six, t) for k, t in terms.items()}
-    ps = [out[k]["p"] for k in ("D", "C", "I")]
-    ok = all(p is not None for p in ps)
-    for k, r in zip(("D", "C", "I"), holm(ps) if ok else [None] * 3):
-        out[k]["holm_reject"] = r
+    """핵심 2차 지표(담당자 결정 B1): 같은 D, C, I 를 CTIR 척도(전체 샘플 평균 토큰의 log 비, 루프·잘림 포함)로.
+    L 과 따로 Holm(가족 3개). 공통 집합 = 6셀 모두 평균 토큰이 양수인 문제, 대비별 집합도 계산."""
+    return _family(c, contrast_ctir)
+
+
+# ---------------------------------------------------------------------------
+# 담당자 결정 B2·B6 (2026-12-18, 결과 확인 전): 효과 인정과 해석 규칙.
+
+FLOOR_DECODINGS = {"D": ("samp", "greedy"), "C": ("samp",), "I": ("samp", "greedy")}  # 대비에 들어가는 디코딩
+ACCEPTED, NOT_SIG, BELOW_FLOOR, SET_DISAGREE, NO_FLOOR, NA = "인정", "비유의", "잡음 이하", "불일치(집합)", "잡음 바닥 미확인", "계산 불가"
+
+
+def noise_floor_value(res_L=None, res_ctir=None):
+    """BF16 반복(rep2) 대 BF16 의 크기: L 은 |L|, CTIR 은 |log(1+CTIR)| (대비와 같은 log 척도)."""
+    out = {"L": None, "ctir": None}
+    if res_L and res_L.get("L") is not None:
+        out["L"] = abs(res_L["L"])
+    if res_ctir and res_ctir.get("ctir") is not None and res_ctir["ctir"] > -1:
+        out["ctir"] = abs(math.log1p(res_ctir["ctir"]))
     return out
+
+
+def contrast_floor(k, floors):
+    """대비 k 의 잡음 바닥: 대비에 들어가는 디코딩들의 잡음 바닥 중 큰 값(D·I 는 samp·greedy 둘 다, C 는 samp).
+    floors = {"samp": x, "greedy": y} (없으면 None) → 하나라도 없으면 None."""
+    vals = [floors.get(d) for d in FLOOR_DECODINGS[k]]
+    return None if any(v is None for v in vals) else max(vals)
+
+
+def _sign(x):
+    return 0 if x is None or x == 0 else (1 if x > 0 else -1)
+
+
+def effect_status(fam, k, floor):
+    """대비 하나의 판정(B2 효과 인정 조건): (a) 공통 6셀 집합에서 Holm 후 유의 (c 와 같음),
+    (b) |점추정| > 잡음 바닥, 그리고 집합 일치: 대비별 집합의 Holm 결론(과 부호)이 다르면 '불일치(집합)'."""
+    c, pw = fam["common6"][k], fam["pairwise"][k]
+    out = {"est": c["est"], "sign": _sign(c["est"]), "floor": floor, "status": NA}
+    rc, rp = c.get("holm_reject"), pw.get("holm_reject")
+    if c["est"] is None or rc is None:
+        return out
+    if rp is not None and (rc != rp or (rc and _sign(pw["est"]) != out["sign"])):
+        out["status"] = SET_DISAGREE
+    elif not rc:
+        out["status"] = NOT_SIG
+    elif floor is None:
+        out["status"] = NO_FLOOR
+    elif abs(c["est"]) <= floor:
+        out["status"] = BELOW_FLOOR
+    else:
+        out["status"] = ACCEPTED
+    return out
+
+
+def combine_metrics(sL, sC):
+    """지표 일치(B2): 둘 다 인정·같은 부호 → 강함, 하나만 → 약함(그 지표), 둘 다 인정·부호 반대 → 불일치(지표), 주장 안 함."""
+    aL, aC = sL["status"] == ACCEPTED, sC["status"] == ACCEPTED
+    if aL and aC:
+        if sL["sign"] == sC["sign"]:
+            return {"claim": "강함", "sign": sL["sign"], "metric": "L+CTIR"}
+        return {"claim": "불일치(지표)", "sign": 0, "metric": None}
+    if aL:
+        return {"claim": "약함", "sign": sL["sign"], "metric": "L"}
+    if aC:
+        return {"claim": "약함", "sign": sC["sign"], "metric": "CTIR"}
+    return {"claim": "없음", "sign": 0, "metric": None}
+
+
+def interpret(claims, tost_no_inflation_self_s=None):
+    """해석표(B2). claims[k] = combine_metrics 결과. 반환: (요약 코드, 한국어 문장 목록)."""
+    pos = {k: claims[k]["claim"] in ("강함", "약함") and claims[k]["sign"] > 0 for k in ("D", "C", "I")}
+    neg = [k for k in ("D", "C", "I") if claims[k]["claim"] in ("강함", "약함") and claims[k]["sign"] < 0]
+    notes = []
+    if pos["D"] and pos["C"]:
+        code = "both"
+        notes.append("디코딩과 calibration 모두 기여")
+        notes.append("상호작용 유의: 상호작용 서술" if claims["I"]["claim"] in ("강함", "약함")
+                     else "I 는 주장하지 않음(비유의를 '상호작용 없음'으로 쓰지 않는다)")
+    elif pos["D"]:
+        code = "decoding"
+        notes.append("디코딩 주도")
+    elif pos["C"]:
+        code = "calibration"
+        notes.append("calibration 주도")
+    else:
+        code = "none_detected"
+        notes.append("검출 불가 (D, C 모두 인정된 양의 효과 없음)")
+        if tost_no_inflation_self_s:
+            code = "no_inflation_recommended"
+            notes.append("TOST 동등성 성립: 'q4b 권장 프로토콜(T=0.6, 자기 궤적 calibration)에서 증가 없음'으로 범위를 한정해 서술")
+    if neg:
+        notes.append("음의 방향으로 인정된 대비(해석표 밖, 그대로 보고): " + ", ".join(neg))
+    for k in ("D", "C", "I"):
+        if claims[k]["claim"] == "불일치(지표)":
+            notes.append(f"{k}: L 과 CTIR 의 부호가 반대 → 불일치로 보고, 주장하지 않음")
+    if code != "both" and claims["I"]["claim"] == "없음":
+        notes.append("I 비유의는 '상호작용 없음'을 뜻하지 않는다(검정력 메모, decision_log)")
+    return code, notes
+
+
+def judgement(fam_L, fam_ctir, floors_L, floors_ctir, tost_self_s=None):
+    """B2 전체: 대비별 (L 상태, CTIR 상태, 결합) + 해석. floors_* = {"samp": x|None, "greedy": y|None}."""
+    out = {}
+    for k in ("D", "C", "I"):
+        sL = effect_status(fam_L, k, contrast_floor(k, floors_L))
+        sC = effect_status(fam_ctir, k, contrast_floor(k, floors_ctir))
+        out[k] = {"L": sL, "ctir": sC, **combine_metrics(sL, sC)}
+    code, notes = interpret(out, tost_self_s)
+    return {"contrasts": out, "code": code, "notes": notes}
+
+
+def text_agreement(a, b, tokenize=None):
+    """greedy 반복 일치(담당자 결정 B3): a, b = {(problem_id, sample_idx): text}. 공통 키에서
+    완전 일치 비율, 첫 분기 위치(문자; tokenize 가 있으면 공통 접두어의 토큰 수 = 첫 분기 토큰 위치의 근사),
+    첫 분기 위치 / 짧은 쪽 길이의 중앙값."""
+    keys = sorted(set(a) & set(b))
+    if not keys:
+        return {"n": 0, "identical": None, "div_char_median": None, "div_tok_median": None, "div_rel_median": None}
+    same, chars, toks, rel = 0, [], [], []
+    for k in keys:
+        x, y = a[k], b[k]
+        if x == y:
+            same += 1
+            continue
+        n = min(len(x), len(y))
+        i = next((j for j in range(n) if x[j] != y[j]), n)
+        chars.append(i)
+        rel.append(i / n if n else 0.0)
+        if tokenize is not None:
+            toks.append(len(tokenize(x[:i])))
+    med = lambda v: float(np.median(v)) if v else None  # noqa: E731
+    return {"n": len(keys), "identical": same / len(keys), "n_diverged": len(chars), "div_char_median": med(chars),
+            "div_tok_median": med(toks), "div_rel_median": med(rel)}

@@ -106,8 +106,9 @@ def math500_block(loaded, model, allow):
     """(기준 셀, 후보 셀 목록, 공통 문제, loss[m, n], gain[m, n]) 또는 None."""
     ref = R.parse(f"{model}__bf16__none__samp__math500")
     rd = R._get(loaded, ref, allow) if ref.id in loaded else None
+    # calibration 시드 반복(B4, quant 에 seed)은 새 구성이 아니라 같은 구성의 반복이므로 후보에서 뺀다(decision_log 2026-12-18)
     cands = [c for c in tier_cells("all") if c.model == model and c.bench == "math500" and c.decoding == "samp"
-             and not c.is_bf16]
+             and not c.is_bf16 and not c.quant().get("seed")]
     data = [(c, R._get(loaded, c, allow)) for c in cands if c.id in loaded]
     data = [(c, d) for c, d in data if d is not None]
     if rd is None or not data:

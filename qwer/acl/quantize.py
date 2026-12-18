@@ -26,7 +26,7 @@ def spec(cell):
     if q.get("windows"):
         s["windows"] = str(ROOT / q["windows"])
     elif q.get("source"):
-        s["windows"] = str(calib.windows_path(cell.model, q["source"]))
+        s["windows"] = str(calib.windows_path(cell.model, q["source"], q.get("seed", 0)))
     if q.get("weights"):
         s["weights"] = str(ROOT / q["weights"])
     return s
@@ -103,7 +103,7 @@ def ensure(cell, log=print):
     check_free_space(models_dir(), float(os.environ.get("ACL_MIN_FREE_GB", 40)), log=log)
     q = cell.quant()
     if q.get("source"):
-        calib.ensure_windows(cell.model, q["source"], log=log)
+        calib.ensure_windows(cell.model, q["source"], log=log, seed=q.get("seed", 0))
     out = models_dir() / cell.prefix
     ck = models_dir() / ".ckpt" / cell.prefix
     log(f"[quant] {cell.prefix}: {s['method']} W{s['bits']} g{s['group']} windows={s['windows']} weights={s['weights']}")

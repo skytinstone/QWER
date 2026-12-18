@@ -105,9 +105,88 @@ def _engine_max_seqs(llm):
     return None
 
 
+def open_engine(cell, model_path, log=print):
+    """셀 설정으로 vLLM 엔진을 연다. 반환 (llm, tokenizer, 레코드용 env)."""
+    from vllm import LLM
+
+    ax = axes()
+    ekw, einfo = engine_options(cell, log=log)
+    base_kw = dict(model=model_path, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
+                   gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
+    llm = LLM(**base_kw, **ekw)
+    einfo["max_num_seqs"] = _engine_max_seqs(llm)
+    log(f"[eval] {cell.id}: batch_invariant={einfo['batch_invariant']} max_num_seqs={einfo['max_num_seqs']}")
+    tok = llm.get_tokenizer()
+    prompts.verify_against_tokenizer(cell.model, tok)
+    return llm, tok, {**env_info(), **einfo}
+
+
+SMOKE_MODELS = ("q4h", "r1q1", "q3r1")
+SMOKE_N = 10
+SMOKE_MAX_ERR = 0.05
+
+
+def format_check(text, truncated):
+    """스모크 형식 검사(담당자 결정 B9). 잘린 출력은 형식 오류로 세지 않고 따로 센다(길이 상한은 형식 문제가 아님).
+    형식 오류 = 잘리지 않았는데 </think> 가 없거나, </think> 뒤에 \\boxed{} 가 없음."""
+    has_end = scoring.THINK_END in text
+    post = text.split(scoring.THINK_END)[-1] if has_end else ""
+    has_box = bool(scoring.all_boxed(post))
+    return {"has_think_end": has_end, "has_boxed": has_box, "format_error": (not truncated) and not (has_end and has_box)}
+
+
+def smoke_path(model):
+    return store.results_dir() / "_smoke" / f"{model}.json"
+
+
+def smoke_summary(rows):
+    n = len(rows)
+    err = sum(r["format_error"] for r in rows)
+    return {"n": n, "format_errors": err, "format_error_rate": err / n if n else None,
+            "truncated": sum(r["truncated"] for r in rows), "max_rate": SMOKE_MAX_ERR,
+            "passed": n > 0 and err / n <= SMOKE_MAX_ERR}
+
+
+def smoke(model, force=False, log=print):
+    """새 모델의 본 셀 전 GPU 스모크(B9): BF16 samp 설정, MATH-500 앞 10문제 × 1샘플.
+    결과(정답 여부는 기록하지 않음)는 results/acl/_smoke/<model>.json(l). 통과하면 True."""
+    import json
+
+    from vllm import SamplingParams
+
+    from .generate import run_requests
+
+    out = smoke_path(model)
+    if out.exists() and not force:
+        res = json.loads(out.read_text())
+        log(f"[smoke] {model}: 이전 결과 사용 → {'통과' if res['passed'] else '실패'} ({out})")
+        return res["passed"]
+    cell = parse(f"{model}__bf16__none__samp__math500")
+    probs = data.load_benchmark("math500")[:SMOKE_N]
+    llm, tok, env = open_engine(cell, cell.hf_id(), log)
+    reqs = [(f"{p['id']}#0", prompts.prompt_ids(model, p["problem"], tok), SamplingParams(**sampling_kwargs(cell, 0, p["id"])), p)
+            for p in probs]
+    rows, tpath = [], store.text_path(cell).with_name(f"_smoke_{model}.jsonl")
+
+    def finish(rid, o, p, wall):
+        trunc = o.finish_reason == "length"
+        store.append_text(tpath, cell.id, p["id"], 0, o.text)
+        rows.append({"problem_id": p["id"], "n_gen_tokens": len(o.token_ids), "truncated": trunc, **format_check(o.text, trunc)})
+
+    run_requests(llm, reqs, finish, log=log)
+    del llm
+    res = {"model": model, "cell_settings": cell.id, **smoke_summary(rows), "vllm_version": env["vllm_version"],
+           "gpu_name": env["gpu_name"], "git_commit": env["git_commit"], "rows": sorted(rows, key=lambda r: r["problem_id"])}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    log(f"[smoke] {model}: 형식 오류 {res['format_errors']}/{res['n']}, 잘림 {res['truncated']} → "
+        f"{'통과' if res['passed'] else '실패 (이 모델 셀 중단, 보고)'}")
+    return res["passed"]
+
+
 def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
     """셀 하나를 끝까지(또는 limit 문제까지) 돌린다. 반환: (기록된 샘플 수, 예정 샘플 수)."""
-    from vllm import LLM, SamplingParams
+    from vllm import SamplingParams
 
     from .generate import run_requests
 
@@ -124,16 +203,7 @@ def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
         if todo:
             with store.Lock(f"quant__{cell.prefix}"):
                 model = quantize.ensure(cell, log=log)
-            ax = axes()
-            ekw, einfo = engine_options(cell, log=log)
-            base_kw = dict(model=model, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
-                           gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
-            llm = LLM(**base_kw, **ekw)
-            einfo["max_num_seqs"] = _engine_max_seqs(llm)
-            log(f"[eval] {cell.id}: batch_invariant={einfo['batch_invariant']} max_num_seqs={einfo['max_num_seqs']}")
-            tok = llm.get_tokenizer()
-            prompts.verify_against_tokenizer(cell.model, tok)
-            env = {**env_info(), **einfo}
+            llm, tok, env = open_engine(cell, model, log)
             tpath = store.text_path(cell)
             ids = {p["id"]: prompts.prompt_ids(cell.model, p["problem"], tok) for p, _ in todo}
             reqs = [(f"{p['id']}#{k}", ids[p["id"]], SamplingParams(**sampling_kwargs(cell, k, p["id"])), (p, k))
@@ -161,19 +231,25 @@ def sync_results(label, log=print):
 
 
 def steps(tier, model):
-    """launch.sh 가 돌릴 순서: calibration → 양자화 → 평가. 각 줄 = run_acl.py 인자."""
-    if model and "," in model:  # 모델마다 calibration → 양자화 → 평가를 끝내고 다음 모델로
+    """launch.sh 가 돌릴 순서. 각 줄 = run_acl.py 인자.
+    셀 순서(plan.yaml = 우선순위 순)대로, 각 평가 바로 앞에 그 셀에 필요한 calibration·양자화를 (처음 한 번만) 넣는다.
+    그래서 뒤쪽(먼저 잘릴) 셀의 calibration 이 앞쪽 셀 평가를 늦추지 않는다(담당자 결정 B7, 2026-12-18 변경)."""
+    if model and "," in model:  # 모델마다 차례로
         return [st for m in model.split(",") for st in steps(tier, m)]
-    cells = tier_cells(tier, model)
-    calibs, quants, evals = [], [], []
-    for c in cells:
+    out, seen = [], set()
+    for c in tier_cells(tier, model):
         q = c.quant()
-        if q.get("source") and (c.model, q["source"]) not in calibs:
-            calibs.append((c.model, q["source"]))
-        if not c.is_bf16 and c.prefix not in [x.prefix for x in quants]:
-            quants.append(c)
-        evals.append(c)
-    return ([["calib", m, s] for m, s in calibs] + [["quant", c.id] for c in quants] + [["eval", c.id] for c in evals])
+        if q.get("source"):
+            sd = q.get("seed", 0)
+            key = ("calib", c.model, q["source"], sd)
+            if key not in seen:
+                seen.add(key)
+                out.append(["calib", c.model, q["source"]] + (["--seed", str(sd)] if sd else []))
+        if not c.is_bf16 and ("quant", c.prefix) not in seen:
+            seen.add(("quant", c.prefix))
+            out.append(["quant", c.id])
+        out.append(["eval", c.id])
+    return out
 
 
 def pilot(log=print, n_problems=10):

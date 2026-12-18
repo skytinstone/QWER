@@ -185,6 +185,8 @@ def test_dev1_report_runs(tmp_path):
     assert (out / "figures" / "acl_figC_temp.pdf").exists()
     md = (out / "reports" / "acl_dev1.md").read_text(encoding="utf-8")
     assert "확증 검정" in md and "noise floor" in md and "루프 지표 없음" in md
+    assert r["judgement"] is not None and "해석 / interpretation" in md and "핵심 2차 지표" in md
+    assert "CTIR & common6" in (out / "tables" / "dev1_confirm.tex").read_text()
 
 
 def test_pretext_moves_only_incomplete_untexted(tmp_path, monkeypatch):
@@ -253,7 +255,7 @@ def test_contrast_ctir_hand_example():
     # 전체 샘플 평균: self_g 는 문제마다 [정답 200, 오답(루프) 1000] → 평균 600; 나머지는 100
     c = {k: {f"p{i}": [_s(100), _s(100, idx=1)] for i in range(6)} for k in ("bf_s", "bf_g", "self_s", "wiki_s", "wiki_g")}
     c["self_g"] = {f"p{i}": [_s(200), _s(1000, ok=False, idx=1)] for i in range(6)}
-    out = S.confirmatory_ctir(c)
+    out = S.confirmatory_ctir(c)["common6"]
     assert out["D"]["est"] == pytest.approx(math.log(6))        # log(600/100) − log(100/100)
     assert out["I"]["est"] == pytest.approx(-math.log(6))       # [0 − 0] − [log 6 − 0]
     assert S.confirmatory(c)["common6"]["D"]["est"] == pytest.approx(math.log(2))  # L 은 정답 샘플만: 200/100
@@ -264,7 +266,7 @@ def test_engine_options_pinned_and_bi_opt_in(monkeypatch):
     kw, info = evaluate.engine_options(parse("q4b__bf16__none__greedy__math500"))
     assert kw == {"max_num_seqs": 256} and info["batch_invariant"] is False       # 기본 끔
     kw, _ = evaluate.engine_options(parse("q4b__bf16__none__greedy2__math500"))
-    assert kw == {"max_num_seqs": 128}
+    assert kw == {"max_num_seqs": 16}   # 담당자 결정 B3
     monkeypatch.setenv("ACL_BATCH_INVARIANT", "1")
     monkeypatch.setattr(evaluate, "batch_invariant_available", lambda: False)
     with pytest.raises(RuntimeError):                                             # 켜기로 했는데 없으면 멈춤
@@ -279,3 +281,112 @@ def test_free_space_check(tmp_path):
     quantize.check_free_space(tmp_path, 0, log=lambda *_: None)
     with pytest.raises(RuntimeError):
         quantize.check_free_space(tmp_path, 10 ** 9, log=lambda *_: None)
+
+
+# ---------------------------------------------------------------- 담당자 결정 B1–B3, B9 (2026-12-18)
+
+def _rand_conf(seed=1, n=60, eff=None):
+    """잡음이 있는 6셀 (정답 샘플 1개씩). eff = 셀별 log 배율."""
+    rng = np.random.default_rng(seed)
+    eff = eff or {}
+    base = rng.lognormal(8, 0.6, n)
+    return {k: {f"p{i}": [_s(float(base[i] * math.exp(eff.get(k, 0) + rng.normal(0, 0.3))))] for i in range(n)}
+            for k in ("bf_s", "bf_g", "self_s", "self_g", "wiki_s", "wiki_g")}
+
+
+def test_pairwise_I_does_not_alias_common():
+    c = _rand_conf()
+    out = S.confirmatory(c)
+    assert out["pairwise"]["I"] is not out["common6"]["I"]
+    out["pairwise"]["I"]["holm_reject"] = "x"
+    assert out["common6"]["I"]["holm_reject"] != "x"
+    assert out["methods"] == ["common6", "pairwise"] and out["n_common6"] == 60   # 큰 집합에서도 쌍 집합 계산(B2)
+    assert set(S.confirmatory_ctir(c)) >= {"common6", "pairwise", "methods"}
+
+
+def _fam(est_c, rej_c, est_p=None, rej_p=None):
+    est_p = est_c if est_p is None else est_p
+    rej_p = rej_c if rej_p is None else rej_p
+    return {"common6": {"X": {"est": est_c, "holm_reject": rej_c}}, "pairwise": {"X": {"est": est_p, "holm_reject": rej_p}}}
+
+
+def test_effect_status_rules():
+    assert S.effect_status(_fam(0.3, True), "X", 0.1)["status"] == S.ACCEPTED
+    assert S.effect_status(_fam(0.05, True), "X", 0.1)["status"] == S.BELOW_FLOOR        # (b) 잡음 바닥 이하
+    assert S.effect_status(_fam(0.3, False), "X", 0.1)["status"] == S.NOT_SIG
+    assert S.effect_status(_fam(0.3, True, rej_p=False), "X", 0.1)["status"] == S.SET_DISAGREE   # 집합 불일치
+    assert S.effect_status(_fam(0.3, True, est_p=-0.3), "X", 0.1)["status"] == S.SET_DISAGREE    # 부호 다름
+    assert S.effect_status(_fam(0.3, True), "X", None)["status"] == S.NO_FLOOR
+    assert S.effect_status(_fam(None, None), "X", 0.1)["status"] == S.NA
+
+
+def test_contrast_floor_and_noise_value():
+    assert S.contrast_floor("C", {"samp": 0.02, "greedy": 0.09}) == 0.02
+    assert S.contrast_floor("D", {"samp": 0.02, "greedy": 0.09}) == 0.09
+    assert S.contrast_floor("I", {"samp": 0.02, "greedy": None}) is None
+    v = S.noise_floor_value({"L": -0.03}, {"ctir": 0.1})
+    assert v["L"] == pytest.approx(0.03) and v["ctir"] == pytest.approx(math.log(1.1))
+
+
+def _st(status, sign=1):
+    return {"status": status, "sign": sign}
+
+
+def test_combine_and_interpret():
+    A, N = S.ACCEPTED, S.NOT_SIG
+    assert S.combine_metrics(_st(A), _st(A))["claim"] == "강함"
+    assert S.combine_metrics(_st(A), _st(N)) == {"claim": "약함", "sign": 1, "metric": "L"}
+    assert S.combine_metrics(_st(N), _st(A, -1)) == {"claim": "약함", "sign": -1, "metric": "CTIR"}
+    assert S.combine_metrics(_st(A), _st(A, -1))["claim"] == "불일치(지표)"
+    cl = lambda c, s=1: {"claim": c, "sign": s if c in ("강함", "약함") else 0, "metric": None}  # noqa: E731
+    assert S.interpret({"D": cl("강함"), "C": cl("없음"), "I": cl("없음")})[0] == "decoding"
+    assert S.interpret({"D": cl("없음"), "C": cl("약함"), "I": cl("없음")})[0] == "calibration"
+    code, notes = S.interpret({"D": cl("강함"), "C": cl("강함"), "I": cl("없음")})
+    assert code == "both" and any("상호작용 없음" in n for n in notes)
+    assert S.interpret({"D": cl("강함"), "C": cl("강함"), "I": cl("약함")})[1][1].startswith("상호작용 유의")
+    assert S.interpret({"D": cl("없음"), "C": cl("없음"), "I": cl("없음")}, True)[0] == "no_inflation_recommended"
+    assert S.interpret({"D": cl("없음"), "C": cl("없음"), "I": cl("없음")}, False)[0] == "none_detected"
+    code, notes = S.interpret({"D": cl("강함", -1), "C": cl("없음"), "I": cl("없음")})
+    assert code == "none_detected" and any("음의 방향" in n for n in notes)
+
+
+def test_judgement_end_to_end():
+    c = _rand_conf(eff={"self_g": 0.8, "wiki_g": 0.8})        # 디코딩 효과만 (greedy 에서 W3 가 길어짐)
+    fl = {"samp": 0.01, "greedy": 0.01}
+    j = S.judgement(S.confirmatory(c), S.confirmatory_ctir(c), fl, fl)
+    assert j["contrasts"]["D"]["claim"] == "강함" and j["contrasts"]["C"]["claim"] == "없음"
+    assert j["code"] == "decoding"
+    big = {"samp": 5.0, "greedy": 5.0}                           # 잡음 바닥이 크면 인정 안 함
+    assert S.judgement(S.confirmatory(c), S.confirmatory_ctir(c), big, big)["code"] == "none_detected"
+
+
+def test_text_agreement():
+    a = {("p1", 0): "abcdef", ("p2", 0): "same", ("p3", 0): "xyz"}
+    b = {("p1", 0): "abcXef", ("p2", 0): "same", ("p4", 0): "q"}
+    r = S.text_agreement(a, b, tokenize=lambda t: list(t))
+    assert r["n"] == 2 and r["identical"] == 0.5 and r["div_char_median"] == 3 and r["div_tok_median"] == 3
+    assert r["div_rel_median"] == pytest.approx(0.5)
+    assert S.text_agreement({}, b)["identical"] is None
+
+
+def test_smoke_format_check():
+    ok = evaluate.format_check("reasoning</think>The answer is \\boxed{3}.", False)
+    assert ok == {"has_think_end": True, "has_boxed": True, "format_error": False}
+    assert evaluate.format_check("no end \\boxed{3}", False)["format_error"]              # </think> 누락
+    assert evaluate.format_check("x</think> answer 3", False)["format_error"]               # \\boxed 누락
+    assert evaluate.format_check("\\boxed{3}</think> answer 3", False)["format_error"]   # 상자가 think 안에만
+    assert not evaluate.format_check("cut off mid", True)["format_error"]                 # 잘림은 따로 센다
+    rows = [{"format_error": False, "truncated": False}] * 10
+    assert evaluate.smoke_summary(rows)["passed"]
+    rows = rows[:9] + [{"format_error": True, "truncated": False}]
+    assert not evaluate.smoke_summary(rows)["passed"]                                   # 1/10 = 10% > 5%
+    assert evaluate.SMOKE_MODELS == ("q4h", "r1q1", "q3r1")
+
+
+def test_monitor_follows_excluded_models():
+    from qwer.acl import monitor
+
+    log = ("[launch] 2026-12-18 07:00:00 tiers=P0,P1 model=r1q7,r1q1,q3r1 commit=abc gpu=A100\n"
+           "[launch] 2026-12-18 07:00:05 ▶ smoke r1q1 (시도 1)\n"
+           "[launch] 실행 모델: r1q7,q3r1 (요청 r1q7,r1q1,q3r1)\n")
+    assert monitor.parse_log(log)[-1]["model"] == "r1q7,q3r1"

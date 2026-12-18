@@ -114,7 +114,7 @@
     **기본은 끔**(2026-12-18 검토 후 변경, decision_log 참조). `ACL_BATCH_INVARIANT=1` 일 때만 temperature 0 셀에서 켜고, 요청했는데 없으면 오류로 멈춘다(조용히 끄지 않음).
     결정성은 대신 `max_num_seqs` 고정(axes.yaml `engine`)과 GPU 종류 고정(A100 80GB)으로 맞춘다. 레코드에 `batch_invariant`, `max_num_seqs` 기록.
     Pod 의 `vllm-info` 출력은 이 항목에 적는다(미기록).
-18. **max_num_seqs**: axes.yaml 에 고정. samp·greedy·samp8·samp2·t03·t10 = 256, greedy2 = 128 (배치 구성을 바꿔 같은 설정의 반복 차이를 보는 잡음 바닥).
+18. **max_num_seqs**: axes.yaml 에 고정. samp·greedy·samp8·samp2·t03·t10 = 256, greedy2 = 16 (담당자 결정 B3; 배치 구성을 바꿔 같은 설정의 반복 차이를 보는 잡음 바닥).
     GPU 에 따라 vLLM 기본값이 달라지는 것(A100 256 / H100 1024)을 피하려고 값을 적어 둔다.
 19. **새 모델 프롬프트** (`qwer/acl/prompts.py`, 허브 공식 템플릿을 2026-12-18 내려받아 `tests/acl/fixtures/chat_templates.json` 에 고정):
     q4h(Qwen/Qwen3-4B) = 공식 템플릿의 thinking 기본값(enable_thinking 미지정 = 켬), 생성 프롬프트는 `<|im_start|>assistant\n` 으로 끝나고 `<think>` 는 모델이 쓴다
@@ -123,4 +123,10 @@
     r1q1 = r1q7 과 같은 템플릿(문자열 일치 확인)·지시문·`<think>\n` 강제. q3r1 = R1 지시문, 공식 템플릿이 `<think>` 를 붙이지 않으며 강제하지 않는다
     (q3r1 은 허브에 generation_config 가 없어 카드의 T 0.6 / top-p 0.95 를 쓴다).
 20. **여러 모델 launch**: `launch.sh P0,P1,P2 q4h,q4b` 는 등급마다 모델 순서대로 돈다(세션·로그 이름 `acl_q4h-q4b`). 모니터는 `run_acl.py monitor q4h,q4b`.
+    시작할 때 q4h·r1q1·q3r1 스모크(B9)를 먼저 돌리고, 실패한 모델은 이번 실행에서 뺀다(로그 `[launch] 실행 모델: ...`).
 21. **확증 검정 계산**: `stats.contrast` 는 대비에 든 모든 셀에서 정답 샘플이 있는 문제 집합에서 L 들을 같은 부트스트랩 인덱스로 계산한다(대비마다 시드 0 으로 새 생성기).
+22. **Deviation 2 판정 구현** (`stats.judgement`): 대비별로 L·CTIR 각각 `effect_status`(인정/비유의/잡음 이하/불일치(집합)/잡음 바닥 미확인/계산 불가),
+    `combine_metrics`(강함/약함/불일치(지표)/없음), `interpret`(decoding/calibration/both/none_detected/no_inflation_recommended).
+    잡음 바닥 셀이 아직 없으면 '잡음 바닥 미확인'으로 두고 인정하지 않는다.
+23. **greedy 텍스트 일치** (`stats.text_agreement`): 문자 단위 첫 분기 위치, 토큰 위치는 공통 접두어를 다시 토큰화한 근사(생성 토큰 ID 는 저장하지 않음).
+24. **절단**: `ACL_CUT_LEVEL=n` 이면 `plan.yaml cut_order` 앞 n 묶음을 모든 등급 목록에서 뺀다. 이미 시작한 launch 에는 적용되지 않으므로 tmux 세션을 끝내고 같은 명령으로 다시 시작한다(끝난 샘플은 건너뜀).
