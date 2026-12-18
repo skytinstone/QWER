@@ -118,8 +118,9 @@ def samples_done(cell):
 
 def step_is_done(step):
     kind, *args = step.split()
-    if kind == "calib":
-        return calib.windows_path(*args).exists()
+    if kind == "calib":   # "calib <model> <source> [--seed S]"
+        seed = int(args[args.index("--seed") + 1]) if "--seed" in args else 0
+        return calib.windows_path(args[0], args[1], seed).exists()
     if kind == "quant":
         try:
             return quantize.is_done(parse(args[0]))

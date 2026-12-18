@@ -61,3 +61,17 @@ def test_no_log(tmp_path, monkeypatch):
 def test_fmt():
     assert monitor.fmt_dur(3 * 3600 + 5 * 60) == "3시간 05분" and monitor.fmt_dur(59) == "0분"
     assert monitor.to_kst(None) == "-"
+
+
+def test_report_with_seed_calib_steps(tmp_path, monkeypatch):
+    """P1 의 시드 반복 단계("calib q4b openr1 --seed 1")가 있어도 보고서가 만들어진다."""
+    monkeypatch.setenv("ACL_WORK", str(tmp_path))
+    monkeypatch.setenv("ACL_RESULTS", str(tmp_path / "res"))
+    (tmp_path / "logs").mkdir()
+    log = ("[launch] 2026-12-18 13:20:03 tiers=P0,P1,P2 model=q4h,q4b commit=abc gpu=A100\n"
+           "[launch] 2026-12-18 13:20:30 ▶ smoke q4h (시도 1)\n")
+    (tmp_path / "logs" / "acl_q4h-q4b.log").write_text(log, encoding="utf-8")
+    assert not monitor.step_is_done("calib q4b openr1 --seed 1")
+    now = dt.datetime(2026, 12, 18, 14, 0, 0)
+    assert "예상 종료" in monitor.report("q4h,q4b", now)
+    assert "단계" in monitor.step_table("q4h,q4b", now)
