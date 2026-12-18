@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # plan.yaml 의 등급·모델 셀을 tmux 세션 안에서 순서대로 돈다: calibration → 양자화 → 평가.
 #   bash runpod/launch.sh P0 q4b          # 등급 여러 개: bash runpod/launch.sh P0,P1,P2 q4b
-#   tmux attach -t acl_q4b                # 진행 보기 (Ctrl-b d 로 빠져나옴)
+#   tmux attach -t acl_q4b                # 진행 보기 (Ctrl-b d 로 빠져나옴), 로그 $ACL_WORK/logs/acl_<model>.log
 # 끊기거나 Pod 가 재시작되면 같은 명령을 다시 실행: 끝난 샘플·창·양자화 모델은 건너뛴다.
 set -euo pipefail
 TIERS="${1:?등급 (P0|P1|P2|P1_fallback, 쉼표로 여러 개)}"
@@ -13,7 +13,7 @@ if [ "${ACL_INSIDE_TMUX:-0}" != "1" ]; then
     echo "이미 실행 중: tmux attach -t $SESSION"; exit 1
   fi
   tmux new-session -d -s "$SESSION" "ACL_INSIDE_TMUX=1 bash '$REPO/runpod/launch.sh' '$TIERS' '$MODEL'; echo '[launch] 끝. 엔터로 닫기'; read"
-  echo "시작: tmux attach -t $SESSION  (로그 /workspace/logs/${SESSION}.log)"
+  echo "시작: tmux attach -t $SESSION  (로그 ${ACL_WORK:-/workspace}/logs/${SESSION}.log)"
   exit 0
 fi
 
