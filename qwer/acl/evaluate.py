@@ -74,25 +74,22 @@ def batch_invariant_available():
         return False
 
 
-def engine_options(cell, records_of=None, log=print):
+def engine_options(cell, log=print):
     """디코딩별 엔진 설정. 반환 (LLM kwargs, 기록용 dict).
-    - greedy 계열(temperature 0): VLLM_BATCH_INVARIANT 가 있으면 켠다(Deviation 1 D). ACL_BATCH_INVARIANT=0 이면 끈다.
-    - greedy2: max_num_seqs = 같은 조건 greedy 셀 레코드의 max_num_seqs × scale (없으면 ACL_DEFAULT_MAX_SEQS, 기본 256)."""
+    - max_num_seqs: axes.yaml decoding.<key>.engine.max_num_seqs 로 고정(A100 의 vLLM 기본값 256; greedy2 는 그 절반 128).
+      GPU 종류에 따라 vLLM 기본값이 달라지는 것(H100 1024)을 막는다.
+    - batch-invariant: 기본 끔(decision_log 2026-12-18). ACL_BATCH_INVARIANT=1 이면 temperature 0 셀에서 켠다.
+      켜기로 했는데 vLLM 에 옵션이 없거나 엔진 생성이 실패하면 조용히 끄지 않고 멈춘다(한 셀 안에 설정이 섞이지 않게)."""
     sp, _ = cell.sampling()
-    dec = axes()["decoding"][cell.decoding]
+    eng = axes()["decoding"][cell.decoding].get("engine") or {}
     kw, info = {}, {"batch_invariant": False, "max_num_seqs": None}
-    if sp["temperature"] == 0 and os.environ.get("ACL_BATCH_INVARIANT", "1") == "1" and batch_invariant_available():
+    if eng.get("max_num_seqs"):
+        kw["max_num_seqs"] = int(eng["max_num_seqs"])
+    if sp["temperature"] == 0 and os.environ.get("ACL_BATCH_INVARIANT", "0") == "1":
+        if not batch_invariant_available():
+            raise RuntimeError("ACL_BATCH_INVARIANT=1 인데 vLLM 에 VLLM_BATCH_INVARIANT 가 없음")
         os.environ["VLLM_BATCH_INVARIANT"] = "1"
         info["batch_invariant"] = True
-    scale = (dec.get("engine") or {}).get("max_num_seqs_scale")
-    if scale:
-        ref = cell.__class__(cell.model, cell.precision, cell.calib, "greedy", cell.bench)
-        recs = (records_of or (lambda c: store.read(store.cell_path(c))))(ref)
-        seen = [r["max_num_seqs"] for r in recs if r.get("max_num_seqs")]
-        base = seen[0] if seen else int(os.environ.get("ACL_DEFAULT_MAX_SEQS", 256))
-        if not seen:
-            log(f"[eval] {cell.id}: 기준 greedy 셀의 max_num_seqs 기록 없음 → 기본 {base} 사용")
-        kw["max_num_seqs"] = max(1, int(base * scale))
     return kw, info
 
 
@@ -131,15 +128,7 @@ def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
             ekw, einfo = engine_options(cell, log=log)
             base_kw = dict(model=model, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
                            gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
-            try:
-                llm = LLM(**base_kw, **ekw)
-            except Exception as e:  # noqa: BLE001
-                if not einfo["batch_invariant"]:
-                    raise
-                log(f"[eval] batch-invariant 로 엔진 생성 실패 ({e!r}) → 끄고 다시 생성")
-                os.environ.pop("VLLM_BATCH_INVARIANT", None)
-                einfo["batch_invariant"] = False
-                llm = LLM(**base_kw, **ekw)
+            llm = LLM(**base_kw, **ekw)
             einfo["max_num_seqs"] = _engine_max_seqs(llm)
             log(f"[eval] {cell.id}: batch_invariant={einfo['batch_invariant']} max_num_seqs={einfo['max_num_seqs']}")
             tok = llm.get_tokenizer()

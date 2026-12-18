@@ -70,7 +70,7 @@ def cell_rows(loaded, allow):
             base = _get(loaded, c.baseline(), allow)
             if base is not None:
                 row["L"] = S.length_L(d["data"], base)
-                row["verdict"] = S.verdict(row["L"])
+                row["verdict"] = S.verdict_dev1(row["L"])  # Deviation 1 6.2: 모든 셀의 L 판정은 TOST 규칙
                 row["acc_diff"] = S.paired_accuracy(d["data"], base)
         rows.append(row)
     return rows
@@ -98,7 +98,7 @@ def hypotheses(loaded, allow):
     if all(x is not None for x in (q_c, q_b, r_c, r_bf)):
         h0 = S.h0_difference(q_c, q_b, r_c, r_bf)
         out["H0"] = {"r1_cell": r1_main, "q4b": h0["q4b"], "r1q7": h0["r1q7"], "d": h0["d"], "lo": h0["lo"], "hi": h0["hi"],
-                     "q4b_verdict": S.verdict(h0["q4b"]), "r1q7_verdict": S.verdict(h0["r1q7"]),
+                     "q4b_verdict": S.verdict_dev1(h0["q4b"]), "r1q7_verdict": S.verdict_dev1(h0["r1q7"]),
                      "supported": S.h0_supported(h0)}
     for h, (a, b) in {"H1": (("w3", "wiki", "samp"), ("w3", "self", "samp")),
                       "H2": (("w3", "self", "greedy"), ("w3", "self", "samp"))}.items():
@@ -161,7 +161,9 @@ def write_markdown(stage, rows, hyp, path, allow):
                  f"{(v + ' / ' + V_EN[v]) if v else '–'} | "
                  f"{_acc_diff(ad)} | "
                  f"{100 * h4['flip_rate_all']:.1f}% / {_fmt(h4['flip_rate_wrong'], 3, pct=True)}% | {_fmt(h4['top20_error_share'], 3, pct=True)}% |")
-    L += ["", "## 가설 판정 / Hypotheses", ""]
+    L += ["", "## 이전 가설 (탐색적) / Original hypotheses (exploratory since Deviation 1)", "",
+          "> 사전 등록 6절(Deviation 1) 이후 H0–H2 는 탐색적 기술이다. 확증 검정은 `acl_dev1.md`. 판정 열은 6.2 절 규칙(TOST). / "
+          "Since Deviation 1, H0–H2 are exploratory; confirmatory tests are in acl_dev1.md.", ""]
     if "collapse" in hyp:
         c = hyp["collapse"]
         L.append(f"- **R1-7B 붕괴 규칙 / collapse rule**: W3-self {100 * c['acc_w3']:.1f}% vs BF16 {100 * c['acc_bf16']:.1f}% → "
@@ -170,7 +172,7 @@ def write_markdown(stage, rows, hyp, path, allow):
         h = hyp["H0"]
         L += [f"- **H0** (R1-7B: `{h['r1_cell']}`): Qwen3-4B {_ci(h['q4b'])} → {h['q4b_verdict']} / {V_EN[h['q4b_verdict']]}; "
               f"R1-7B {_ci(h['r1q7'])} → {h['r1q7_verdict']} / {V_EN[h['r1q7_verdict']]}; "
-              f"d = L(R1) − L(Q4B) = {_ci(h, 'd')} → **{'지지 / supported' if h['supported'] else '지지 안 됨 / not supported'}**"]
+              f"d = L(R1) − L(Q4B) = {_ci(h, 'd')} → (탐색적 / exploratory) {'기준 충족 / criterion met' if h['supported'] else '기준 미충족 / criterion not met'}"]
     else:
         L.append("- **H0**: 필요한 셀 미완료 / required cells incomplete")
     for k, desc in (("H1", "WikiText − self (samp)"), ("H2", "greedy − samp (W3-self)")):
@@ -178,7 +180,7 @@ def write_markdown(stage, rows, hyp, path, allow):
             L.append(f"- **{k}** ({desc}): 필요한 셀 미완료 / required cells incomplete")
             continue
         parts = [f"{m}: ΔL = {_ci(r, 'dL')} (n={r['n']})" for m, r in hyp[k].items() if m != "status"]
-        L.append(f"- **{k}** ({desc}): " + "; ".join(parts) + f" → **{hyp[k]['status']}**")
+        L.append(f"- **{k}** ({desc}, 탐색적 / exploratory): " + "; ".join(parts) + f" → {hyp[k]['status']}")
     L += ["- **H4**: 기술 통계(판정 없음), 위 표의 H4 열과 오답 몫 / descriptive only, see H4 columns above.", ""]
     for n in hyp["notes"]:
         L.append(f"> {n}")
@@ -209,14 +211,14 @@ def write_tables(stage, rows, hyp, tdir):
     h = [r"\begin{tabular}{lll}", r"\toprule", r"Hypothesis & Estimate [95\% CI] & Result \\", r"\midrule"]
     if "H0" in hyp:
         x = hyp["H0"]
-        h.append(f"H0 & $d={x['d']:+.3f}$ [{x['lo']:+.3f}, {x['hi']:+.3f}] & "
-                 f"{'supported' if x['supported'] else 'not supported'} \\\\")
+        h.append(f"H0 (expl.) & $d={x['d']:+.3f}$ [{x['lo']:+.3f}, {x['hi']:+.3f}] & "
+                 f"{'criterion met' if x['supported'] else 'criterion not met'} \\\\")
     for k in ("H1", "H2"):
         for m, r in hyp.get(k, {}).items():
             if m == "status" or r["dL"] is None:
                 continue
-            h.append(f"{k} ({m}) & $\\Delta L={r['dL']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & "
-                     f"{'supported' if r['supported'] else 'not supported'} \\\\")
+            h.append(f"{k} ({m}, expl.) & $\\Delta L={r['dL']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & "
+                     f"{'criterion met' if r['supported'] else 'criterion not met'} \\\\")
     h += [r"\bottomrule", r"\end{tabular}"]
     (tdir / f"acl_{stage}_hypotheses.tex").write_text("\n".join(h) + "\n", encoding="utf-8")
 

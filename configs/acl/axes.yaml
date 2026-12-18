@@ -59,6 +59,7 @@ decoding:
     r1q1: {temperature: 0.6, top_p: 0.95, top_k: -1}
     q3r1: {temperature: 0.6, top_p: 0.95, top_k: -1}
     samples: {aime: 4, math500: 1}
+    engine: {max_num_seqs: 256}   # A100 에서의 vLLM 0.33 기본값을 고정 (H100 기본값은 1024)
   greedy: &DEC_GREEDY
     q4b: {temperature: 0.0, top_p: 1.0, top_k: -1}
     q4h: {temperature: 0.0, top_p: 1.0, top_k: -1}
@@ -66,23 +67,26 @@ decoding:
     r1q1: {temperature: 0.0, top_p: 1.0, top_k: -1}
     q3r1: {temperature: 0.0, top_p: 1.0, top_k: -1}
     samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
   samp8:
     <<: *DEC_SAMP
     samples: {aime: 8, math500: 1}
   # Deviation 1 잡음 기준선. samp2 = samp 와 같은 설정이고 셀 ID 가 달라 시드 집합이 다르다.
   samp2:
     <<: *DEC_SAMP
-  # greedy2 = greedy 와 같은 설정, 엔진 동시 요청 수(max_num_seqs)를 같은 조건 greedy 셀의 절반으로.
+  # greedy2 = greedy 와 같은 설정, 엔진 동시 요청 수(max_num_seqs)를 greedy(256)의 절반으로.
   greedy2:
     <<: *DEC_GREEDY
-    engine: {max_num_seqs_scale: 0.5}
+    engine: {max_num_seqs: 128}
   # Deviation 1 온도 스윕 (top-p 0.95, top-k 는 모델 권장값 유지, 1샘플)
   t03:
     q4b: {temperature: 0.3, top_p: 0.95, top_k: 20}
     samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
   t10:
     q4b: {temperature: 1.0, top_p: 0.95, top_k: 20}
     samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
 
 max_tokens: 32768
 max_model_len: 34816   # 32768 + 2048 (v1 과 같음)

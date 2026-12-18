@@ -18,13 +18,15 @@ Pod 2개를 병렬로 쓴다. **Pod A = q4b (Qwen3-4B-Thinking-2507)**, **Pod B 
 
 ## 1. Network Volume 만들기 (한 번)
 
-1. RunPod → Storage → **New Network Volume**: 크기 **150 GB**, 데이터센터는 A100 80GB 또는 H100 PCIe 80GB 재고가 있는 곳.
+1. RunPod → Storage → **New Network Volume**: 크기 **300 GB**, 데이터센터는 A100 80GB 재고가 있는 곳.
+   (이미 만든 볼륨은 Storage → 볼륨 → Edit 에서 늘린다. 줄일 수는 없다.)
    두 Pod 를 **같은 데이터센터**에 띄워야 볼륨을 붙일 수 있다.
-2. 예상 사용량: HF 캐시 약 25 GB(두 모델) + 양자화 모델 q4b 4개 × 8 GB + r1q7 3–4개 × 15 GB ≈ 90–115 GB.
+2. 예상 사용량(2026-12-18 계획, 모델 5개): 내려받기 ≈ 51 GB + 양자화 모델(BF16 저장) ≈ 129 GB + 같은 볼륨의 LASQ 파일 ≈ 40 GB + 텍스트·로그 ≈ 230 GB 이상.
+   양자화 전에 `ACL_MIN_FREE_GB`(기본 40) 만큼 남았는지 확인하고 모자라면 멈춘다.
 
 ## 2. Pod 만들기 (Pod 마다)
 
-1. Pods → Deploy → **Secure Cloud**, GPU **A100 80GB** 또는 **H100 PCIe 80GB** 1장, 같은 데이터센터.
+1. Pods → Deploy → **Secure Cloud**, GPU **A100 80GB** 1장(두 Pod 모두 A100; GPU 종류를 섞지 않는다), 같은 데이터센터.
 2. 템플릿: RunPod PyTorch (CUDA 12.x). Container disk 30 GB 이상. Volume 은 1번 볼륨을 `/workspace` 에 연결.
 3. **Environment Variables** (Pod 설정 화면에서 입력, 레포에는 절대 쓰지 않는다):
    - `HF_TOKEN` = Hugging Face 읽기 토큰

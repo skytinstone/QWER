@@ -10,7 +10,7 @@ import shutil
 import zlib
 from pathlib import Path
 
-from . import data, prompts
+from . import data, prompts, store
 from .cells import ROOT, axes
 
 
@@ -87,7 +87,7 @@ def generate_traces(model, source, log=print):
     cfg, ax = axes()["calib_sources"][source], axes()
     path = calib_dir(model, source) / "traces.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    done = {json.loads(l)["id"] for l in open(path, encoding="utf-8")} if path.exists() else set()
+    done = {r["id"] for r in store.read(path) if "id" in r}  # 끊겨 깨진 마지막 줄은 건너뛴다
     probs = data.load_subset(source)
     todo = [p for p in probs if p["id"] not in done]
     log(f"[calib] {model}/{source}: {len(done)}/{len(probs)} 완료, {len(todo)} 남음")
@@ -105,8 +105,7 @@ def generate_traces(model, source, log=print):
         def finish(rid, out, p, wall):
             rec = {"id": rid, "prompt": prompts.render(model, p["problem"]), "response": out.text,
                    "n_gen_tokens": len(out.token_ids), "truncated": out.finish_reason == "length"}
-            with open(path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            store._append_line(path, json.dumps(rec, ensure_ascii=False))
 
         run_requests(llm, reqs, finish, log=log)
         del llm

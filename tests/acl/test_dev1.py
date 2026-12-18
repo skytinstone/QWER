@@ -204,3 +204,78 @@ def test_pretext_moves_only_incomplete_untexted(tmp_path, monkeypatch):
     assert [m[0] for m in moved] == [part_c.id]
     assert store.cell_path(done_c).exists() and store.cell_path(new_c).exists() and not store.cell_path(part_c).exists()
     assert (tmp_path / "acl" / "_pre_text" / "q4b" / f"{part_c.id}.jsonl").exists()
+
+
+# ---------------------------------------------------------------- 검토 반영 (2026-12-18)
+
+def test_append_after_truncated_line(tmp_path):
+    p = tmp_path / "x.jsonl"
+    p.write_bytes(b'{"a": 1}\n{"b": 2')            # 끊긴 마지막 줄
+    store._append_line(p, '{"c": 3}')
+    assert store.read(p) == [{"a": 1}, {"c": 3}]   # 새 줄이 깨진 줄에 붙지 않는다
+
+
+def test_texts_plain_jsonl_roundtrip(tmp_path):
+    p = tmp_path / "t.jsonl"
+    store.append_text(p, "c", "p1", 0, "hello")
+    with open(p, "ab") as f:
+        f.write(b'{"cell": "c", "problem_id": "p2", "sam')   # 쓰다 끊김
+    store.append_text(p, "c", "p3", 1, "world")
+    assert store.read_texts(p) == {("p1", 0): "hello", ("p3", 1): "world"}
+
+
+def test_confirmatory_holm_skipped_when_contrast_missing():
+    c = {"bf_s": _cell(100, 8), "bf_g": _cell(100, 8), "self_s": _cell(100, 8), "self_g": _cell(200, 8),
+         "wiki_s": _cell(150, 8), "wiki_g": _cell(300, 8)}
+    for i in range(5):                                  # wiki greedy 가 5문제를 틀려 6셀 공통 집합이 3문제
+        c["wiki_g"][f"p{i}"] = [_s(300, ok=False)]
+    out = S.confirmatory(c)
+    assert out["common6"]["I"]["est"] is None and out["common6"]["holm_done"] is False
+    assert all(out["common6"][k]["holm_reject"] is None for k in ("D", "C", "I"))
+    assert "agree" not in out                           # 한쪽이 Holm 을 못 했으면 일치 여부를 말하지 않는다
+
+
+def test_zero_token_guard():
+    cond = {"a": [_s(0)], "b": [_s(200)]}
+    base = {"a": [_s(100)], "b": [_s(100)]}
+    assert S.ctir(cond, base)["n"] == 1 and S.ctir(cond, base)["ctir"] == pytest.approx(1.0)
+    assert S.problem_median_ratio({"a": [_s(10)]}, {"a": [_s(0)]}) is None
+
+
+def test_loop_share_requires_material_ctir():
+    cond = {"a": [_s(102, loop=0), _s(102, loop=0, idx=1)]}
+    base = {"a": [_s(100, loop=0), _s(100, loop=0, idx=1)]}
+    d = S.loop_decomposition(cond, base)
+    assert d["all"]["ctir"] == pytest.approx(0.02) and d["share"] is None   # CTIR 2% < 5% → 몫을 보고하지 않음
+
+
+def test_contrast_ctir_hand_example():
+    # 전체 샘플 평균: self_g 는 문제마다 [정답 200, 오답(루프) 1000] → 평균 600; 나머지는 100
+    c = {k: {f"p{i}": [_s(100), _s(100, idx=1)] for i in range(6)} for k in ("bf_s", "bf_g", "self_s", "wiki_s", "wiki_g")}
+    c["self_g"] = {f"p{i}": [_s(200), _s(1000, ok=False, idx=1)] for i in range(6)}
+    out = S.confirmatory_ctir(c)
+    assert out["D"]["est"] == pytest.approx(math.log(6))        # log(600/100) − log(100/100)
+    assert out["I"]["est"] == pytest.approx(-math.log(6))       # [0 − 0] − [log 6 − 0]
+    assert S.confirmatory(c)["common6"]["D"]["est"] == pytest.approx(math.log(2))  # L 은 정답 샘플만: 200/100
+
+
+def test_engine_options_pinned_and_bi_opt_in(monkeypatch):
+    monkeypatch.delenv("ACL_BATCH_INVARIANT", raising=False)
+    kw, info = evaluate.engine_options(parse("q4b__bf16__none__greedy__math500"))
+    assert kw == {"max_num_seqs": 256} and info["batch_invariant"] is False       # 기본 끔
+    kw, _ = evaluate.engine_options(parse("q4b__bf16__none__greedy2__math500"))
+    assert kw == {"max_num_seqs": 128}
+    monkeypatch.setenv("ACL_BATCH_INVARIANT", "1")
+    monkeypatch.setattr(evaluate, "batch_invariant_available", lambda: False)
+    with pytest.raises(RuntimeError):                                             # 켜기로 했는데 없으면 멈춤
+        evaluate.engine_options(parse("q4b__bf16__none__greedy__math500"))
+    kw, info = evaluate.engine_options(parse("q4b__bf16__none__samp__math500"))   # 샘플링 셀은 영향 없음
+    assert info["batch_invariant"] is False
+
+
+def test_free_space_check(tmp_path):
+    from qwer.acl import quantize
+
+    quantize.check_free_space(tmp_path, 0, log=lambda *_: None)
+    with pytest.raises(RuntimeError):
+        quantize.check_free_space(tmp_path, 10 ** 9, log=lambda *_: None)

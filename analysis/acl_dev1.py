@@ -69,7 +69,7 @@ def compare(cond, base, bench):
 
 
 def analyse(loaded, allow):
-    res = {"confirm": None, "pairs": [], "missing_confirm": []}
+    res = {"confirm": None, "confirm_ctir": None, "pairs": [], "missing_confirm": []}
     cd = {}
     for k, (prec, cal, dec) in CONFIRM_CELLS.items():
         c = Cell("q4b", prec, cal, dec, "math500")
@@ -78,6 +78,7 @@ def analyse(loaded, allow):
             res["missing_confirm"].append(c.id)
     if not res["missing_confirm"]:
         res["confirm"] = S.confirmatory(cd)
+        res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 탐색적: 같은 대비를 CTIR(전체 샘플) 척도로
     for cid, d in loaded.items():
         c = d["cell"]
         ref = reference(c)
@@ -124,8 +125,9 @@ def _confirm_lines(conf):
                 L.append(f"  - **{k}** {name}: 문제 부족(n={r['n']}) / too few problems")
                 continue
             rej = r.get("holm_reject")
-            L.append(f"  - **{k}** {name}: {r['est']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}], p={r['p']:.4f}, n={r['n']} → "
-                     f"Holm: {'기각 / reject H0' if rej else '기각 못 함 / not rejected'}")
+            hs = ("Holm 미실시(다른 대비 계산 불가) / Holm not run" if rej is None else
+                  "기각 / reject H0" if rej else "기각 못 함 / not rejected")
+            L.append(f"  - **{k}** {name}: {r['est']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}], p={r['p']:.4f}, n={r['n']} → Holm: {hs}")
     if "agree" in conf:
         L.append(f"- 두 방식의 Holm 결론 {'일치' if conf['agree'] else '불일치 — 그대로 보고'} / "
                  f"methods {'agree' if conf['agree'] else 'disagree'}")
@@ -142,6 +144,16 @@ def write_markdown(res, path, allow):
         L.append("필요한 셀 미완료 / required cells incomplete: " + ", ".join(f"`{c}`" for c in res["missing_confirm"]))
     else:
         L += _confirm_lines(res["confirm"])
+    if res.get("confirm_ctir"):
+        L += ["", "### 같은 대비의 CTIR 척도 (탐색적, 따로 Holm) / Same contrasts on the CTIR scale (exploratory)", "",
+              "L(정답 샘플)과 달리 루프·잘림이 포함된 전체 샘플 평균 토큰의 log 비. Lian et al. 의 CTIR 과 같은 척도.", ""]
+        for k, name in (("D", "디코딩"), ("C", "calibration"), ("I", "상호작용")):
+            r = res["confirm_ctir"][k]
+            if r["est"] is None:
+                L.append(f"- **{k}** {name}: 문제 부족(n={r['n']})")
+                continue
+            L.append(f"- **{k}** {name}: {r['est']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}], p={r['p']:.4f}, n={r['n']} → "
+                     f"Holm(탐색적): {'기각' if r['holm_reject'] else '기각 못 함'}")
     L += ["", "## 탐색적 지표 / Exploratory metrics", "",
           "noise floor 행 = BF16 반복(rep2) 대 BF16. 루프 지표가 '–' 인 셀은 텍스트 저장 이전 기록(루프 지표 없음).", "",
           "| 셀 / cell | 기준 / ref | exp(L)−1 [95%] | 판정(TOST) | CTIR [95%] | 문제별 log비 | 잘림 c/b (Δ) | KM 중앙값 c/b "
@@ -176,13 +188,15 @@ def write_tex(res, tdir):
                 if r["est"] is None:
                     t.append(f"{m} & {name} & -- & -- & {r['n']} & -- \\\\")
                     continue
+                hr = r.get("holm_reject")
                 t.append(f"{m} & {name} & ${r['est']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & {r['p']:.4f} & {r['n']} & "
-                         f"{'reject' if r.get('holm_reject') else 'not rejected'} \\\\")
+                         f"{'--' if hr is None else 'reject' if hr else 'not rejected'} \\\\")
     t += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "dev1_confirm.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
     for fname, noise in (("dev1_metrics.tex", False), ("dev1_noise.tex", True)):
-        rows = [r"\begin{tabular}{lrrrrrl}", r"\toprule",
-                r"Cell & $\exp(L)-1$ [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ (pt) & Loop (\%) & $\Delta$acc (pt) & Verdict \\",
+        rows = [r"\begin{tabular}{lrrrrrrl}", r"\toprule",
+                r"Cell & $\exp(L)-1$ [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ (pt) & Loop (\%) & $\Delta$acc (pt) "
+                r"& Loss/Gain (\%) & Verdict \\",
                 r"\midrule"]
         for p in res["pairs"]:
             if p["noise"] != noise:
@@ -195,7 +209,9 @@ def write_tex(res, tdir):
             tr = "--" if m["trunc"]["diff"] is None else f"{100 * m['trunc']['diff']:+.1f}"
             lp = "--" if m["loop_c"] is None else f"{100 * m['loop_c']:.1f}"
             ac = "--" if m["acc"]["diff"] is None else f"{100 * m['acc']['diff']:+.1f}"
-            rows.append(f"{_tex(p['cell'].id)} & {el} & {ct} & {tr} & {lp} & {ac} & {V_EN[m['verdict']]} \\\\")
+            rl = m.get("redline")
+            lg = "--" if not rl or rl["loss"] is None else f"{100 * rl['loss']:.1f}/{100 * rl['gain']:.1f}"
+            rows.append(f"{_tex(p['cell'].id)} & {el} & {ct} & {tr} & {lp} & {ac} & {lg} & {V_EN[m['verdict']]} \\\\")
         rows += [r"\bottomrule", r"\end{tabular}"]
         (tdir / fname).write_text("\n".join(rows) + "\n", encoding="utf-8")
 

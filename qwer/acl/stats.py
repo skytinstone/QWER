@@ -97,7 +97,8 @@ def h0_difference(q4b_cond, q4b_base, r1_cond, r1_base, seed=SEED, b=B):
 
 
 def h0_supported(h0):
-    return (h0["d"] is not None and verdict(h0["r1q7"]) == "증가 있음" and verdict(h0["q4b"]) == "증가 없음"
+    """이전 H0 (Deviation 1 이후 탐색적 기술). 판정은 6.2 절 규칙(verdict_dev1, '증가 없음' = TOST)."""
+    return (h0["d"] is not None and verdict_dev1(h0["r1q7"]) == "증가 있음" and verdict_dev1(h0["q4b"]) == "증가 없음"
             and excludes_zero(h0["lo"], h0["hi"]) and h0["d"] > 0)
 
 
@@ -167,6 +168,7 @@ def h4(samples_by_problem, top_frac=0.2):
 # Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절): 확증 검정(q4b MATH-500 2×2), TOST, 보조 길이 지표.
 
 TOST_MARGIN = math.log(1.1)
+SHARE_MIN_CTIR = 0.05     # 루프·잘림 몫은 전체 CTIR 이 5% 이상일 때만 보고 (분모가 0 근처면 의미 없음)
 COMMON_MIN = 200          # 6셀 공통 정답 집합이 이보다 작으면 대비별 쌍 집합으로도 계산 (H.3)
 HOLM_ALPHA = 0.05
 
@@ -249,13 +251,13 @@ def confirmatory(c):
         methods.append("pairwise")
     for m in methods:
         ps = [out[m][k]["p"] for k in ("D", "C", "I")]
-        if all(p is not None for p in ps):
-            for k, r in zip(("D", "C", "I"), holm(ps)):
-                out[m][k]["holm_reject"] = r
+        ok = all(p is not None for p in ps)   # 하나라도 계산 못 하면(문제 < 5) 그 방식은 Holm 을 하지 않는다
+        for k, r in zip(("D", "C", "I"), holm(ps) if ok else [None] * 3):
+            out[m][k]["holm_reject"] = r
+        out[m]["holm_done"] = ok
     out["methods"] = methods
-    if len(methods) == 2:
-        out["agree"] = all(out["common6"][k].get("holm_reject") == out["pairwise"][k].get("holm_reject")
-                           for k in ("D", "C", "I"))
+    if len(methods) == 2 and out["common6"]["holm_done"] and out["pairwise"]["holm_done"]:
+        out["agree"] = all(out["common6"][k]["holm_reject"] == out["pairwise"][k]["holm_reject"] for k in ("D", "C", "I"))
     return out
 
 
@@ -264,9 +266,14 @@ def _mean_tokens(samples, keep=None):
     return sum(t) / len(t) if t else None
 
 
+def _positive(x):
+    return x is not None and x > 0
+
+
 def _paired_means(cond, base, keep=None):
+    """두 조건 모두 평균 토큰이 양수인 문제만 (0토큰 출력만 있는 문제는 비율을 정의할 수 없어 뺀다)."""
     probs = sorted(p for p in set(cond) & set(base)
-                   if _mean_tokens(cond[p], keep) is not None and _mean_tokens(base[p], keep) is not None)
+                   if _positive(_mean_tokens(cond[p], keep)) and _positive(_mean_tokens(base[p], keep)))
     return probs, np.array([[_mean_tokens(cond[p], keep) for p in probs], [_mean_tokens(base[p], keep) for p in probs]],
                            dtype=float).reshape(2, len(probs))
 
@@ -334,8 +341,9 @@ def problem_median_ratio(cond, base):
     probs = sorted(set(cond) & set(base))
     if not probs:
         return None
-    r = [np.median([s["n_gen_tokens"] for s in cond[p]]) / np.median([s["n_gen_tokens"] for s in base[p]]) for p in probs]
-    return float(np.median(r))
+    r = [np.median([s["n_gen_tokens"] for s in cond[p]]) / np.median([s["n_gen_tokens"] for s in base[p]]) for p in probs
+         if np.median([s["n_gen_tokens"] for s in base[p]]) > 0]
+    return float(np.median(r)) if r else None
 
 
 def loop_decomposition(cond, base, seed=SEED, b=B):
@@ -344,12 +352,17 @@ def loop_decomposition(cond, base, seed=SEED, b=B):
     L 은 정답 샘플만 쓰므로 분해 대상이 아니다(보완 검토 4)."""
     if rate(cond, "loop") is None or rate(base, "loop") is None:
         return None
-    a = ctir(cond, base, seed=seed, b=b)
-    cl = ctir(cond, base, keep=lambda s: not s["loop"] and not s["truncated"], seed=seed, b=b)
+    clean = lambda s: not s["loop"] and not s["truncated"]  # noqa: E731
+    # 두 CTIR 을 같은 문제 집합(두 조건 모두 깨끗한 샘플이 있는 문제)에서 계산한다
+    keep = sorted(p for p in set(cond) & set(base) if _positive(_mean_tokens(cond[p], clean))
+                  and _positive(_mean_tokens(base[p], clean)))
+    sub = lambda d: {p: d[p] for p in keep}  # noqa: E731
+    a = ctir(sub(cond), sub(base), seed=seed, b=b)
+    cl = ctir(sub(cond), sub(base), keep=clean, seed=seed, b=b)
     share = None
-    if a["ctir"] is not None and cl["ctir"] is not None and a["ctir"] > 0:
-        share = (a["ctir"] - cl["ctir"]) / a["ctir"]
-    return {"all": a, "clean": cl, "share": share}
+    if a["ctir"] is not None and cl["ctir"] is not None and a["ctir"] >= SHARE_MIN_CTIR:
+        share = (a["ctir"] - cl["ctir"]) / a["ctir"]   # 1 을 넘으면 깨끗한 샘플만으로는 오히려 짧아졌다는 뜻
+    return {"all": a, "clean": cl, "share": share, "n": len(keep)}
 
 
 def redline_loss(cond, base):
@@ -361,3 +374,32 @@ def redline_loss(cond, base):
     rb = {p: np.mean([s["correct"] for s in base[p]]) for p in probs}
     return {"loss": float(np.mean([rb[p] * (1 - rc[p]) for p in probs])),
             "gain": float(np.mean([(1 - rb[p]) * rc[p] for p in probs])), "n": len(probs)}
+
+
+def contrast_ctir(conds, terms, seed=SEED, b=B):
+    """CTIR 계열 대비 (탐색적): 각 항이 log(전체 샘플 평균 토큰 비) = log(1 + CTIR).
+    conds 모두에 있는(평균 토큰이 양수인) 문제 집합에서, 그 집합 단위 대응 부트스트랩."""
+    means = [{p: _mean_tokens(v) for p, v in c.items()} for c in conds]
+    probs = sorted(set.intersection(*[{p for p, m in d.items() if _positive(m)} for d in means]))
+    if len(probs) < MIN_PROBLEMS:
+        return {"est": None, "lo": None, "hi": None, "p": None, "n": len(probs), "boots": None}
+    M = np.array([[d[p] for p in probs] for d in means], dtype=float)
+    idx = boot_index(len(probs), np.random.default_rng(seed), b)
+    est = float(sum(c * _L(M[i], M[j]) for c, i, j in terms))
+    boots = sum(c * _L(M[i][idx], M[j][idx]) for c, i, j in terms)
+    lo, hi = ci(boots)
+    return {"est": est, "lo": lo, "hi": hi, "p": boot_p(boots), "n": len(probs), "boots": boots}
+
+
+def confirmatory_ctir(c):
+    """확증 검정과 같은 D, C, I 를 CTIR(전체 샘플, 루프·잘림 포함) 척도로. 탐색적이며, 세 p 에 Holm 을 따로 적용한다."""
+    six = [c["bf_s"], c["bf_g"], c["self_s"], c["self_g"], c["wiki_s"], c["wiki_g"]]
+    BS, BG, SS, SG, WS, WG = range(6)
+    terms = {"D": [(1, SG, BG), (-1, SS, BS)], "C": [(1, WS, BS), (-1, SS, BS)],
+             "I": [(1, WG, BG), (-1, WS, BS), (-1, SG, BG), (1, SS, BS)]}
+    out = {k: contrast_ctir(six, t) for k, t in terms.items()}
+    ps = [out[k]["p"] for k in ("D", "C", "I")]
+    ok = all(p is not None for p in ps)
+    for k, r in zip(("D", "C", "I"), holm(ps) if ok else [None] * 3):
+        out[k]["holm_reject"] = r
+    return out
