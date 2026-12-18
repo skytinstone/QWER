@@ -1,0 +1,43 @@
+# 등급별 셀 목록 (작업 지시 4절의 표를 그대로 옮김). 셀 정의는 axes.yaml.
+# launch.sh <tier> <model> 은 이 목록의 순서대로 calibration → 양자화 → 평가를 돈다.
+#
+# P0 (q4b): {bf16, w3_self, w3_wiki, w4_self} x {samp, greedy} x aime, 그리고 w3_cl x samp x aime
+# P1 (r1q7): {bf16, w3_self, w3_wiki} x {samp, greedy} x aime, w3_numina x samp x {aime, math500}
+# P1 (두 모델): {bf16, w3_self} x samp x math500
+# P2: q4b w3_rtn x samp x aime, 두 모델 {bf16, w3_self} x samp8 x aime
+
+tiers:
+  P0:
+    - q4b__bf16__none__samp__aime
+    - q4b__bf16__none__greedy__aime
+    - q4b__w3__self__samp__aime
+    - q4b__w3__self__greedy__aime
+    - q4b__w3__wiki__samp__aime
+    - q4b__w3__wiki__greedy__aime
+    - q4b__w4__self__samp__aime
+    - q4b__w4__self__greedy__aime
+    - q4b__w3__cl__samp__aime
+  P1:
+    - r1q7__bf16__none__samp__aime
+    - r1q7__bf16__none__greedy__aime
+    - r1q7__w3__self__samp__aime
+    - r1q7__w3__self__greedy__aime
+    - r1q7__w3__wiki__samp__aime
+    - r1q7__w3__wiki__greedy__aime
+    - r1q7__w3__numina__samp__aime
+    - r1q7__w3__numina__samp__math500
+    - q4b__bf16__none__samp__math500
+    - q4b__w3__self__samp__math500
+    - r1q7__bf16__none__samp__math500
+    - r1q7__w3__self__samp__math500
+  P2:
+    - q4b__w3__rtn__samp__aime
+    - q4b__bf16__none__samp8__aime
+    - q4b__w3__self__samp8__aime
+    - r1q7__bf16__none__samp8__aime
+    - r1q7__w3__self__samp8__aime
+
+# 조건부: R1-7B 붕괴 규칙(사전 등록 3절)이 발동했을 때만 돈다. 등급별 셀 수에 넣지 않는다.
+conditional:
+  P1_fallback:
+    - r1q7__w4__self__samp__aime
