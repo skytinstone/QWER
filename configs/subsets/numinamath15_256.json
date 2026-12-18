@@ -14,2050 +14,2059 @@
    "id": "numina15-0",
    "row": 592009,
    "answer": "12",
+   "problem_sha1": "a847bd0aca56c2ec",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "a847bd0aca56c2ec"
+   "source": "orca_math"
   },
   {
    "id": "numina15-1",
    "row": 311256,
    "answer": "D",
+   "problem_sha1": "511384f9ea406172",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "511384f9ea406172"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-2",
    "row": 662956,
    "answer": "15",
+   "problem_sha1": "f97b8847ed273d02",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "f97b8847ed273d02"
+   "source": "orca_math"
   },
   {
    "id": "numina15-3",
    "row": 236554,
    "answer": "None",
+   "problem_sha1": "70af272fc7b63e32",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "70af272fc7b63e32"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-4",
    "row": 546094,
    "answer": "None",
+   "problem_sha1": "8193c9bb57c8a2e0",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "8193c9bb57c8a2e0"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-5",
    "row": 79643,
    "answer": "notfound",
+   "problem_sha1": "103bd09506ad7f74",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "103bd09506ad7f74"
+   "source": "olympiads"
   },
   {
    "id": "numina15-6",
    "row": 318285,
    "answer": "B",
+   "problem_sha1": "596998fd4b184438",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "596998fd4b184438"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-7",
    "row": 382150,
    "answer": "\\sqrt{15}",
+   "problem_sha1": "44dea9642e0e8f5f",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "44dea9642e0e8f5f"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-8",
    "row": 226510,
    "answer": "None",
+   "problem_sha1": "aee5952cca17e472",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "aee5952cca17e472"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-9",
    "row": 159594,
    "answer": "proof",
+   "problem_sha1": "dc82779c31d542bd",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "dc82779c31d542bd"
+   "source": "olympiads"
   },
   {
    "id": "numina15-10",
    "row": 639370,
    "answer": "\\$14000",
+   "problem_sha1": "424ccbc28a075f3b",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "424ccbc28a075f3b"
+   "source": "orca_math"
   },
   {
    "id": "numina15-11",
    "row": 664457,
    "answer": "2/5",
+   "problem_sha1": "4f956e2c54c2f48b",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "4f956e2c54c2f48b"
+   "source": "orca_math"
   },
   {
    "id": "numina15-12",
    "row": 494257,
    "answer": "8",
+   "problem_sha1": "c85470b83e2e9d43",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "c85470b83e2e9d43"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-13",
    "row": 330823,
    "answer": "\\text{C}",
+   "problem_sha1": "d67500273b258dea",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "d67500273b258dea"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-14",
    "row": 592324,
    "answer": "1.5",
+   "problem_sha1": "dbd4d425327292ab",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "dbd4d425327292ab"
+   "source": "orca_math"
   },
   {
    "id": "numina15-15",
    "row": 163811,
    "answer": "notfound",
+   "problem_sha1": "8f03f6cef2e8db8b",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "8f03f6cef2e8db8b"
+   "source": "olympiads"
   },
   {
    "id": "numina15-16",
    "row": 211266,
    "answer": "None",
+   "problem_sha1": "86df45aa9f7447fb",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "86df45aa9f7447fb"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-17",
    "row": 399493,
    "answer": "\\text{there is not a 90\\% confidence}",
+   "problem_sha1": "d125bf7a65721b28",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "d125bf7a65721b28"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-18",
    "row": 843222,
    "answer": "\\begin{pmatrix} \\frac{9}{26} & \\frac{3}{26} & -\\frac{12}{26} \\\\ \\frac{3}{26} & \\frac{1}{26} & -\\frac{4}{26} \\\\ -\\frac{12}{26} & -\\frac{4}{26} & \\frac{16}{26} \\end{pmatrix}",
+   "problem_sha1": "0ec907ece203ec3c",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "0ec907ece203ec3c"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-19",
    "row": 643028,
    "answer": "(100",
+   "problem_sha1": "5c15724b9b68191f",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "5c15724b9b68191f"
+   "source": "orca_math"
   },
   {
    "id": "numina15-20",
    "row": 629698,
    "answer": "36,500",
+   "problem_sha1": "85619a41f1499ec4",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "85619a41f1499ec4"
+   "source": "orca_math"
   },
   {
    "id": "numina15-21",
    "row": 797317,
    "answer": "4",
+   "problem_sha1": "be61a148ea8ea494",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "be61a148ea8ea494"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-22",
    "row": 427620,
    "answer": "\\text{D}",
+   "problem_sha1": "02f8858dbf44d0a7",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "02f8858dbf44d0a7"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-23",
    "row": 229696,
    "answer": "(12, 9) \\text{ and } (0, 0)",
+   "problem_sha1": "4a6abbdec8164ad8",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "4a6abbdec8164ad8"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-24",
    "row": 25025,
    "answer": "notfound",
+   "problem_sha1": "616d50d39aca97af",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "616d50d39aca97af"
+   "source": "olympiads"
   },
   {
    "id": "numina15-25",
    "row": 21342,
    "answer": "proof",
+   "problem_sha1": "cda85a917159c4bd",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "cda85a917159c4bd"
+   "source": "olympiads"
   },
   {
    "id": "numina15-26",
    "row": 735472,
    "answer": "x=-1",
+   "problem_sha1": "5aa1b4a7e6a7a7d5",
    "question_type": "math-word-problem",
-   "source": "inequalities",
-   "problem_sha1": "5aa1b4a7e6a7a7d5"
+   "source": "inequalities"
   },
   {
    "id": "numina15-27",
    "row": 106583,
    "answer": "9",
+   "problem_sha1": "c4573c23d393e541",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "c4573c23d393e541"
+   "source": "olympiads"
   },
   {
    "id": "numina15-28",
    "row": 174399,
    "answer": "\\frac{}{2}\\sqrt{3}",
+   "problem_sha1": "af6f4038b21cce72",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "af6f4038b21cce72"
+   "source": "olympiads"
   },
   {
    "id": "numina15-29",
    "row": 766414,
    "answer": "8, -2.5",
+   "problem_sha1": "9beb6f7f7b96110e",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "9beb6f7f7b96110e"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-30",
    "row": 521343,
    "answer": "\\text{fourth}",
+   "problem_sha1": "ea08549543b925a1",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "ea08549543b925a1"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-31",
    "row": 524947,
    "answer": "x_{1}+x_{2} \\geq \\frac{\\sqrt{3}-1}{2}",
+   "problem_sha1": "900297d06ee32efd",
    "question_type": "proof",
-   "source": "cn_k12",
-   "problem_sha1": "900297d06ee32efd"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-32",
    "row": 872172,
    "answer": "(4, 4, 4)",
+   "problem_sha1": "ba43278fdfbbec0c",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "ba43278fdfbbec0c"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-33",
    "row": 682251,
    "answer": "24",
+   "problem_sha1": "cb556510b6102b97",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "cb556510b6102b97"
+   "source": "orca_math"
   },
   {
    "id": "numina15-34",
    "row": 355630,
    "answer": "\\text{C}",
+   "problem_sha1": "2ff9e14dc5f5f221",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "2ff9e14dc5f5f221"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-35",
    "row": 519686,
    "answer": "B",
+   "problem_sha1": "aaaaa318ce4e9287",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "aaaaa318ce4e9287"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-36",
    "row": 639799,
    "answer": "7500",
+   "problem_sha1": "9b393ddfbb56336f",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "9b393ddfbb56336f"
+   "source": "orca_math"
   },
   {
    "id": "numina15-37",
    "row": 775937,
    "answer": "5",
+   "problem_sha1": "3cc27e5c65f33d23",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "3cc27e5c65f33d23"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-38",
    "row": 285774,
    "answer": "-\\frac{\\sqrt{3}}{2}",
+   "problem_sha1": "c35a139b8fab7ae3",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "c35a139b8fab7ae3"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-39",
    "row": 52149,
    "answer": "\\arccos\\frac{1+\\sqrt{1-2m}}{2},2\\arcsin\\frac{1+\\sqrt{1-2m}}{2}or\\arccos\\frac{1-\\sqrt{1-2m}}{2},2\\arcsin\\frac{1-\\sqrt{1-2m}}{2};0<",
+   "problem_sha1": "1f013cb523d23f94",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "1f013cb523d23f94"
+   "source": "olympiads"
   },
   {
    "id": "numina15-40",
    "row": 464606,
    "answer": "C",
+   "problem_sha1": "f01a26ff9b4f5ef1",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "f01a26ff9b4f5ef1"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-41",
    "row": 447994,
    "answer": "\\text{C}",
+   "problem_sha1": "83353f9ef83bc72d",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "83353f9ef83bc72d"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-42",
    "row": 510235,
    "answer": "[0, 8]",
+   "problem_sha1": "2aedac139564c10b",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "2aedac139564c10b"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-43",
    "row": 424043,
    "answer": "C",
+   "problem_sha1": "75f779f0f10bdd84",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "75f779f0f10bdd84"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-44",
    "row": 687279,
    "answer": "25\\%",
+   "problem_sha1": "d43ecb498df31389",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "d43ecb498df31389"
+   "source": "orca_math"
   },
   {
    "id": "numina15-45",
    "row": 182993,
    "answer": "proof",
+   "problem_sha1": "42dae4061cb83946",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "42dae4061cb83946"
+   "source": "olympiads"
   },
   {
    "id": "numina15-46",
    "row": 107019,
    "answer": "=3,\\quadn=4",
+   "problem_sha1": "3a501efe283e9b39",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "3a501efe283e9b39"
+   "source": "olympiads"
   },
   {
    "id": "numina15-47",
    "row": 853581,
    "answer": "90",
+   "problem_sha1": "cbfaf5e1b98ed67a",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "cbfaf5e1b98ed67a"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-48",
    "row": 156347,
    "answer": "126",
+   "problem_sha1": "344b35cce56bf31f",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "344b35cce56bf31f"
+   "source": "olympiads"
   },
   {
    "id": "numina15-49",
    "row": 506909,
    "answer": "4x - 5, x \\in [2, 4]",
+   "problem_sha1": "cc584ce25960202e",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "cc584ce25960202e"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-50",
    "row": 489472,
    "answer": "35",
+   "problem_sha1": "df10e942734502ca",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "df10e942734502ca"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-51",
    "row": 725892,
    "answer": "proof",
+   "problem_sha1": "375d407235101331",
    "question_type": "proof",
-   "source": "cn_contest",
-   "problem_sha1": "375d407235101331"
+   "source": "cn_contest"
   },
   {
    "id": "numina15-52",
    "row": 637502,
    "answer": "1/3",
+   "problem_sha1": "87f51dc04dc5af20",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "87f51dc04dc5af20"
+   "source": "orca_math"
   },
   {
    "id": "numina15-53",
    "row": 88706,
    "answer": "42",
+   "problem_sha1": "87837cd21460abcf",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "87837cd21460abcf"
+   "source": "olympiads"
   },
   {
    "id": "numina15-54",
    "row": 314681,
    "answer": "C",
+   "problem_sha1": "50ef702862992f73",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "50ef702862992f73"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-55",
    "row": 596113,
    "answer": "40",
+   "problem_sha1": "109f5d1324b7be38",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "109f5d1324b7be38"
+   "source": "orca_math"
   },
   {
    "id": "numina15-56",
    "row": 118903,
    "answer": "notfound",
+   "problem_sha1": "52d5ab47173d5c89",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "52d5ab47173d5c89"
+   "source": "olympiads"
   },
   {
    "id": "numina15-57",
    "row": 808817,
    "answer": "y = \\frac{5}{3}x - 17",
+   "problem_sha1": "eaf513395fe6bcd3",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "eaf513395fe6bcd3"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-59",
    "row": 354696,
    "answer": "x < y",
+   "problem_sha1": "4d9b2cd1dafd0aad",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "4d9b2cd1dafd0aad"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-60",
    "row": 877713,
    "answer": "52",
+   "problem_sha1": "e0e20895125ae4ba",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "e0e20895125ae4ba"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-61",
    "row": 425671,
    "answer": "\\text{C: }\\dfrac{\\pi}{2}",
+   "problem_sha1": "e8683a5bf1d6c77c",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "e8683a5bf1d6c77c"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-62",
    "row": 293281,
    "answer": "\\pi",
+   "problem_sha1": "4f06ad80464973b9",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "4f06ad80464973b9"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-63",
    "row": 804621,
    "answer": "24",
+   "problem_sha1": "d31fb68fffeb1b5d",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "d31fb68fffeb1b5d"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-64",
    "row": 826573,
    "answer": "24",
+   "problem_sha1": "3e0a364734330d07",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "3e0a364734330d07"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-65",
    "row": 119862,
    "answer": "proof",
+   "problem_sha1": "40a54bcb15a048db",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "40a54bcb15a048db"
+   "source": "olympiads"
   },
   {
    "id": "numina15-66",
    "row": 293243,
    "answer": "2",
+   "problem_sha1": "bafead4d932e2991",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "bafead4d932e2991"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-67",
    "row": 472814,
    "answer": "B",
+   "problem_sha1": "c9301e2837b7f787",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "c9301e2837b7f787"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-68",
    "row": 825743,
    "answer": "754.5",
+   "problem_sha1": "d86da86554097c79",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "d86da86554097c79"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-69",
    "row": 172004,
    "answer": "proof",
+   "problem_sha1": "55a259ae9be7cf10",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "55a259ae9be7cf10"
+   "source": "olympiads"
   },
   {
    "id": "numina15-70",
    "row": 807917,
    "answer": "\\frac{1}{5}",
+   "problem_sha1": "887122afd03ec4c7",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "887122afd03ec4c7"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-71",
    "row": 4553,
    "answer": "proof",
+   "problem_sha1": "ba21b08c4e7804ca",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "ba21b08c4e7804ca"
+   "source": "olympiads"
   },
   {
    "id": "numina15-72",
    "row": 569711,
    "answer": "0.000075",
+   "problem_sha1": "a5e61573c5c1c890",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "a5e61573c5c1c890"
+   "source": "orca_math"
   },
   {
    "id": "numina15-73",
    "row": 515019,
    "answer": "\\text{B}",
+   "problem_sha1": "10430166b2880ffe",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "10430166b2880ffe"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-74",
    "row": 391990,
    "answer": "k \\in \\left(\\frac{1}{2}, 1\\right)",
+   "problem_sha1": "b664ce451878a1ff",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "b664ce451878a1ff"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-75",
    "row": 293535,
    "answer": "\\frac{3+ \\sqrt{3}}{2}",
+   "problem_sha1": "71d7f3e2958bc283",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "71d7f3e2958bc283"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-76",
    "row": 478649,
    "answer": "\\frac{7}{8}",
+   "problem_sha1": "7ca5a1eae19c2b72",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "7ca5a1eae19c2b72"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-77",
    "row": 25644,
    "answer": "proof",
+   "problem_sha1": "cadb5037cffe5560",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "cadb5037cffe5560"
+   "source": "olympiads"
   },
   {
    "id": "numina15-78",
    "row": 232877,
    "answer": "None",
+   "problem_sha1": "c5a9a401dbac6bec",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "c5a9a401dbac6bec"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-79",
    "row": 845281,
    "answer": "(0, 4)",
+   "problem_sha1": "24f10310d2a95573",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "24f10310d2a95573"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-80",
    "row": 96040,
    "answer": "D",
+   "problem_sha1": "09dd8aea4f14f7ed",
    "question_type": "MCQ",
-   "source": "olympiads",
-   "problem_sha1": "09dd8aea4f14f7ed"
+   "source": "olympiads"
   },
   {
    "id": "numina15-81",
    "row": 29307,
    "answer": "153846",
+   "problem_sha1": "e832f57785e87f4a",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "e832f57785e87f4a"
+   "source": "olympiads"
   },
   {
    "id": "numina15-82",
    "row": 669507,
    "answer": "1105",
+   "problem_sha1": "e212d603298c0d44",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "e212d603298c0d44"
+   "source": "orca_math"
   },
   {
    "id": "numina15-83",
    "row": 182351,
    "answer": "90;189;288;387;486;585;684;783;882;981;990",
+   "problem_sha1": "614c4fcda2a04d0b",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "614c4fcda2a04d0b"
+   "source": "olympiads"
   },
   {
    "id": "numina15-84",
    "row": 247384,
    "answer": "None",
+   "problem_sha1": "f416bce5ac66321f",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "f416bce5ac66321f"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-85",
    "row": 590026,
    "answer": "20\\%",
+   "problem_sha1": "1120c92850f9c50d",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "1120c92850f9c50d"
+   "source": "orca_math"
   },
   {
    "id": "numina15-86",
    "row": 158677,
    "answer": "notfound",
+   "problem_sha1": "163121eafa65c0c4",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "163121eafa65c0c4"
+   "source": "olympiads"
   },
   {
    "id": "numina15-87",
    "row": 319542,
    "answer": "3x - 10",
+   "problem_sha1": "8623a2b7cb95de9d",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "8623a2b7cb95de9d"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-88",
    "row": 562564,
    "answer": "17",
+   "problem_sha1": "2360eec09e276a3b",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "2360eec09e276a3b"
+   "source": "orca_math"
   },
   {
    "id": "numina15-89",
    "row": 810045,
    "answer": "6",
+   "problem_sha1": "f50fca731642ffb4",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "f50fca731642ffb4"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-90",
    "row": 622915,
    "answer": "80",
+   "problem_sha1": "7d486f1f31fedcde",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "7d486f1f31fedcde"
+   "source": "orca_math"
   },
   {
    "id": "numina15-91",
    "row": 731373,
    "answer": "proof",
+   "problem_sha1": "b767659e0c32624d",
    "question_type": "proof",
-   "source": "inequalities",
-   "problem_sha1": "b767659e0c32624d"
+   "source": "inequalities"
   },
   {
    "id": "numina15-92",
    "row": 95830,
    "answer": "proof",
+   "problem_sha1": "2e453e4cfa085e8e",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "2e453e4cfa085e8e"
+   "source": "olympiads"
   },
   {
    "id": "numina15-93",
    "row": 190285,
    "answer": "10",
+   "problem_sha1": "60325372370d1fa7",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "60325372370d1fa7"
+   "source": "olympiads"
   },
   {
    "id": "numina15-94",
    "row": 783740,
    "answer": "5 + \\sqrt{55}",
+   "problem_sha1": "3722cb27a6e82795",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "3722cb27a6e82795"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-95",
    "row": 275749,
    "answer": "200",
+   "problem_sha1": "f01e366fde3d36cc",
    "question_type": "math-word-problem",
-   "source": "metamath",
-   "problem_sha1": "f01e366fde3d36cc"
+   "source": "metamath"
   },
   {
    "id": "numina15-96",
    "row": 283046,
    "answer": "5 \\sqrt{6}",
+   "problem_sha1": "b1551b3c47443f15",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "b1551b3c47443f15"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-97",
    "row": 220236,
    "answer": "None",
+   "problem_sha1": "648a87e7bfff41d5",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "648a87e7bfff41d5"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-98",
    "row": 467094,
    "answer": "1006",
+   "problem_sha1": "b36dc23a16a61984",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "b36dc23a16a61984"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-99",
    "row": 324675,
    "answer": "C",
+   "problem_sha1": "17f427c59e0db031",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "17f427c59e0db031"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-100",
    "row": 519928,
    "answer": "\\lambda= \\frac {1}{2}",
+   "problem_sha1": "0d75e30df598da37",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "0d75e30df598da37"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-101",
    "row": 504589,
    "answer": "2.48 \\times 10^{5}",
+   "problem_sha1": "4737c31e5b5dd2f5",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "4737c31e5b5dd2f5"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-102",
    "row": 559571,
    "answer": "40",
+   "problem_sha1": "a1065eb4df295211",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "a1065eb4df295211"
+   "source": "orca_math"
   },
   {
    "id": "numina15-103",
    "row": 176962,
    "answer": "proof",
+   "problem_sha1": "0642752bb9c23fa0",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "0642752bb9c23fa0"
+   "source": "olympiads"
   },
   {
    "id": "numina15-104",
    "row": 238757,
    "answer": "None",
+   "problem_sha1": "598ae7a3e964e843",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "598ae7a3e964e843"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-105",
    "row": 386798,
    "answer": "[\\frac{2}{13}, 1]",
+   "problem_sha1": "bab7dd68615f779b",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "bab7dd68615f779b"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-106",
    "row": 378020,
    "answer": "(-\\infty, -2) \\cup (1, +\\infty)",
+   "problem_sha1": "1d70b7dd2c6517af",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "1d70b7dd2c6517af"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-107",
    "row": 449018,
    "answer": "2",
+   "problem_sha1": "2674b1371cb42069",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "2674b1371cb42069"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-108",
    "row": 30737,
    "answer": "z_{}=\\frac{3}{8}R",
+   "problem_sha1": "7c6e2c98624c4d24",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "7c6e2c98624c4d24"
+   "source": "olympiads"
   },
   {
    "id": "numina15-109",
    "row": 97594,
    "answer": "C",
+   "problem_sha1": "4a57bcef6b206253",
    "question_type": "MCQ",
-   "source": "olympiads",
-   "problem_sha1": "4a57bcef6b206253"
+   "source": "olympiads"
   },
   {
    "id": "numina15-110",
    "row": 241615,
    "answer": "None",
+   "problem_sha1": "853020866b45523e",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "853020866b45523e"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-111",
    "row": 263473,
    "answer": "None",
+   "problem_sha1": "b4eaa5ab703b332b",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "b4eaa5ab703b332b"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-112",
    "row": 115134,
    "answer": "8",
+   "problem_sha1": "288ad418fb4c09be",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "288ad418fb4c09be"
+   "source": "olympiads"
   },
   {
    "id": "numina15-113",
    "row": 220741,
    "answer": "None",
+   "problem_sha1": "6a1ac846e63cee86",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "6a1ac846e63cee86"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-114",
    "row": 206334,
    "answer": "(ax_1^2 + bx_1 + c)(ax_2^2 + bx_2 + c) \\cdots (ax_5^2 + bx_5 + c) \\geq 1",
+   "problem_sha1": "7e8c028ae1993913",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "7e8c028ae1993913"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-115",
    "row": 213780,
    "answer": "n 2^{n-1} - (n-1) 2^{n-2}",
+   "problem_sha1": "f2a68cd70cdfbf67",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "f2a68cd70cdfbf67"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-116",
    "row": 624395,
    "answer": "40",
+   "problem_sha1": "6b9fadf86c4e70df",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "6b9fadf86c4e70df"
+   "source": "orca_math"
   },
   {
    "id": "numina15-117",
    "row": 734641,
    "answer": "proof",
+   "problem_sha1": "e25d89156f354db9",
    "question_type": "proof",
-   "source": "inequalities",
-   "problem_sha1": "e25d89156f354db9"
+   "source": "inequalities"
   },
   {
    "id": "numina15-118",
    "row": 776112,
    "answer": "\\left(\\frac{3\\sqrt{2}}{4}, \\frac{3\\sqrt{2}}{4}, \\frac{3\\sqrt{3}}{2}\\right)",
+   "problem_sha1": "5f63c228ff48fffd",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "5f63c228ff48fffd"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-119",
    "row": 543216,
    "answer": "\\text{B}",
+   "problem_sha1": "9e41b7db4dcf1119",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "9e41b7db4dcf1119"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-120",
    "row": 297331,
    "answer": "\\text{A: } -2",
+   "problem_sha1": "1bb2798fecc3d569",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "1bb2798fecc3d569"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-121",
    "row": 652525,
    "answer": "80",
+   "problem_sha1": "5d83664441df550f",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "5d83664441df550f"
+   "source": "orca_math"
   },
   {
    "id": "numina15-122",
    "row": 470270,
    "answer": "\\text{D}",
+   "problem_sha1": "478967dc62aacf0f",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "478967dc62aacf0f"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-123",
    "row": 479451,
    "answer": "C",
+   "problem_sha1": "f96010077b3ba6f2",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "f96010077b3ba6f2"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-124",
    "row": 7506,
    "answer": "notfound",
+   "problem_sha1": "981af7bb583baa74",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "981af7bb583baa74"
+   "source": "olympiads"
   },
   {
    "id": "numina15-125",
    "row": 187527,
    "answer": "proof",
+   "problem_sha1": "29de25f18de06ed6",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "29de25f18de06ed6"
+   "source": "olympiads"
   },
   {
    "id": "numina15-126",
    "row": 428747,
    "answer": "0",
+   "problem_sha1": "4109e389d69282a6",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "4109e389d69282a6"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-127",
    "row": 365567,
    "answer": "D",
+   "problem_sha1": "99c9d859f949dff5",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "99c9d859f949dff5"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-128",
    "row": 282383,
    "answer": "( \\dfrac {1}{2})^{2} \\times C\\_{ 8 }^{ 2 } = 7",
+   "problem_sha1": "7aa649267bbc9c97",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "7aa649267bbc9c97"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-129",
    "row": 420851,
    "answer": "\\text{True}",
+   "problem_sha1": "c07bd15f6ca416c8",
    "question_type": "proof",
-   "source": "cn_k12",
-   "problem_sha1": "c07bd15f6ca416c8"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-130",
    "row": 667004,
    "answer": "168",
+   "problem_sha1": "b928468cfe5ac14a",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "b928468cfe5ac14a"
+   "source": "orca_math"
   },
   {
    "id": "numina15-131",
    "row": 284192,
    "answer": "7",
+   "problem_sha1": "e1bb1988ddf217d4",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "e1bb1988ddf217d4"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-132",
    "row": 586918,
    "answer": "2",
+   "problem_sha1": "98d7446648847b17",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "98d7446648847b17"
+   "source": "orca_math"
   },
   {
    "id": "numina15-133",
    "row": 516428,
    "answer": "0.7",
+   "problem_sha1": "470b51103c0432e5",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "470b51103c0432e5"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-134",
    "row": 419550,
    "answer": "C",
+   "problem_sha1": "ca39836eb72a8e1e",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "ca39836eb72a8e1e"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-135",
    "row": 146580,
    "answer": "1089",
+   "problem_sha1": "767a6d932a280387",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "767a6d932a280387"
+   "source": "olympiads"
   },
   {
    "id": "numina15-136",
    "row": 622058,
    "answer": "980",
+   "problem_sha1": "1d3bcab1fe91fb55",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "1d3bcab1fe91fb55"
+   "source": "orca_math"
   },
   {
    "id": "numina15-137",
    "row": 359647,
    "answer": "x \\leqslant 1",
+   "problem_sha1": "9a7cf55eb023766e",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "9a7cf55eb023766e"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-138",
    "row": 5679,
    "answer": "\\in(-\\infty,-1/\\sqrt{2})\\cup(1/\\sqrt{2},+\\infty)",
+   "problem_sha1": "624f2d34fde269d1",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "624f2d34fde269d1"
+   "source": "olympiads"
   },
   {
    "id": "numina15-139",
    "row": 668938,
    "answer": "350",
+   "problem_sha1": "035d89e11559de12",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "035d89e11559de12"
+   "source": "orca_math"
   },
   {
    "id": "numina15-140",
    "row": 307382,
    "answer": "x=-3",
+   "problem_sha1": "85e1deb77f2dce21",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "85e1deb77f2dce21"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-141",
    "row": 562976,
    "answer": "0.5556",
+   "problem_sha1": "6de26610ed849a7a",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "6de26610ed849a7a"
+   "source": "orca_math"
   },
   {
    "id": "numina15-142",
    "row": 400014,
    "answer": "-1",
+   "problem_sha1": "3299176a509a538b",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "3299176a509a538b"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-143",
    "row": 403102,
    "answer": "f(3.5) = -f(0.5 + 2) = -(-3) = 3",
+   "problem_sha1": "0c9d45619abf9bab",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "0c9d45619abf9bab"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-144",
    "row": 22365,
    "answer": "proof",
+   "problem_sha1": "cad589cccaa2b84b",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "cad589cccaa2b84b"
+   "source": "olympiads"
   },
   {
    "id": "numina15-145",
    "row": 52981,
    "answer": "proof",
+   "problem_sha1": "e4c329c7f36afb30",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "e4c329c7f36afb30"
+   "source": "olympiads"
   },
   {
    "id": "numina15-146",
    "row": 507141,
    "answer": "c < a < b",
+   "problem_sha1": "87c65b85b1bb5905",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "87c65b85b1bb5905"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-147",
    "row": 803290,
    "answer": "636",
+   "problem_sha1": "21a65dfa56670517",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "21a65dfa56670517"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-148",
    "row": 1004,
    "answer": "notfound",
+   "problem_sha1": "fca55aed5f30af2f",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "fca55aed5f30af2f"
+   "source": "olympiads"
   },
   {
    "id": "numina15-149",
    "row": 39536,
    "answer": "\\frac{3}{14}",
+   "problem_sha1": "df5a8fb3c4206ad1",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "df5a8fb3c4206ad1"
+   "source": "olympiads"
   },
   {
    "id": "numina15-150",
    "row": 525777,
    "answer": "B",
+   "problem_sha1": "fd6ee1186ee77f2e",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "fd6ee1186ee77f2e"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-151",
    "row": 194929,
    "answer": "2",
+   "problem_sha1": "25f4404a9a336af1",
    "question_type": "math-word-problem",
-   "source": "olympiads_ref",
-   "problem_sha1": "25f4404a9a336af1"
+   "source": "olympiads_ref"
   },
   {
    "id": "numina15-152",
    "row": 455204,
    "answer": "\\text{isosceles or right triangle}",
+   "problem_sha1": "a7feda7cb565a149",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "a7feda7cb565a149"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-153",
    "row": 99954,
    "answer": "proof",
+   "problem_sha1": "5feb9f565e8e1f7e",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "5feb9f565e8e1f7e"
+   "source": "olympiads"
   },
   {
    "id": "numina15-154",
    "row": 199034,
    "answer": "16",
+   "problem_sha1": "a33ead078243f139",
    "question_type": "MCQ",
-   "source": "amc_aime",
-   "problem_sha1": "a33ead078243f139"
+   "source": "amc_aime"
   },
   {
    "id": "numina15-155",
    "row": 94557,
    "answer": "(\\sin\\frac{\\pi}{n}+\\frac{1}{\\sin\\frac{\\pi}{n}})^{n}",
+   "problem_sha1": "1c346917541108aa",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "1c346917541108aa"
+   "source": "olympiads"
   },
   {
    "id": "numina15-156",
    "row": 735197,
    "answer": "not found",
+   "problem_sha1": "f58bd0d51400ed3c",
    "question_type": "proof",
-   "source": "inequalities",
-   "problem_sha1": "f58bd0d51400ed3c"
+   "source": "inequalities"
   },
   {
    "id": "numina15-157",
    "row": 873173,
    "answer": "1010",
+   "problem_sha1": "14b5174620f19b67",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "14b5174620f19b67"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-158",
    "row": 655250,
    "answer": "9",
+   "problem_sha1": "8a7e4869ba773df1",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "8a7e4869ba773df1"
+   "source": "orca_math"
   },
   {
    "id": "numina15-159",
    "row": 632232,
    "answer": "3",
+   "problem_sha1": "fe6d5ae33bfefb70",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "fe6d5ae33bfefb70"
+   "source": "orca_math"
   },
   {
    "id": "numina15-160",
    "row": 266026,
    "answer": "None",
+   "problem_sha1": "2ad3797d940ecf21",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "2ad3797d940ecf21"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-161",
    "row": 184040,
    "answer": "2",
+   "problem_sha1": "1bafaeee0abc10be",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "1bafaeee0abc10be"
+   "source": "olympiads"
   },
   {
    "id": "numina15-162",
    "row": 108174,
    "answer": "x<y",
+   "problem_sha1": "d54b2d952ea34413",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "d54b2d952ea34413"
+   "source": "olympiads"
   },
   {
    "id": "numina15-163",
    "row": 771171,
    "answer": "0",
+   "problem_sha1": "cb7cfc8ad7edca28",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "cb7cfc8ad7edca28"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-164",
    "row": 575214,
    "answer": "13",
+   "problem_sha1": "a4da66c106f2f18f",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "a4da66c106f2f18f"
+   "source": "orca_math"
   },
   {
    "id": "numina15-165",
    "row": 140340,
    "answer": "2576",
+   "problem_sha1": "40fad40521c65b09",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "40fad40521c65b09"
+   "source": "olympiads"
   },
   {
    "id": "numina15-166",
    "row": 329781,
    "answer": "A",
+   "problem_sha1": "0d8b967d384da9a2",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "0d8b967d384da9a2"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-167",
    "row": 342951,
    "answer": "a_n=3(2^n-1)",
+   "problem_sha1": "bb57707295ade1a1",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "bb57707295ade1a1"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-168",
    "row": 438463,
    "answer": "220\\text{ yuan}",
+   "problem_sha1": "f1d990fc770b072c",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "f1d990fc770b072c"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-169",
    "row": 202189,
    "answer": "528",
+   "problem_sha1": "1784fc28fcb4d98b",
    "question_type": "MCQ",
-   "source": "amc_aime",
-   "problem_sha1": "1784fc28fcb4d98b"
+   "source": "amc_aime"
   },
   {
    "id": "numina15-170",
    "row": 135805,
    "answer": "proof",
+   "problem_sha1": "6263e0c4ccc510ba",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "6263e0c4ccc510ba"
+   "source": "olympiads"
   },
   {
    "id": "numina15-171",
    "row": 159670,
    "answer": "proof",
+   "problem_sha1": "33618e879872139c",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "33618e879872139c"
+   "source": "olympiads"
   },
   {
    "id": "numina15-172",
    "row": 261143,
    "answer": "\\frac{19}{27}",
+   "problem_sha1": "c0224a3ae247f378",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "c0224a3ae247f378"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-173",
    "row": 725496,
    "answer": "(x-2)^{2}+(y-1)^{2}=5",
+   "problem_sha1": "53ff884b819274d9",
    "question_type": "math-word-problem",
-   "source": "cn_contest",
-   "problem_sha1": "53ff884b819274d9"
+   "source": "cn_contest"
   },
   {
    "id": "numina15-174",
    "row": 869715,
    "answer": "3651",
+   "problem_sha1": "f0e70ee2821056a0",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "f0e70ee2821056a0"
-  },
-  {
-   "id": "numina15-175",
-   "row": 879792,
-   "answer": "\\frac{4}{15}",
-   "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "5ab51f5a3ebc2eb6"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-176",
    "row": 309124,
    "answer": "\\frac{\\sqrt{2}}{2}",
+   "problem_sha1": "dccbad187b9d698d",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "dccbad187b9d698d"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-177",
    "row": 256572,
    "answer": "None",
+   "problem_sha1": "1becc480767c6e66",
    "question_type": "MCQ",
-   "source": "aops_forum",
-   "problem_sha1": "1becc480767c6e66"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-178",
    "row": 130350,
    "answer": "0",
+   "problem_sha1": "3a15a8c352495bc4",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "3a15a8c352495bc4"
+   "source": "olympiads"
   },
   {
    "id": "numina15-179",
    "row": 219677,
    "answer": "None",
+   "problem_sha1": "9eff69955bfc0d70",
    "question_type": "proof",
-   "source": "aops_forum",
-   "problem_sha1": "9eff69955bfc0d70"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-180",
    "row": 24235,
    "answer": "proof",
+   "problem_sha1": "2dc62bc742675a9d",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "2dc62bc742675a9d"
+   "source": "olympiads"
   },
   {
    "id": "numina15-181",
    "row": 752130,
    "answer": "56",
+   "problem_sha1": "8b07c162e07085ca",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "8b07c162e07085ca"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-182",
    "row": 4778,
    "answer": "{\\frac{\\pi}{2}+\\pin;\\\\frac{\\pi}{6}+\\pik;k,n\\in\\mathrm{Z}}",
+   "problem_sha1": "83b92396f5a271f1",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "83b92396f5a271f1"
+   "source": "olympiads"
   },
   {
    "id": "numina15-183",
    "row": 418496,
    "answer": "\\text{(2) The line } AB \\text{ always passes through the fixed point } (0, m).",
+   "problem_sha1": "92aa070c499f52f5",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "92aa070c499f52f5"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-184",
    "row": 361015,
    "answer": "7",
+   "problem_sha1": "46806aed8a699fee",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "46806aed8a699fee"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-185",
    "row": 550557,
    "answer": "149",
+   "problem_sha1": "b4317bffad02ed7a",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "b4317bffad02ed7a"
+   "source": "orca_math"
   },
   {
    "id": "numina15-186",
    "row": 167381,
    "answer": "-\\arccos\\frac{4}{5}+(2k+1)\\pi,-\\frac{1}{2}",
+   "problem_sha1": "55a8c7ff2b15bfe5",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "55a8c7ff2b15bfe5"
+   "source": "olympiads"
   },
   {
    "id": "numina15-187",
    "row": 664688,
    "answer": "20\\%",
+   "problem_sha1": "d5fe598c68337d96",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "d5fe598c68337d96"
+   "source": "orca_math"
   },
   {
    "id": "numina15-188",
    "row": 350951,
    "answer": "3",
+   "problem_sha1": "8f2f8a3be229533d",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "8f2f8a3be229533d"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-189",
    "row": 157634,
    "answer": "proof",
+   "problem_sha1": "11c511b7f39a7d4d",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "11c511b7f39a7d4d"
+   "source": "olympiads"
   },
   {
    "id": "numina15-190",
    "row": 692395,
    "answer": "\\$120",
+   "problem_sha1": "f320f3d0d0290a07",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "f320f3d0d0290a07"
+   "source": "orca_math"
   },
   {
    "id": "numina15-191",
    "row": 507387,
    "answer": "\\frac{1}{14}",
+   "problem_sha1": "0f6a04ef528fcb0f",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "0f6a04ef528fcb0f"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-192",
    "row": 687085,
    "answer": "1",
+   "problem_sha1": "fd6d264ece917469",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "fd6d264ece917469"
+   "source": "orca_math"
   },
   {
    "id": "numina15-193",
    "row": 528119,
    "answer": "-1",
+   "problem_sha1": "950026e6c24aacd2",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "950026e6c24aacd2"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-194",
    "row": 89671,
    "answer": "proof",
+   "problem_sha1": "877bfb31b8df3412",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "877bfb31b8df3412"
+   "source": "olympiads"
   },
   {
    "id": "numina15-195",
    "row": 753709,
    "answer": "70",
+   "problem_sha1": "6eefbc022594e794",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "6eefbc022594e794"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-196",
    "row": 503928,
    "answer": "\\frac{c}{a} = 16",
+   "problem_sha1": "77df9eca0f9d3c61",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "77df9eca0f9d3c61"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-197",
    "row": 489743,
    "answer": "45",
+   "problem_sha1": "c59b4244ff3b955a",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "c59b4244ff3b955a"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-198",
    "row": 883767,
    "answer": "7",
+   "problem_sha1": "df30357f2817cf47",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "df30357f2817cf47"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-199",
    "row": 815227,
    "answer": "20",
+   "problem_sha1": "1a2d5592fadca4da",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "1a2d5592fadca4da"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-200",
    "row": 224312,
    "answer": "\\frac{\\pi}{2} - 1",
+   "problem_sha1": "203d3ee15b7aa909",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "203d3ee15b7aa909"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-201",
    "row": 226931,
    "answer": "None",
+   "problem_sha1": "fa7bcdcc7d0bbd28",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "fa7bcdcc7d0bbd28"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-202",
    "row": 323492,
    "answer": "[1 - \\sqrt{3}, 3]",
+   "problem_sha1": "7c8695010bf327c7",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "7c8695010bf327c7"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-203",
    "row": 624402,
    "answer": "7",
+   "problem_sha1": "8c7ba09cf3160b58",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "8c7ba09cf3160b58"
+   "source": "orca_math"
   },
   {
    "id": "numina15-204",
    "row": 82727,
    "answer": "proof",
+   "problem_sha1": "ea5e9caba9d8c369",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "ea5e9caba9d8c369"
+   "source": "olympiads"
   },
   {
    "id": "numina15-205",
    "row": 584355,
    "answer": "20",
+   "problem_sha1": "6f2d38fd31170769",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "6f2d38fd31170769"
+   "source": "orca_math"
   },
   {
    "id": "numina15-206",
    "row": 613394,
    "answer": "\\$550",
+   "problem_sha1": "4d2f411219613b8a",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "4d2f411219613b8a"
+   "source": "orca_math"
   },
   {
    "id": "numina15-207",
    "row": 372623,
    "answer": "-25",
+   "problem_sha1": "62753d6f84033060",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "62753d6f84033060"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-208",
    "row": 200596,
    "answer": "736",
+   "problem_sha1": "691bd675ed50db1b",
    "question_type": "math-word-problem",
-   "source": "amc_aime",
-   "problem_sha1": "691bd675ed50db1b"
+   "source": "amc_aime"
   },
   {
    "id": "numina15-209",
    "row": 573000,
    "answer": "6",
+   "problem_sha1": "f5e53fef5670090b",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "f5e53fef5670090b"
+   "source": "orca_math"
   },
   {
    "id": "numina15-210",
    "row": 470835,
    "answer": "0",
+   "problem_sha1": "6812fddd6d6b0966",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "6812fddd6d6b0966"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-211",
    "row": 255382,
    "answer": "166",
+   "problem_sha1": "4fb95ddbba0b2ace",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "4fb95ddbba0b2ace"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-212",
    "row": 84651,
    "answer": "proof",
+   "problem_sha1": "3b979362fd5c6f3b",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "3b979362fd5c6f3b"
+   "source": "olympiads"
   },
   {
    "id": "numina15-213",
    "row": 253646,
    "answer": "n = 1011",
+   "problem_sha1": "aaf85f400c4c22fc",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "aaf85f400c4c22fc"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-214",
    "row": 144001,
    "answer": "658",
+   "problem_sha1": "44e8682447405641",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "44e8682447405641"
+   "source": "olympiads"
   },
   {
    "id": "numina15-215",
    "row": 371190,
    "answer": "\\sin^2 (\\alpha-60^\\circ) + \\sin^2 \\alpha + \\sin^2 (\\alpha+60^\\circ) = \\frac{3}{2}",
+   "problem_sha1": "6ed98a0fa2544850",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "6ed98a0fa2544850"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-216",
    "row": 455604,
    "answer": "7",
+   "problem_sha1": "3ebeb290a1b27960",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "3ebeb290a1b27960"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-217",
    "row": 427864,
    "answer": "\\sum\\limits_{k=1}^{n}{\\dfrac{1}{n}} > \\ln (n+1)",
+   "problem_sha1": "16cdab6c3b661c12",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "16cdab6c3b661c12"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-218",
    "row": 364472,
    "answer": "\\frac{1}{|OA|^{2}} + \\frac{1}{|OB|^{2}} + \\frac{2}{|OP|^{2}} = 2",
+   "problem_sha1": "2759a43e0f706682",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "2759a43e0f706682"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-219",
    "row": 28923,
    "answer": "proof",
+   "problem_sha1": "228b3d6af3fdc5da",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "228b3d6af3fdc5da"
+   "source": "olympiads"
   },
   {
    "id": "numina15-220",
    "row": 33962,
    "answer": "proof",
+   "problem_sha1": "caa0a6245fd3d8be",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "caa0a6245fd3d8be"
+   "source": "olympiads"
   },
   {
    "id": "numina15-221",
    "row": 26648,
    "answer": "proof",
+   "problem_sha1": "5cb68be3e05f87a8",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "5cb68be3e05f87a8"
+   "source": "olympiads"
   },
   {
    "id": "numina15-222",
    "row": 389412,
    "answer": "C",
+   "problem_sha1": "0e67e4f1a2e18178",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "0e67e4f1a2e18178"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-223",
    "row": 609185,
    "answer": "\\$13.99",
+   "problem_sha1": "77e3b2eaaaaa533c",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "77e3b2eaaaaa533c"
+   "source": "orca_math"
   },
   {
    "id": "numina15-224",
    "row": 821095,
    "answer": "(-\\infty, -5) \\cup (1, 2) \\cup (2, \\infty)",
+   "problem_sha1": "4e47d022eda899ee",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "4e47d022eda899ee"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-225",
    "row": 86972,
    "answer": "(502,504),(-502,504),(502,-504),(-502,-504)",
+   "problem_sha1": "151a2d221f615e29",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "151a2d221f615e29"
+   "source": "olympiads"
   },
   {
    "id": "numina15-226",
    "row": 632129,
    "answer": "2/27",
+   "problem_sha1": "d8c6086bef0ee611",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "d8c6086bef0ee611"
+   "source": "orca_math"
   },
   {
    "id": "numina15-227",
    "row": 880747,
    "answer": "12",
+   "problem_sha1": "db05b6156e682e11",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "db05b6156e682e11"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-228",
    "row": 124706,
    "answer": "proof",
+   "problem_sha1": "6c0f10ad20d4e0e5",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "6c0f10ad20d4e0e5"
+   "source": "olympiads"
   },
   {
    "id": "numina15-229",
    "row": 294443,
    "answer": "\\text{C}",
+   "problem_sha1": "0aec015c8a312f5a",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "0aec015c8a312f5a"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-230",
    "row": 229291,
    "answer": "None",
+   "problem_sha1": "68f2cb79577bfad8",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "68f2cb79577bfad8"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-231",
    "row": 822398,
    "answer": "196",
+   "problem_sha1": "ca564a37f1f17961",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "ca564a37f1f17961"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-232",
    "row": 607743,
    "answer": "69",
+   "problem_sha1": "78dffa874ff4e526",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "78dffa874ff4e526"
+   "source": "orca_math"
   },
   {
    "id": "numina15-233",
    "row": 398253,
    "answer": "B",
+   "problem_sha1": "f3ba2b01163fc543",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "f3ba2b01163fc543"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-234",
    "row": 586382,
    "answer": "28",
+   "problem_sha1": "700c7c957d418f40",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "700c7c957d418f40"
+   "source": "orca_math"
   },
   {
    "id": "numina15-235",
    "row": 177585,
    "answer": "proof",
+   "problem_sha1": "710a8335854ddf92",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "710a8335854ddf92"
+   "source": "olympiads"
   },
   {
    "id": "numina15-236",
    "row": 815299,
    "answer": "\\text{no solution}",
+   "problem_sha1": "2effa7689644ff4e",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "2effa7689644ff4e"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-237",
    "row": 229957,
    "answer": "(a_1, a_2, \\ldots, a_{2002}) = (b, b, \\ldots, b)",
+   "problem_sha1": "5dd69cee50cea0c7",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "5dd69cee50cea0c7"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-238",
    "row": 611713,
    "answer": "11",
+   "problem_sha1": "7beab67ea05da8ec",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "7beab67ea05da8ec"
+   "source": "orca_math"
   },
   {
    "id": "numina15-239",
    "row": 761293,
    "answer": "75^\\circ",
+   "problem_sha1": "03ec0cbf133c57e9",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "03ec0cbf133c57e9"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-240",
    "row": 401545,
    "answer": "\\frac {1}{3}, 3",
+   "problem_sha1": "7a0bb4361d62f324",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "7a0bb4361d62f324"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-241",
    "row": 257971,
    "answer": "None",
+   "problem_sha1": "8aa8b42e914064f4",
    "question_type": "MCQ",
-   "source": "aops_forum",
-   "problem_sha1": "8aa8b42e914064f4"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-242",
    "row": 141292,
    "answer": "\\frac{1}{6}",
+   "problem_sha1": "7e3905488f20825a",
    "question_type": "math-word-problem",
-   "source": "olympiads",
-   "problem_sha1": "7e3905488f20825a"
+   "source": "olympiads"
   },
   {
    "id": "numina15-243",
    "row": 191620,
    "answer": "16",
+   "problem_sha1": "63d8dba3faf1ed40",
    "question_type": "MCQ",
-   "source": "olympiads",
-   "problem_sha1": "63d8dba3faf1ed40"
+   "source": "olympiads"
   },
   {
    "id": "numina15-244",
    "row": 657524,
    "answer": "600",
+   "problem_sha1": "62f8438d9741c309",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "62f8438d9741c309"
+   "source": "orca_math"
   },
   {
    "id": "numina15-245",
    "row": 23877,
    "answer": "proof",
+   "problem_sha1": "7be583e85a76d613",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "7be583e85a76d613"
+   "source": "olympiads"
   },
   {
    "id": "numina15-246",
    "row": 888868,
    "answer": "\\lambda = \\sqrt{10}",
+   "problem_sha1": "542b90097e189364",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "542b90097e189364"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-247",
    "row": 129962,
    "answer": "proof",
+   "problem_sha1": "65dd319832179ce3",
    "question_type": "proof",
-   "source": "olympiads",
-   "problem_sha1": "65dd319832179ce3"
+   "source": "olympiads"
   },
   {
    "id": "numina15-248",
    "row": 281905,
    "answer": "T_4 = 7x",
+   "problem_sha1": "2d41db9c71907188",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "2d41db9c71907188"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-249",
    "row": 481365,
    "answer": "\\text{B}",
+   "problem_sha1": "6ffa1ae36ce1131b",
    "question_type": "MCQ",
-   "source": "cn_k12",
-   "problem_sha1": "6ffa1ae36ce1131b"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-250",
    "row": 892505,
    "answer": "-3",
+   "problem_sha1": "66f993c76f088f51",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "66f993c76f088f51"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-251",
    "row": 819132,
    "answer": "10",
+   "problem_sha1": "0365da13d0832010",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "0365da13d0832010"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-252",
    "row": 837674,
    "answer": "1",
+   "problem_sha1": "d0f29504ca671de3",
    "question_type": "math-word-problem",
-   "source": "synthetic_math",
-   "problem_sha1": "d0f29504ca671de3"
+   "source": "synthetic_math"
   },
   {
    "id": "numina15-253",
    "row": 235748,
    "answer": "None",
+   "problem_sha1": "b6d42a92d37723c5",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "b6d42a92d37723c5"
+   "source": "aops_forum"
   },
   {
    "id": "numina15-254",
    "row": 559446,
    "answer": "1/3",
+   "problem_sha1": "216dfa4dc6d653ee",
    "question_type": "math-word-problem",
-   "source": "orca_math",
-   "problem_sha1": "216dfa4dc6d653ee"
+   "source": "orca_math"
   },
   {
    "id": "numina15-255",
    "row": 292131,
    "answer": "-1093",
+   "problem_sha1": "226ef25ffa6a74c7",
    "question_type": "math-word-problem",
-   "source": "cn_k12",
-   "problem_sha1": "226ef25ffa6a74c7"
+   "source": "cn_k12"
   },
   {
    "id": "numina15-256",
    "row": 259359,
    "answer": "None",
+   "problem_sha1": "ec56052a2972066e",
    "question_type": "math-word-problem",
-   "source": "aops_forum",
-   "problem_sha1": "ec56052a2972066e"
+   "source": "aops_forum"
+  },
+  {
+   "id": "numina15-257",
+   "row": 299663,
+   "answer": "2",
+   "problem_sha1": "2a5d6d9aedbeb1b9",
+   "question_type": "math-word-problem",
+   "source": "cn_k12"
   }
  ],
- "selection": "rows = numpy.random.default_rng(0).permutation(n_rows) (== datasets.Dataset.shuffle(seed=0)); first 256 rows with a non-empty answer, in permutation order. ids keep the permutation position (v1 openr1_math-<i> convention)."
+ "selection": "rows = numpy.random.default_rng(0).permutation(n_rows) (== datasets.Dataset.shuffle(seed=0)); first 256 rows with a non-empty answer, in permutation order. ids keep the permutation position (v1 openr1_math-<i> convention). Overlap filter (scripts/check_overlap.py): rows whose problem matches MATH-500/AIME (normalized exact or char 13-gram overlap >= 0.5) are skipped.",
+ "excluded_overlap": [
+  {
+   "id": "numina15-175",
+   "row": 879792,
+   "bench_id": "math500-test/algebra/1265.json",
+   "kind": "13gram",
+   "score": 0.522
+  }
+ ]
 }
