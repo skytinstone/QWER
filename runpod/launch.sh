@@ -44,6 +44,7 @@ for T in "${TLIST[@]}"; do
     case "$STEP" in calib*) bash runpod/sync.sh "${STEP}" ;; esac   # 창 사본(results/acl/calib) 커밋
   done
   python analysis/acl_report.py --stage "$T" --allow-incomplete || true
+  python analysis/acl_risk.py --allow-incomplete || true
   bash runpod/sync.sh "report ${T} (${MODEL})"
 done
 echo "[launch] $(date '+%F %T') 완료: $TIERS $MODEL"

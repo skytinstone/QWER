@@ -84,7 +84,10 @@ Pod B 의 P1 AIME 셀이 끝나면 보고서(`results/reports/acl_P1.md`)의 "�
 ```bash
 python analysis/acl_report.py  --stage P0      # results/reports/acl_P0.md, results/tables/acl_P0_*.tex
 python analysis/acl_figures.py --stage all     # results/figures/acl_figA_all.pdf, acl_figB_all.pdf
+python analysis/acl_risk.py                    # 보조 분석(Redline 손실 위험) → results/reports/acl_risk.md, results/tables/risk_*.tex
 ```
+
+데이터 중복 검사는 이미 돌려 `docs/overlap_report.md` 에 있다. 부분집합을 바꾸면 `python scripts/check_overlap.py [--apply]` 로 다시 확인한다.
 
 미완료 셀은 판정하지 않는다. 중간 점검은 `--allow-incomplete` (보고서 머리에 경고가 붙는다).
 

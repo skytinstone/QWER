@@ -76,18 +76,31 @@
 2. **q4b 자기 궤적 창은 새로 만들지 않고 v1 파일을 쓴다**: 생성은 GPU 비결정성 때문에 다시 돌리면 다른 창이 나온다. "v1 과 같은 절차"를 가장 정확히 지키는 것은 v1 의 창 텐서 자체를 쓰는 것이다(확장 연구 `study-4b` 도 같은 선택). 궤적 생성기는 r1q7(OpenR1, NuminaMath)용으로 쓰고, q4b 도 `--regenerate` 로 새로 만들 수 있다.
 3. **q4b WikiText 창도 기존 파일**(`study-qwen3-4b/calib/generic_s0.pt`)을 쓴다. 같은 함수·데이터·시드로 만든 것이다. r1q7 은 새로 만든다(토크나이저가 다름).
 4. **w3_cl = KL 가중(α=1, β=0) 변형**: 지시는 "QWER-CL KL-only(β=0), v1 설정 그대로"다. 공개 preprint v1 의 QWER-CL 은 α=1, β=1(KL+BKL)이었고, KL-only 는 `retry`(관문 통과)와 `v2`·`study-4b` 의 `cl_kl_w3` 에서 쓴 변형이다.
-   여기서는 KL-only 를 따르고 창·가중치는 그 실행의 파일(`windows_mixed.pt`, `weights_kl.pt`)을 그대로 쓴다. → 확인 질문 1.
+   여기서는 KL-only 를 따르고 창·가중치는 그 실행의 파일(`windows_mixed.pt`, `weights_kl.pt`)을 그대로 쓴다. **2026-12-18 사용자 확인: KL-only 로 진행** (decision_log).
 5. **시드**: v1 은 문제당 요청 1개(`n` 샘플)에 seed `crc32(문제 ID)`. ACL 은 지시대로 샘플마다 요청 1개, seed = `sha256("cell|problem_id|sample_idx")` 앞 4바이트(31비트). 같은 문제라도 셀마다 seed 가 다르다.
 6. **프롬프트 전달**: v1 은 템플릿 문자열을 vLLM 에 넘겼다(Qwen 은 BOS 가 없어 문제없음). R1-Distill 토크나이저는 `add_bos_token=True` 이고 템플릿에 BOS 문자열이 이미 있어 문자열로 넘기면 BOS 가 두 번 붙는다.
    ACL 은 두 모델 모두 `tok(prompt, add_special_tokens=False)` 토큰 ID 를 넘긴다(q4b 는 v1 과 같은 토큰열).
 7. **r1q7 `<think>\n` 강제**: 현재 허브 템플릿은 생성 프롬프트 끝에 이미 `<think>\n` 를 붙인다(확인). 렌더링 결과가 `<think>\n` 로 끝나지 않을 때만 붙인다. 템플릿이 바뀌면 시작 시 검사에서 멈춘다.
-8. **NuminaMath-1.5 부분집합**: `AI-MO/NuminaMath-1.5`(896,215행)에 같은 shuffle(seed 0)을 적용하고, 답이 빈 1행을 건너뛰어 앞 256행을 썼다(v1 `load_problems` 는 빈 답을 빼되 개수를 채우지 않아 255개가 된다). 증명·객관식 문제(각 37, 46개)도 포함한다(calibration 텍스트로만 쓰고 정답 여부는 쓰지 않음). Lotfi et al. 의 문제 선택 규칙은 확인하지 못했다. → 확인 질문 2.
+8. **NuminaMath-1.5 부분집합**: `AI-MO/NuminaMath-1.5`(896,215행)에 같은 shuffle(seed 0)을 적용하고, 답이 빈 1행을 건너뛰어 앞 256행을 썼다(v1 `load_problems` 는 빈 답을 빼되 개수를 채우지 않아 255개가 된다). 증명·객관식 문제(각 37, 46개)도 포함한다(calibration 텍스트로만 쓰고 정답 여부는 쓰지 않음). Lotfi et al. 의 문제 선택 규칙은 확인하지 못했다(확인 질문으로 남김).
+   이후 중복 검사(15번)로 `numina15-175` 를 빼고 `numina15-257` 로 채웠다.
 9. **calibration 궤적 저장 위치**: 텍스트·창은 `/workspace/calib/<model>/<source>/`(git 제외). 재현용으로 창 텐서(약 1MB)만 `results/acl/calib/<model>_<source>.pt` 로 커밋한다(v1 관례).
 10. **부트스트랩 반복**: 기존 `qwer/analysis.py` 는 2,000회. ACL 은 사전 등록대로 10,000회(`qwer/acl/stats.py`). 기존 함수는 건드리지 않는다.
 11. **두 Pod 와 git**: 한 체크아웃을 두 Pod 가 같이 쓰면 git index lock 이 충돌한다. Pod 마다 자기 클론(`/workspace/QWER-<model>`)을 쓰고, 공유하는 것은 `/workspace/{hf_cache,calib,models,locks}` 다. 결과 파일 lock 은 공유 경로 `/workspace/locks/` 에 둬서 클론이 달라도 같은 셀을 두 번 돌리지 않는다.
 12. **R1-7B 붕괴 규칙의 대체 셀**: 규칙이 발동하면 r1q7 W4-self 셀이 필요하지만 4절 등급표에는 없다. `plan.yaml` 에 조건부 등급 `P1_fallback`(r1q7 W4-self × samp × aime)으로 따로 두고 등급별 셀 수에는 넣지 않는다.
 
+13. **추가 MATH-500 셀의 ID 표기**: 추가 지시의 `q4b__w3_cl__self__samp__math500`, `q4b__w4_self__self__samp__math500`, `r1q7__w4_self__self__samp__math500` 는
+    precision 칸에 조건 이름(`w3_cl`)을 넣은 표기다. 이 레포의 셀 ID 규칙(`<precision>__<calib>`)으로 옮겨 `q4b__w3__cl__samp__math500`, `q4b__w4__self__samp__math500`, `r1q7__w4__self__samp__math500` 로 넣었다.
+    r1q7 W4-self 양자화 모델은 접두어(`r1q7__w4__self`)가 같아 붕괴 규칙 대체 셀과 자동으로 공유된다.
+14. **Redline 교차 검증**: 공개 코드 github.com/js-lee-AI/Redline (MIT, 확인 commit `ea35849`, CITATION 의 arXiv:2609.33887 과 일치)를 읽었다.
+    `redline.core.pvalues`(= `binom.cdf(k, n, α)`)와 `holm`(오름차순 stable, `p > δ/(m−rank)` 에서 멈춤)이 사전 등록 5절과 같은 정의다.
+    코드는 복사하지 않았고, `tests/acl/test_risk.py::test_cross_check_redline` 이 설치된 패키지를 불러 p 값·Holm·손실 수를 비교한다(패키지가 없으면 건너뜀).
+    차이: Redline `select()` 는 기준 구성도 후보 목록에 넣고 "가장 빠른" 구성을 고르지만, 여기서는 지시대로 양자화 구성만 후보로 두고 비트 수가 가장 작은 구성을 고른다(같으면 선택 절반의 손실 수, 그다음 plan 순서).
+    Clopper-Pearson 은 위험 상한이므로 단측 95% 로 정했다.
+15. **데이터 중복 검사**: `scripts/check_overlap.py` → `docs/overlap_report.md`. OpenR1 256: 중복 0 (v1 창 그대로 유효). NuminaMath 256: 1건
+    (`numina15-175` ↔ MATH-500 `test/algebra/1265.json`, 13-gram 0.52). 실제로는 다른 문제이고 "Express your answer as a common fraction." 상투 문구가
+    짧은 MATH-500 문제의 절반을 넘겨 걸린 것이지만, 규칙대로 빼고 seed-0 순열의 다음 문제(`numina15-257`)로 채웠다.
+
 ## 6. 버전
 
-`requirements-acl.txt`: vllm 0.33.0, transformers 5.20.2 (v1 과 같음), 기존 고정 버전(accelerate 1.15.0, datasets 4.8.5) 유지, `pyyaml` 추가.
+`requirements-acl.txt`: vllm 0.33.0, transformers 5.20.2 (v1 과 같음), 기존 고정 버전(accelerate 1.15.0, datasets 4.8.5) 유지, `pyyaml`, `scipy` 추가.
 맥(CPU 시험)에는 transformers 4.57 이 깔려 있지만 CPU 시험은 transformers 를 쓰지 않는다.

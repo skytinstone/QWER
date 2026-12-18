@@ -7,4 +7,5 @@ matplotlib
 math-verify
 pyyaml
 numpy
+scipy
 pytest
