@@ -50,49 +50,41 @@ def todo(cell_id, problems, n_samples, records):
 
 
 def text_path(cell, root=None):
-    """생성 텍스트 보관 위치(git 밖): $ACL_TEXTS 또는 $ACL_WORK/texts/<model>/<cell>.jsonl.gz."""
+    """생성 텍스트 보관 위치(git 밖): $ACL_TEXTS 또는 $ACL_WORK/texts/<model>/<cell>.jsonl (평문, 업로드 때 압축)."""
     base = os.environ.get("ACL_TEXTS") or Path(os.environ.get("ACL_WORK", "/workspace")) / "texts"
-    return Path(root or base) / cell.model / f"{cell.id}.jsonl.gz"
+    return Path(root or base) / cell.model / f"{cell.id}.jsonl"
+
+
+def _append_line(path, line):
+    """한 줄 덧붙이기. 이전 쓰기가 끊겨 파일이 개행 없이 끝나면 먼저 개행을 넣어 새 줄이 깨진 줄에 붙지 않게 한다."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+b") as f:
+        f.seek(0, os.SEEK_END)
+        if f.tell() > 0:
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                f.write(b"\n")
+        f.write(line.encode("utf-8") + b"\n")
+        f.flush()
+        os.fsync(f.fileno())
 
 
 def append_text(path, cell_id, problem_id, sample_idx, text):
-    """gzip 멤버를 한 줄씩 덧붙인다(이어 붙인 gzip 도 gzip.open 으로 한 번에 읽힌다)."""
-    import gzip
-
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "at", encoding="utf-8") as f:
-        f.write(json.dumps({"cell": cell_id, "problem_id": problem_id, "sample_idx": sample_idx, "text": text},
-                           ensure_ascii=False) + "\n")
+    _append_line(path, json.dumps({"cell": cell_id, "problem_id": problem_id, "sample_idx": sample_idx, "text": text},
+                                  ensure_ascii=False))
 
 
 def read_texts(path):
-    import gzip
-
-    out = {}
-    try:
-        with gzip.open(path, "rt", encoding="utf-8") as f:
-            for line in f:
-                try:
-                    r = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                out[(r["problem_id"], r["sample_idx"])] = r["text"]
-    except (FileNotFoundError, EOFError):
-        pass
-    return out
+    """{(problem_id, sample_idx): text}. 깨진 줄은 건너뛴다."""
+    return {(r["problem_id"], r["sample_idx"]): r["text"] for r in read(path) if "text" in r}
 
 
 def append(path, rec):
     missing = [k for k in FIELDS if k not in rec]
     if missing:
         raise ValueError(f"필드 누락: {missing}")
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        f.flush()
-        os.fsync(f.fileno())
+    _append_line(path, json.dumps(rec, ensure_ascii=False))
 
 
 class LockHeld(RuntimeError):

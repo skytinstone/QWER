@@ -1,23 +1,47 @@
-# ACL 2027 원고 (ARR 2027년 1월 사이클, 익명 심사판)
+# ACL 2027 원고 (ARR 2027년 1월 사이클) — 익명 심사판 + arXiv 실명판
 
-- `main.tex` — 본문. `\usepackage[review]{acl}` (acl-style-files commit d5adc82, 2026-06-29의 `acl.sty`, `acl_natbib.bst`).
-- `references.bib` — 이전에 검증한 bib(`verified_refs.bib`, arxiv-v1 bib)에서 가져온 항목 + 고전 통계 문헌 6개(WikiText, NuminaMath-1.5, Redline, Holm, Clopper–Pearson, Efron).
-- `revision_analysis.md` — v1/v2 원고 대비 제목·주장·문장 수정 분석, 재사용 가능한 수치와 그 출처 파일.
+한 소스(`main.tex`)에서 두 판을 만든다. 기준 문서는 `docs/preregistration_acl.md` 6절(Deviation 1)이다.
+
+| 파일 | 내용 |
+|---|---|
+| `main.tex` | 본문. 맨 위 `\ifanon` 스위치: `\ARXIV` 가 정의되지 않으면 익명 심사판(`\usepackage[review]{acl}`), 정의되면 실명판(`\usepackage[preprint]{acl}`) |
+| `acl_review.tex` | 익명 심사판 래퍼 (`\input{main}`) → `paper/ACL.pdf` |
+| `arxiv.tex` | 실명판 래퍼 (`\def\ARXIV{1}\input{main}`) → `paper/arXiv.pdf` |
+| `references.bib` | 검증된 bib. Lian et al. 은 EMNLP 2026 판, TempQuant 추가 |
+| `acl.sty`, `acl_natbib.bst` | acl-style-files commit d5adc82 (2026-06-29). `preprint` 옵션 지원 |
+| `review_round1.md`, `revision_analysis.md` | 이전 검토 기록 (Deviation 1 이전 원고 기준) |
+
+두 판의 차이 (모두 `\ifanon` 안):
+- 저자: "Anonymous ACL submission" / Minseok Shin, Horcrux Technologies (arxiv-v1 의 저자 블록).
+- pilot: "a pilot run"(인용 없음) / "our earlier report" + 부록 "History of this Project"(QWER-CL 경위, 실명판에만).
+- 커밋 해시(사전 등록 `034fcdb`, Deviation 1 `d76e356`)와 GitHub 링크는 실명판에만. 익명판은 익명 저장소 링크 자리(`\todo`).
+- 줄 번호는 심사판에만.
 
 ## 수치 규칙
-결과 표와 그림은 손으로 쓰지 않는다. `\restable{acl_all_cells.tex}{...}` 처럼 `results/tables/*.tex`, `results/figures/*.pdf` 를
-읽고, 파일이 없으면 빨간 자리표시자를 찍는다. 이 파일들은 `analysis/acl_report.py --stage all`, `analysis/acl_risk.py`,
-`analysis/acl_figures.py --stage all` 이 `results/acl/**/*.jsonl` 에서 만든다. 본문의 `\todo{...}` 는 결과가 나온 뒤에 쓴다.
+결과 표와 그림은 손으로 쓰지 않는다. `\restable{dev1_confirm.tex}{...}` 처럼 `results/tables/*.tex`, `results/figures/*.pdf` 를
+읽고, 파일이 없으면 빨간 자리표시자를 찍는다. 생성 스크립트:
+- `analysis/acl_dev1.py` → `dev1_confirm.tex`(확증 검정, 본문 표), `dev1_metrics.tex`, `dev1_noise.tex`, `figures/acl_figC_temp.pdf`
+- `analysis/acl_report.py --stage all` → `acl_all_cells.tex`, `acl_all_hypotheses.tex` (부록, 탐색적; 판정 열은 원래 규칙)
+- `analysis/acl_risk.py` → `risk_math500.tex`, `risk_split.tex`, `risk_aime.tex` (부록, 탐색적)
+- `analysis/acl_figures.py --stage all` → `figures/acl_figA_all.pdf`, `acl_figB_all.pdf` (부록)
+
+본문의 `\todo{...}` 는 결과가 나온 뒤에 쓴다. 서론의 수치는 인용 문헌의 값이다(사전 등록 6.3절과 같음).
 
 ## 빌드
 ```bash
 cd paper/acl
-pdflatex main && bibtex main && pdflatex main && pdflatex main
-cp main.pdf ../ACL.pdf
+for j in acl_review arxiv; do pdflatex $j && bibtex $j && pdflatex $j && pdflatex $j; done
+cp acl_review.pdf ../ACL.pdf     # 익명 심사판 (ARR 제출용)
+cp arxiv.pdf ../arXiv.pdf        # 실명판 (arXiv)
 ```
-필요 패키지(TinyTeX 기준): times, inconsolata, microtype, booktabs, natbib, lineno, xcolor, graphics, amsmath.
+필요 패키지(TinyTeX 기준): times, inconsolata, microtype, booktabs, array, natbib, lineno, xcolor, graphics, amsmath.
 
 ## 제출 전 확인
 - 본문(결론까지) 8쪽 이내. Limitations 필수, 참고문헌·부록은 분량 제외.
-- 익명성: 저자·소속·GitHub 링크·"QWER" 이름 없음. 코드 링크는 익명 저장소(예: anonymous.4open.science)로.
+- 익명성: `pdftotext ../ACL.pdf - | grep -i -E "qwer|horcrux|minseok|skytinstone|034fcdb|d76e356"` 결과가 비어야 한다
+  ("github" 는 참고문헌의 Hugging Face 저장소 URL 에서만 나온다). 코드 링크는 익명 저장소(예: anonymous.4open.science)로.
 - OpenReview: Responsible NLP checklist(E1 AI 보조 사용 공개), 저자 전원 프로필, 심사 봉사자(reviewer) 지정.
+
+## arXiv 업로드 시점
+**ARR 제출(2027-01-04) 이후에만** 올린다. 그 전에는 `arXiv.pdf` 를 빌드만 한다. 올릴 때 이전 preprint 의 arXiv 번호가 있으면
+부록 "History of this Project" 의 `\todo` 를 채운다.

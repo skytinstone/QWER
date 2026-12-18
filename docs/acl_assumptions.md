@@ -108,12 +108,14 @@
 ## Deviation 1 (2026-12-18) 구현 가정
 
 16. **출력 보존**: `make_record(..., token_ids=out.token_ids)` 가 루프 특징(`loop`, `loop_start`, `tail_unique_ratio`)과 `text_saved=True` 를 넣는다.
-    텍스트는 `store.append_text` 로 `$ACL_TEXTS`(기본 `$ACL_WORK/texts`)`/<model>/<cell>.jsonl.gz` 에 한 줄씩(gzip 멤버 이어 붙이기). git 에는 올리지 않는다.
+    텍스트는 `store.append_text` 로 `$ACL_TEXTS`(기본 `$ACL_WORK/texts`)`/<model>/<cell>.jsonl` 에 한 줄씩(일반 jsonl, 2026-12-18 검토 후 gzip 에서 변경: 중단 시 깨진 gzip 꼬리가 파일 전체를 못 읽게 만듦).
+    모든 jsonl 추가는 `store._append_line`(끝에 줄바꿈이 없으면 먼저 붙이고, flush+fsync)을 쓰고, 읽을 때 깨진 줄은 건너뛴다. git 에는 올리지 않는다.
 17. **greedy 결정성**: `evaluate.batch_invariant_available()` 은 `vllm.envs.environment_variables` 에 `VLLM_BATCH_INVARIANT` 가 있는지 본다.
-    Mac 에서는 vLLM 이 없어 확인하지 못했다. Pod 에서 `python scripts/run_acl.py vllm-info` 로 확인하고(launch.sh 가 시작 때 출력), 결과를 이 항목에 적는다.
-    있으면 temperature 0 셀에서 켠다(ACL_BATCH_INVARIANT=0 이면 끔). 엔진 생성이 실패하면 끄고 다시 만든다. 레코드에 `batch_invariant`, `max_num_seqs` 기록.
-18. **greedy2 의 max_num_seqs**: 같은 모델·정밀도·calib·벤치마크의 greedy 셀 레코드에 남은 `max_num_seqs` × 0.5. 기록이 없으면 `ACL_DEFAULT_MAX_SEQS`(기본 256)의 절반.
-    그래서 P0 에서 greedy 셀이 greedy2 보다 먼저 온다(시험 `test_confirmatory_cells_in_p0_order`).
+    **기본은 끔**(2026-12-18 검토 후 변경, decision_log 참조). `ACL_BATCH_INVARIANT=1` 일 때만 temperature 0 셀에서 켜고, 요청했는데 없으면 오류로 멈춘다(조용히 끄지 않음).
+    결정성은 대신 `max_num_seqs` 고정(axes.yaml `engine`)과 GPU 종류 고정(A100 80GB)으로 맞춘다. 레코드에 `batch_invariant`, `max_num_seqs` 기록.
+    Pod 의 `vllm-info` 출력은 이 항목에 적는다(미기록).
+18. **max_num_seqs**: axes.yaml 에 고정. samp·greedy·samp8·samp2·t03·t10 = 256, greedy2 = 128 (배치 구성을 바꿔 같은 설정의 반복 차이를 보는 잡음 바닥).
+    GPU 에 따라 vLLM 기본값이 달라지는 것(A100 256 / H100 1024)을 피하려고 값을 적어 둔다.
 19. **새 모델 프롬프트** (`qwer/acl/prompts.py`, 허브 공식 템플릿을 2026-12-18 내려받아 `tests/acl/fixtures/chat_templates.json` 에 고정):
     q4h(Qwen/Qwen3-4B) = 공식 템플릿의 thinking 기본값(enable_thinking 미지정 = 켬), 생성 프롬프트는 `<|im_start|>assistant\n` 으로 끝나고 `<think>` 는 모델이 쓴다
     (enable_thinking=False 면 빈 `<think>\n\n</think>` 가 붙는데, 우리 렌더링에는 없다). 사용자 메시지는 q4b 와 같다.

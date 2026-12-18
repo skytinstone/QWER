@@ -25,7 +25,8 @@ ALPHAS = (0.05, 0.10)
 DELTA = 0.10
 CONF = 0.95
 REPS = 1000
-MODELS = ("q4b", "r1q7")
+# 사전 등록 5절: 모델별로 samp × math500 양자화 셀이 있으면 모두 후보 (Deviation 1 로 q4h, r1q1, q3r1 도 해당)
+MODELS = ("q4b", "r1q7", "q4h", "r1q1", "q3r1")
 BITS = {"w3": 3, "w4": 4}
 
 
