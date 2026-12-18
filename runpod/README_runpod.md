@@ -106,3 +106,14 @@ python analysis/acl_risk.py                    # 보조 분석(Redline 손실 �
 3. `git status` 가 깨끗한지 확인(결과 파일이 남아 있으면 다시 sync).
 4. RunPod 콘솔에서 Pod **Terminate** (Stop 은 디스크 요금이 계속 나간다). Network Volume 은 양자화 모델 재사용을 위해 남기되,
    연구가 끝나면 Storage 에서 삭제한다(삭제 전 필요한 것이 모두 git 에 있는지 확인: `results/acl/`, `results/acl/calib/*.pt`).
+
+## 자동 정지 (선택, 2026-12-19)
+launch 가 멈추거나(`[launch] 중단`) 모든 셀을 끝내면(`완료:`) 유예 시간(기본 10분) 뒤 결과를 push 하고 그 Pod 를 정지한다.
+launch 를 시작한 뒤 같은 Pod 에서 한 번 실행한다. 볼륨의 결과·모델은 그대로이고, 다시 Start 하면 `setup.sh` → launch → autostop 순서로 다시 한다.
+```bash
+bash runpod/autostop.sh acl_q4h-q4b           # Pod A
+bash runpod/autostop.sh acl_r1q7-r1q1-q3r1    # Pod B
+tmux attach -t autostop_acl_q4h-q4b           # 감시 화면, 끄기: tmux kill-session -t autostop_acl_q4h-q4b
+```
+- 유예 시간 안에 launch 를 다시 시작하면 정지를 취소한다. `tmux kill-server` 는 감시도 끄므로 launch 를 다시 시작한 뒤 autostop 도 다시 켠다.
+- 정지는 `runpodctl stop pod $RUNPOD_POD_ID`(RunPod Pod 기본 제공). 멈춘 채 응답이 없는(중단 줄을 남기지 않는) 경우는 잡지 못한다.

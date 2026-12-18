@@ -26,3 +26,5 @@
 | 2026-12-18 | 실행 순서를 셀 우선순위 순으로: 각 셀의 calibration·양자화를 그 셀 평가 직전에(이전: 등급·모델마다 calibration 전부 → 양자화 전부 → 평가). 결과에는 영향 없음 | B7 절단 순서와 맞추기 | 전 |
 | 2026-12-18 | calibration 시드 반복 정의: self_s1 = 궤적 샘플링 시드 crc32(id)+1 로 새 궤적(256문제) + 창 시드 1, wiki_s1 = 창 시드 1. Redline 후보에서 제외(같은 구성의 반복) | 담당자는 "calibration 시드만 변경"으로 지정, 세부는 구현 가정 | 전 |
 | 2026-12-18 | 스모크 형식 오류 정의: 잘리지 않았는데 `</think>` 없음 또는 그 뒤 `\boxed{}` 없음. 잘림은 따로 셈(10문제에서 1건만 오류여도 10% > 5% 로 실패) | B9 세부 | 전 |
+| 2026-12-19 | GPTQ Cholesky 대체 계산 추가(`qwer.quant.hessian_inverse`): float32·damp 0.01 이 실패한 층에서만 같은 damp 로 float64, 그래도 실패하면 damp 를 0.01 씩 0.10 까지. 쓴 층과 damp 는 QUANT_DONE 의 `cholesky_fallback` 과 로그에 기록. 실패하지 않는 층(이미 만든 q4b 모델 전부 포함)은 결과가 그대로 | r1q7 W3-self 양자화가 down_proj(입력 18,944)에서 `linalg.cholesky: not positive-definite` 로 3회 실패해 Pod B 가 멈춤(12-18 23:48 KST). R1-Distill 계열의 극단적 활성값으로 float32 Hessian 이 수치적으로 양의 정부호가 아님. 사전 등록 damp 0.01 을 먼저 유지하고, 올려야 하면 층별로 기록 | 전 (양자화 셀 결과 없음) |
+| 2026-12-19 | r1q7 W3-self 재개 결과: Cholesky 대체 계산은 층 2 `mlp.down_proj` 하나, float64·damp 0.01(사전 등록 값 그대로). 나머지 층은 원래 float32 계산. 같은 r1q7 의 다른 양자화(W3-numina, W4-self, W3-wiki)에서 대체 계산이 쓰이면 여기에 덧붙인다 | 기록 | 전 |
