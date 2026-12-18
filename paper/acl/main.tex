@@ -59,7 +59,8 @@ from three factors that earlier studies vary together: the model, the calibratio
 decoding rule. We test each factor in a preregistered, paired design on two open reasoning models,
 Qwen3-4B-Thinking-2507 and DeepSeek-R1-Distill-Qwen-7B, quantized with GPTQ at three and four bits. Length is compared
 only on problems that both the full-precision and the quantized model solve, so that it is not confounded with which
-problems are solved, and every claim is decided by a verdict rule fixed before any quantized output was generated.
+problems are solved, and each hypothesis is decided by a verdict rule fixed before any of the outputs reported here were
+generated.
 \todo{one sentence per hypothesis H0--H2 with its verdict and interval, copied from results/reports/acl\_all.md}
 As a secondary analysis we report the answer-level risk of each quantized configuration relative to its full-precision
 reference, with finite-sample upper bounds. All code, cell definitions, the preregistration, and per-sample outputs will
@@ -73,9 +74,10 @@ be released.
 Reasoning models produce thousands of tokens before they produce an answer, so the cost of serving them is dominated by
 autoregressive decoding~\citep{deepseek2025r1,yang2025qwen3}. Weight-only quantization lowers the memory traffic of each
 decoding step~\citep{frantar2023gptq,frantar2025marlin}, and three-bit weights would make a large saving. Two kinds of
-cost are reported for quantized reasoning models. One is accuracy: three-bit models lose much of their accuracy on hard
-problems~\citep{liu2025quantizationhurts,li2025quantizationmeetsreasoning}. The other is length: several recent studies
-report that quantized models write longer chains of thought, which can cancel part of the saving per
+cost are reported for quantized reasoning models, and the reports disagree on the second. Three-bit models lose much of
+their accuracy on hard problems~\citep{liu2025quantizationhurts,li2025quantizationmeetsreasoning}, and
+\citet{liu2025quantizationhurts} find that quantized models do not produce longer outputs. More recent studies, in
+contrast, report that quantized models write longer chains of thought, which can cancel part of the saving per
 token~\citep{lotfi2026quantizedthinklonger,lian2026quantizationinflates}.
 
 These reports are hard to compare. They differ in the model being quantized, in the text used to calibrate the
@@ -93,7 +95,7 @@ We answer it with a factorial, preregistered study. Our contributions are:
 both the full-precision and the quantized model produce at least one correct answer, as a log-ratio of mean lengths
 with a paired bootstrap interval over problems (\S\ref{sec:metric}).
 \item \textbf{A preregistered factorial test.} Three hypotheses, on the model (H0), the calibration source (H1) and the
-decoding rule (H2), are decided by verdict rules that were committed before any quantized output was generated; a
+decoding rule (H2), are decided by verdict rules that were committed before any evaluation output of this study was generated; a
 fourth (H4) describes how errors are distributed (\S\ref{sec:design}).
 \item \textbf{Answer-level risk relative to the full-precision model.} For each quantized configuration we report the
 fraction of problems that the reference solves and the quantized model fails, with a one-sided finite-sample upper
@@ -110,7 +112,7 @@ GPTQ quantizes the weights of a linear layer one column at a time and compensate
 Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}, an efficient form of optimal brain
 surgery~\citep{hassibi1993obs,frantar2022obc}. Other methods rescale salient channels~\citep{lin2024awq}, learn clipping
 and equivalent transforms~\citep{shao2024omniquant}, rotate weights and activations~\citep{ashkboos2024quarot,liu2025spinquant},
-use vector or trellis codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm}, or correct the asymmetry between
+use lattice or additive vector codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm}, or correct the asymmetry between
 full-precision and quantized activations~\citep{li2025gptaq}. We use GPTQ because it is the most common baseline in the
 studies we compare with, and we vary only its calibration data.
 
@@ -119,13 +121,15 @@ studies we compare with, and we vary only its calibration data.
 \citet{li2025quantizationmeetsreasoning} report similar degradation on mathematical reasoning. Two recent studies report
 that quantized reasoning models produce longer outputs. \citet{lotfi2026quantizedthinklonger} attribute the increase to
 hesitation and reduce it with an inference-time penalty, and \citet{lian2026quantizationinflates} measure inflation
-across bit widths and calibration sources. \citet{alimaskina2026targeted} describe failure modes such as loops at two
+across bit widths and quantization methods. One possible reconciliation, which motivates our length measure, is that the two kinds of
+study average length over different sets of samples, and that the extra length may sit in failed samples. \citet{alimaskina2026targeted} describe failure modes such as loops at two
 bits and recover with targeted full-precision fallback. Our study differs in its question: we do not propose a remedy,
 but test which experimental factor the inflation depends on, with length measured on problems solved by both models.
 
 \paragraph{Calibration data for reasoning.}
 Calibrating on reasoning traces instead of generic text improves low-bit reasoning
-models~\citep{wang2026ayot,choi2026laquant}, and several methods weight calibration tokens by importance or by a
+models~\citep{wang2026ayot,choi2026laquant}, and long reasoning prefixes matter during
+calibration~\citep{ruan2026recap}; and several methods weight calibration tokens by importance or by a
 discrepancy between models~\citep{sung2025rsq,kim2025guidedquant,bao2026ratio}. We compare the model's own traces with
 WikiText~\citep{merity2017wikitext}, the default calibration text of many quantization libraries, and with traces on a
 second math corpus.
@@ -153,9 +157,10 @@ system prompt, the instruction recommended by its authors, and force the output 
 group of 128 input channels, at three (W3) or four (W4) bits, with damping 0.01. All linear layers of the decoder are
 quantized; embeddings and the output head stay in BF16. Weights are fake-quantized and stored in BF16, so the
 inference engine and kernels are identical across cells. As controls we include round-to-nearest (RTN) at three bits,
-which uses no calibration data, and, for \qwen, a GPTQ variant whose Hessian weights calibration tokens by the KL
-divergence between the full-precision and a first quantized model (\textsc{cl}); this variant is not part of any
-hypothesis.
+which uses no calibration data, and, for \qwen, a KL-weighted GPTQ variant (\textsc{cl}): each calibration token's contribution to the Hessian is
+weighted by $1+\mathrm{KL}_t/\overline{\mathrm{KL}}$, where $\mathrm{KL}_t$ is the token-level KL divergence between
+the BF16 model and a W3 GPTQ model, and its 128 calibration windows are half BF16 traces and half traces of that W3
+model. This variant differs in its calibration data as well as its weighting, and is not part of any hypothesis.
 
 \paragraph{Calibration sources.} Each GPTQ model is calibrated on 128 windows of 2,048 tokens (seed 0). \emph{Self}:
 traces generated by the same BF16 model on 256 OpenR1-Math problems~\citep{openr1} (at most 16,384 tokens,
@@ -171,7 +176,8 @@ output counts as incorrect. Each sample has its own seed, derived from a hash of
 \paragraph{Benchmarks.} The primary benchmark is AIME 2024 and 2025 combined (60 problems)~\citep{maa_aime}, with four
 samples per problem under sampling and one under greedy decoding. MATH-500~\citep{hendrycks2021math,lightman2024verify}
 with one sample per problem is secondary. The final answer is the last \verb|\boxed{}| after the end of the reasoning
-span, or in the whole output if the span is not closed, and is graded with math-verify~\citep{mathverify}.
+span, or in the whole output if the span is not closed. It is graded with math-verify~\citep{mathverify}, falling back
+to normalised string and numeric comparison when math-verify fails to parse or match.
 
 \begin{table}[t]
 \centering\small
@@ -207,9 +213,11 @@ sample. The length effect of $c$ is
 \Lm_c=\log\frac{\sum_{p\in\Pstar}T_c(p)}{\sum_{p\in\Pstar}T_{\mathrm{BF16}}(p)} ,
 \label{eq:L}
 \end{equation}
-so that $\exp(\Lm_c)-1$ is the relative change in length. Restricting to $\Pstar$ removes two confounds of the plain mean:
+so that $\exp(\Lm_c)-1$ is the relative change in length. Restricting to $\Pstar$ reduces two confounds of the plain mean:
 a model that solves fewer problems is measured on a different, usually harder, set, and failed samples that run to the
-budget add length that is not reasoning about a solved problem. A 95\% interval comes from a paired percentile
+budget add length that is not reasoning about a solved problem. Conditioning on correctness leaves a selection effect:
+if quantization makes a model solve a hard problem only through its shortest successful paths, $\Lm$ underestimates the
+length change on that problem. A 95\% interval comes from a paired percentile
 bootstrap~\citep{efron1979} that resamples problems in $\Pstar$ (10,000 resamples, seed 0). If $|\Pstar|<5$ no
 verdict is given. Because truncated outputs are always wrong, $\Lm$ cannot register inflation that pushes outputs into the budget; we
 therefore always report the truncation rate next to $\Lm$. Plain mean length, tokens per correct answer and accuracy are
@@ -220,11 +228,15 @@ further secondary measures.
 
 \paragraph{Verdicts.} A condition shows \emph{inflation} if the interval of $\Lm$ excludes zero and
 $\exp(\Lm)-1\ge 0.10$; \emph{no inflation} if the interval contains zero and the exponentiated upper bound is below
-$+10\%$; otherwise the result is \emph{inconclusive}. The 10\% margin is the smallest change we consider relevant for
-serving cost.
+$+10\%$; otherwise the result is \emph{inconclusive}. The $+10\%$ condition is checked on the point estimate. A significant
+length \emph{decrease} is therefore also inconclusive under this rule and is reported as such. An inconclusive verdict
+is not evidence of no inflation. The 10\% margin was fixed in the preregistration as the smallest relative change we
+treat as relevant.
 
-\paragraph{H0 (model).} Under W3-self, sampling and AIME, \rone{} shows inflation and \qwen{} does not, and the difference
-$d=\Lm_{\rone}-\Lm_{\qwen}$ has an interval that excludes zero (independent bootstraps per model).
+\paragraph{H0 (model).} Under W3-self, sampling and AIME, H0 is supported if \rone{} receives the verdict
+\emph{inflation}, \qwen{} receives the verdict \emph{no inflation} (an inconclusive verdict does not count), and
+$d=\Lm_{\rone}-\Lm_{\qwen}>0$ with a 95\% interval that excludes zero. The interval of $d$ is formed from two
+independent bootstraps, one per model, differenced replicate by replicate.
 
 \paragraph{H1 (calibration).} WikiText calibration inflates more than self calibration:
 $\Delta\Lm=\Lm_{\text{W3-wiki}}-\Lm_{\text{W3-self}}>0$ with an interval that excludes zero, in both models.
@@ -232,7 +244,9 @@ $\Delta\Lm=\Lm_{\text{W3-wiki}}-\Lm_{\text{W3-self}}>0$ with an interval that ex
 \paragraph{H2 (decoding).} Greedy decoding inflates more than sampling:
 $\Delta\Lm=\Lm_{\text{W3-self,greedy}}-\Lm_{\text{W3-self,samp}}>0$ with an interval that excludes zero, in both models.
 For H1 and H2, $\Delta\Lm$ is computed on the problems with a correct sample in all cells involved, with a paired
-bootstrap over those problems.
+bootstrap over those problems; it is therefore not the difference of the per-cell values in Table~\ref{tab:main}, which
+use larger problem sets. If only one model meets the condition, we report the hypothesis as supported in that model
+only.
 
 \paragraph{H4 (where errors go).} A descriptive measure, without a verdict: the fraction of samples that state a correct
 candidate answer inside the reasoning span (a boxed expression or ``the answer is \ldots'') but end with a wrong final
@@ -241,10 +255,11 @@ answer, and the share of all errors that falls on the 20\% of problems with the 
 \paragraph{Collapse rule.} If W3-self \rone{} reaches less than half of its BF16 accuracy on AIME, its H0 comparison is
 replaced by W4-self, since a length comparison on a handful of solved problems carries little information.
 
-\paragraph{Preregistration.} The hypotheses, metric, verdict rules and the collapse rule were committed to the
-repository before any quantized output was generated; all later changes are recorded with their dates in a decision
-log (Appendix~\ref{app:prereg}). The secondary risk analysis of \S\ref{sec:risk} was added on the same day, also before
-any generation.
+\paragraph{Preregistration.} The hypotheses, metric, verdict rules and the collapse rule were committed before any
+evaluation output of this study was generated; a pilot run that motivated H0 is described in the Limitations. All later
+changes are recorded with their dates in a decision log (Appendix~\ref{app:prereg}). The secondary risk analysis of
+\S\ref{sec:risk} was added after the preregistration commit on the same day, also before any evaluation output was
+generated.
 
 % ===========================================================================
 \section{Answer-Level Risk}
@@ -255,8 +270,11 @@ reference gets right. Following \citet{lee2026redline}, we define the \emph{loss
 BF16 reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration as the fraction of
 problems with a loss. On MATH-500 (one sample per problem, $n=500$), with $V$ losses, we report $V/n$ and the one-sided
 95\% Clopper--Pearson upper bound~\citep{clopper1934}. For each tolerance $\alpha\in\{0.05,0.10\}$ we test
-$H_\alpha$: risk $>\alpha$ with the exact binomial $p$-value $P[\mathrm{Bin}(n,\alpha)\le V]$, and correct for the
-quantized configurations of a model with Holm's step-down procedure~\citep{holm1979} at level $\delta=0.10$. To check
+the null hypothesis that the risk is at least $\alpha$ with the exact binomial $p$-value $P[\mathrm{Bin}(n,\alpha)\le
+V]$; rejecting it certifies the configuration at tolerance $\alpha$. We correct across the
+quantized configurations of a model with Holm's step-down procedure~\citep{holm1979} at level $\delta=0.10$.
+\citet{lee2026redline} use this construction to give distribution-free risk guarantees in block-diffusion serving; we
+apply the same test to quantized configurations, with the BF16 model as the reference. To check
 that the certification holds on unseen problems, we split the problems in half 1,000 times, select the lowest-bit
 configuration that passes on one half, and record how often its risk on the other half exceeds $\alpha$. On AIME, where
 60 problems are too few for a useful bound, we report only the mean per-problem loss
@@ -269,7 +287,9 @@ secondary and does not change any verdict of \S\ref{sec:verdicts}.
 
 Generation uses vLLM 0.33.0~\citep{kwon2023vllm} with Transformers 5.20.2~\citep{wolf2020transformers}, prompts passed
 as token IDs, one request per sample, and the maximum context set to 34,816 tokens. Quantization uses our implementation
-of GPTQ in PyTorch; no custom kernels are used. All runs use one NVIDIA A100 80\,GB GPU.
+of GPTQ in PyTorch; no custom kernels are used. Each run uses a single 80\,GB GPU \todo{A100 or H100 per cell, from the per-cell log}. Because GPU kernels are not
+bitwise deterministic, regenerating a cell need not reproduce its outputs exactly; all reported numbers come from the
+released per-sample outputs.
 \todo{GPU-hours per model, from docs/runpod\_timing.md and the per-cell timing log}
 
 % ===========================================================================
@@ -353,15 +373,18 @@ the quantized model solve, and decided each hypothesis with a rule fixed in adva
 % ===========================================================================
 \section*{Limitations}
 
-\paragraph{Scope.} We study two models of four and seven billion parameters, both from the Qwen2.5/Qwen3 family of
-architectures, one quantization method (GPTQ) with one group size, and mathematical problems with checkable answers.
-The conclusions may not hold for larger models, other quantizers, activation or KV-cache quantization, or tasks without
+\paragraph{Scope.} We study two models, \qwen{} (Qwen3 architecture) and \rone{} (distilled into Qwen2.5-Math-7B), one
+main quantization method (GPTQ, with RTN as a control) at a single group size of 128, and mathematical problems with
+checkable answers. The two models differ in size, training recipe, tokenizer, prompt and recommended sampling settings,
+so a model difference under H0 cannot be attributed to any one of these properties. The conclusions may not hold for larger models, other quantizers, activation or KV-cache quantization, or tasks without
 a single correct answer.
 
 \paragraph{Sample size.} AIME contributes 60 problems, and $\Pstar$ can be smaller, especially for a quantized model that
 loses much accuracy. The intervals are wide accordingly, and the verdict rule returns ``inconclusive'' rather than ``no
 inflation'' when they are. Four samples per problem under sampling and one under greedy decoding also limit the
-precision of per-problem accuracy; the samp$\times$8 cells measure how much this matters.
+precision of per-problem accuracy; the samp$\times$8 cells measure how much this matters. On MATH-500 each problem has one sample, so a loss in the
+risk analysis includes sampling noise of both the reference and the quantized model, not only the effect of
+quantization.
 
 \paragraph{Fake quantization.} Weights are stored in BF16 after rounding, so we measure the effect of the rounded weights
 on generated tokens, not the speed of a low-bit kernel. Token counts translate into cost only together with the
@@ -372,11 +395,12 @@ longer, not whether the model is more expensive per query. We report plain mean 
 for the latter. Answer extraction reads the last boxed expression after the reasoning span; outputs that state an answer
 without a box are graded as wrong for every model in the same way.
 
-\paragraph{Overlap with earlier exploratory runs.} H0 was motivated by an earlier exploratory run on \qwen{} with
-AIME 2025, and the present AIME set contains those 30 problems. For \qwen{} the self-calibration windows were also reused
-from that run, and the \textsc{cl} variant reuses token weights computed there. The \qwen{} side of H0 is therefore not
-fully independent of the observation that motivated it; all outputs in this paper were nevertheless generated anew
-under the preregistered protocol, and AIME 2024 alone can serve as an exploratory check.
+\paragraph{Overlap with a pilot run.} H0 was motivated by a pilot run on \qwen{} with AIME 2025 made before the
+preregistration, and the present AIME set contains those 30 problems. The \qwen{} self-calibration windows and the
+\textsc{cl} token weights also come from that pilot. The \qwen{} side of H0 is therefore not independent of the
+observation that motivated it. All outputs reported here were generated anew under the preregistered protocol, and
+AIME 2024, which the pilot did not use, gives a check that is independent of it; because this split is not
+preregistered, we report it as exploratory.
 \todo{if space allows, report $L$ on AIME 2024 only, labelled exploratory}
 
 % ===========================================================================
@@ -397,10 +421,11 @@ editing the text; all experimental design decisions, analyses and claims were ch
 
 The preregistration was committed before any quantized output was generated. The secondary risk analysis was added
 after that commit but before any generation, and is reported as such; its commit identifier will be given in the
-camera-ready version to preserve anonymity. Changes recorded after that commit, all made before any generation:
+camera-ready version to preserve anonymity. Changes recorded after that commit, all made before any evaluation output was generated:
 (i) the secondary risk analysis of \S\ref{sec:risk} and three MATH-500 cells it needs (W3-\textsc{cl} and W4-self for
 \qwen, W4-self for \rone); (ii) one NuminaMath calibration problem replaced after the overlap check
-(Appendix~\ref{app:overlap}); (iii) the \textsc{cl} variant fixed to KL-only token weights.
+(Appendix~\ref{app:overlap}); (iii) the \textsc{cl} variant fixed to KL-only token weights; (iv) the NuminaMath-1.5 subset fixed as the first 256
+problems with a reference answer in a seed-0 permutation.
 \todo{append any decision made during or after the runs, with date and reason, from docs/decision\_log.md}
 
 \section{Overlap Check}
