@@ -38,10 +38,11 @@ cp arxiv.pdf ../arXiv.pdf        # 실명판 (arXiv)
 
 ## 제출 전 확인
 - 본문(결론까지) 8쪽 이내. Limitations 필수, 참고문헌·부록은 분량 제외.
-- 익명성: `pdftotext ../ACL.pdf - | grep -i -E "qwer|horcrux|minseok|skytinstone|034fcdb|d76e356"` 결과가 비어야 한다
+- 익명성: `pdftotext ../ACL.pdf - | grep -i -E "qwer|horcrux|minseok|skytinstone|034fcdb|d76e356|b720e7e|our earlier"` 에서
+  나오는 것은 3인칭 인용 "Shin (2026)" 과 그 참고문헌 항목(arXiv:2612.01177)뿐이어야 한다(담당자 결정 B8, 2026-12-18)
   ("github" 는 참고문헌의 Hugging Face 저장소 URL 에서만 나온다). 코드 링크는 익명 저장소(예: anonymous.4open.science)로.
 - OpenReview: Responsible NLP checklist(E1 AI 보조 사용 공개), 저자 전원 프로필, 심사 봉사자(reviewer) 지정.
 
 ## arXiv 업로드 시점
-**ARR 제출(2027-01-04) 이후에만** 올린다. 그 전에는 `arXiv.pdf` 를 빌드만 한다. 올릴 때 이전 preprint 의 arXiv 번호가 있으면
-부록 "History of this Project" 의 `\todo` 를 채운다.
+**ARR 제출(2027-01-04) 이후에만** 올린다. 그 전에는 `arXiv.pdf` 를 빌드만 한다. 이전 preprint(arXiv:2612.01177)는
+`shin2026qwer` 로 인용한다(익명판은 3인칭 "Shin (2026)", 실명판은 "our earlier report").

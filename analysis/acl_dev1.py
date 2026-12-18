@@ -4,6 +4,7 @@
     → results/reports/acl_dev1.md, results/tables/dev1_{confirm,metrics,noise}.tex, results/figures/acl_figC_temp.pdf
 
 확증 검정: q4b MATH-500 2×2 의 D(디코딩), C(calibration), I(상호작용), Holm(α=0.05).
+핵심 2차 지표(담당자 결정 B1): 같은 대비의 CTIR 척도, 따로 Holm. 판정 규칙(B2·B6): stats.judgement.
 그 밖의 모든 값은 탐색적이다. launch.sh 가 등급이 끝날 때마다 acl_report.py 와 함께 돈다.
 """
 import argparse
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from qwer.acl import stats as S  # noqa: E402
+from qwer.acl import store  # noqa: E402
 from qwer.acl.cells import Cell, tier_cells  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "analysis"))
@@ -68,8 +70,9 @@ def compare(cond, base, bench):
     return out
 
 
-def analyse(loaded, allow):
-    res = {"confirm": None, "confirm_ctir": None, "pairs": [], "missing_confirm": []}
+def analyse(loaded, allow, texts=True):
+    res = {"confirm": None, "confirm_ctir": None, "pairs": [], "missing_confirm": [], "judgement": None,
+           "floors": None, "greedy_agree": None, "smoke": smoke_results()}
     cd = {}
     for k, (prec, cal, dec) in CONFIRM_CELLS.items():
         c = Cell("q4b", prec, cal, dec, "math500")
@@ -78,7 +81,7 @@ def analyse(loaded, allow):
             res["missing_confirm"].append(c.id)
     if not res["missing_confirm"]:
         res["confirm"] = S.confirmatory(cd)
-        res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 탐색적: 같은 대비를 CTIR(전체 샘플) 척도로
+        res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 핵심 2차(B1): 같은 대비를 CTIR(전체 샘플) 척도로
     for cid, d in loaded.items():
         c = d["cell"]
         ref = reference(c)
@@ -89,7 +92,60 @@ def analyse(loaded, allow):
             continue
         res["pairs"].append({"cell": c, "ref": ref, "noise": c.is_bf16, "m": compare(cond, base, c.bench),
                              "no_text": not all(s.get("text_saved") for v in cond.values() for s in v)})
+    res["floors"] = q4b_floors(res["pairs"])
+    if res["confirm"] is not None:
+        self_s = next((p for p in res["pairs"] if p["cell"].id == "q4b__w3__self__samp__math500"), None)
+        tost = self_s is not None and self_s["m"]["verdict"] == "증가 없음"
+        res["judgement"] = S.judgement(res["confirm"], res["confirm_ctir"], res["floors"]["L"], res["floors"]["ctir"], tost)
+    if texts:
+        res["greedy_agree"] = greedy_agreement()
     return res
+
+
+def q4b_floors(pairs):
+    """B6: q4b MATH-500 잡음 바닥. samp = |L(samp2 vs samp)|, greedy = |L(greedy2 vs greedy)| (CTIR 은 |log(1+CTIR)|)."""
+    out = {"L": {"samp": None, "greedy": None}, "ctir": {"samp": None, "greedy": None}}
+    for p in pairs:
+        c = p["cell"]
+        if p["noise"] and c.model == "q4b" and c.bench == "math500" and c.decoding in NOISE:
+            v = S.noise_floor_value(p["m"]["L"], p["m"]["ctir"])
+            out["L"][NOISE[c.decoding]], out["ctir"][NOISE[c.decoding]] = v["L"], v["ctir"]
+    return out
+
+
+def greedy_agreement(models=("q4b", "r1q7")):
+    """B3: BF16 greedy 대 greedy2(max_num_seqs 16) 텍스트 일치. 텍스트는 git 밖($ACL_TEXTS)에 있어 없으면 건너뛴다.
+    토큰 위치는 transformers 토크나이저가 있으면 공통 접두어를 다시 토큰화해 근사한다."""
+    out = {}
+    for m in models:
+        a, b = (Cell(m, "bf16", "none", d, "math500") for d in ("greedy", "greedy2"))
+        ta, tb = store.read_texts(store.text_path(a)), store.read_texts(store.text_path(b))
+        if not ta or not tb:
+            continue
+        tok = None
+        try:
+            from transformers import AutoTokenizer
+
+            t = AutoTokenizer.from_pretrained(a.hf_id())
+            tok = lambda x: t(x, add_special_tokens=False)["input_ids"]  # noqa: E731
+        except Exception:  # noqa: BLE001
+            pass
+        out[m] = S.text_agreement(ta, tb, tok)
+    return out or None
+
+
+def smoke_results():
+    import json
+
+    d = store.results_dir() / "_smoke"
+    out = {}
+    for f in sorted(d.glob("*.json")) if d.exists() else []:
+        try:
+            r = json.loads(f.read_text())
+            out[f.stem] = {k: r.get(k) for k in ("n", "format_errors", "format_error_rate", "truncated", "passed")}
+        except Exception:  # noqa: BLE001
+            continue
+    return out
 
 
 def _pct(x, nd=1):
@@ -113,10 +169,10 @@ def _km(x):
     return "≥32768" if x is None else f"{x:.0f}"
 
 
-def _confirm_lines(conf):
+def _confirm_lines(conf, common_what="6셀 공통 정답 문제"):
     L = []
     for m in conf["methods"]:
-        L.append(f"- 방식 / method `{m}`" + (f" (6셀 공통 정답 문제 {conf['n_common6']}개)" if m == "common6" else
+        L.append(f"- 방식 / method `{m}`" + (f" ({common_what} {conf['n_common6']}개)" if m == "common6" else
                                             " (대비별 쌍 집합: D 4셀, C 3셀, I 6셀)"))
         for k, name in (("D", "디코딩 주효과 / decoding"), ("C", "calibration 주효과 / calibration"),
                         ("I", "상호작용 / interaction")):
@@ -134,6 +190,43 @@ def _confirm_lines(conf):
     return L
 
 
+def _f(x):
+    return "–" if x is None else f"{x:.3f}"
+
+
+def judgement_lines(res):
+    """B2·B6 판정 표와 해석, 잡음 바닥, greedy 일치, 스모크."""
+    L = ["", "## 판정 (담당자 결정 B2·B6, 결과 전 확정) / Judgement", "",
+         "효과 인정 = 공통 6셀 집합 Holm 유의 & |점추정| > 잡음 바닥 & 대비별 집합과 결론 일치. "
+         "잡음 바닥: C 는 samp, D·I 는 max(samp, greedy). 지표 결합: 둘 다 인정·같은 부호 = 강함, 하나 = 약함, 부호 반대 = 불일치.", ""]
+    fl = res.get("floors") or {}
+    if fl:
+        L.append(f"- 잡음 바닥 / noise floor (q4b MATH-500): L samp {_f(fl['L']['samp'])}, greedy {_f(fl['L']['greedy'])}; "
+                 f"CTIR samp {_f(fl['ctir']['samp'])}, greedy {_f(fl['ctir']['greedy'])} (log)")
+    j = res.get("judgement")
+    if not j:
+        L.append("- 확증 셀 미완료 → 판정 없음")
+    else:
+        L += ["", "| 대비 | L 점추정 | L 바닥 | L 상태 | CTIR 점추정 | CTIR 바닥 | CTIR 상태 | 결합 |", "|" + "---|" * 8]
+        for k in ("D", "C", "I"):
+            c = j["contrasts"][k]
+            comb = c["claim"] + (f" ({c['metric']}, {'+' if c['sign'] > 0 else '−'})" if c["metric"] else "")
+            L.append(f"| {k} | {_f(c['L']['est'])} | {_f(c['L']['floor'])} | {c['L']['status']} | {_f(c['ctir']['est'])} | "
+                     f"{_f(c['ctir']['floor'])} | {c['ctir']['status']} | {comb} |")
+        L += ["", f"**해석 / interpretation** (`{j['code']}`):"] + [f"- {n}" for n in j["notes"]]
+    ga = res.get("greedy_agree")
+    if ga:
+        L += ["", "### greedy 반복 일치 (B3: greedy max_num_seqs 256 대 greedy2 16) / greedy replicate agreement", ""]
+        for m, a in ga.items():
+            L.append(f"- {m}: 공통 {a['n']}문제, 완전 일치 {_pct(a['identical']).lstrip('+')}, 분기 {a.get('n_diverged', 0)}개, "
+                     f"첫 분기 위치 중앙값 문자 {a['div_char_median']} / 토큰(근사) {a['div_tok_median']} / 상대 {a['div_rel_median']}")
+    if res.get("smoke"):
+        L += ["", "### 새 모델 스모크 (B9: MATH-500 10문제, 형식 오류율 ≤ 5%)", ""]
+        for m, r in res["smoke"].items():
+            L.append(f"- {m}: 형식 오류 {r['format_errors']}/{r['n']}, 잘림 {r['truncated']} → {'통과' if r['passed'] else '실패(셀 중단)'}")
+    return L
+
+
 def write_markdown(res, path, allow):
     L = ["# Deviation 1 보고서 / Deviation 1 report", "",
          f"생성 / generated: {time.strftime('%Y-%m-%d %H:%M')} · 기준: docs/preregistration_acl.md 6절 · 원자료: results/acl/*/*.jsonl", ""]
@@ -145,15 +238,12 @@ def write_markdown(res, path, allow):
     else:
         L += _confirm_lines(res["confirm"])
     if res.get("confirm_ctir"):
-        L += ["", "### 같은 대비의 CTIR 척도 (탐색적, 따로 Holm) / Same contrasts on the CTIR scale (exploratory)", "",
+        L += ["", "## 핵심 2차 지표: 같은 대비의 CTIR 척도 (따로 Holm) / Key secondary: CTIR scale", "",
               "L(정답 샘플)과 달리 루프·잘림이 포함된 전체 샘플 평균 토큰의 log 비. Lian et al. 의 CTIR 과 같은 척도.", ""]
-        for k, name in (("D", "디코딩"), ("C", "calibration"), ("I", "상호작용")):
-            r = res["confirm_ctir"][k]
-            if r["est"] is None:
-                L.append(f"- **{k}** {name}: 문제 부족(n={r['n']})")
-                continue
-            L.append(f"- **{k}** {name}: {r['est']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}], p={r['p']:.4f}, n={r['n']} → "
-                     f"Holm(탐색적): {'기각' if r['holm_reject'] else '기각 못 함'}")
+        L += _confirm_lines(res["confirm_ctir"], "6셀 모두 평균 토큰이 양수인 문제")
+    if res["confirm"] and res["confirm"]["n_common6"] < S.COMMON_MIN:
+        L += ["", f"> 공통 6셀 정답 집합 {res['confirm']['n_common6']}개 < {S.COMMON_MIN} (H.3)."]
+    L += judgement_lines(res)
     L += ["", "## 탐색적 지표 / Exploratory metrics", "",
           "noise floor 행 = BF16 반복(rep2) 대 BF16. 루프 지표가 '–' 인 셀은 텍스트 저장 이전 기록(루프 지표 없음).", "",
           "| 셀 / cell | 기준 / ref | exp(L)−1 [95%] | 판정(TOST) | CTIR [95%] | 문제별 log비 | 잘림 c/b (Δ) | KM 중앙값 c/b "
@@ -180,17 +270,20 @@ def _tex(s):
 
 def write_tex(res, tdir):
     tdir.mkdir(parents=True, exist_ok=True)
-    t = [r"\begin{tabular}{llrrrl}", r"\toprule", r"Set & Test & Estimate [95\% CI] & $p$ & $n$ & Holm \\", r"\midrule"]
-    if res["confirm"]:
-        for m in res["confirm"]["methods"]:
+    t = [r"\begin{tabular}{lllrrrl}", r"\toprule", r"Scale & Set & Test & Estimate [95\% CI] & $p$ & $n$ & Holm \\",
+         r"\midrule"]
+    for scale, fam in (("$L$", res["confirm"]), ("CTIR", res.get("confirm_ctir"))):
+        if not fam:
+            continue
+        for m in fam["methods"]:
             for k, name in (("D", "decoding"), ("C", "calibration"), ("I", "interaction")):
-                r = res["confirm"][m][k]
+                r = fam[m][k]
                 if r["est"] is None:
-                    t.append(f"{m} & {name} & -- & -- & {r['n']} & -- \\\\")
+                    t.append(f"{scale} & {m} & {name} & -- & -- & {r['n']} & -- \\\\")
                     continue
                 hr = r.get("holm_reject")
-                t.append(f"{m} & {name} & ${r['est']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & {r['p']:.4f} & {r['n']} & "
-                         f"{'--' if hr is None else 'reject' if hr else 'not rejected'} \\\\")
+                t.append(f"{scale} & {m} & {name} & ${r['est']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & {r['p']:.4f} & "
+                         f"{r['n']} & {'--' if hr is None else 'reject' if hr else 'not rejected'} \\\\")
     t += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "dev1_confirm.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
     for fname, noise in (("dev1_metrics.tex", False), ("dev1_noise.tex", True)):
@@ -260,10 +353,10 @@ def fig_temp(res, path):
     return path
 
 
-def run(results_root=None, out_root=None, allow_incomplete=False):
+def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     out_root = Path(out_root or ROOT / "results")
     loaded = load_cells(results_root, all_cells())
-    res = analyse(loaded, allow_incomplete)
+    res = analyse(loaded, allow_incomplete, texts)
     write_markdown(res, out_root / "reports" / "acl_dev1.md", allow_incomplete)
     write_tex(res, out_root / "tables")
     fig_temp(res, out_root / "figures" / "acl_figC_temp.pdf")

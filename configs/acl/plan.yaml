@@ -7,7 +7,7 @@
 #   P2: q4b AIME (이미 끝난 셀은 resume 으로 건너뜀; 텍스트 없이 끝난 셀은 재실행하지 않고 "루프 지표 없음")
 #   P3: 실행하지 않음 (samp8, w3_rtn)
 #
-# Pod A: bash runpod/launch.sh P0,P1,P2 q4h,q4b   → q4b P0 → q4h P1 → q4b 온도 스윕 → q4b AIME
+# Pod A: bash runpod/launch.sh P0,P1,P2 q4h,q4b   → q4b P0 → q4h P1 → q4b 온도 스윕·시드 반복 → q4b AIME
 # Pod B: bash runpod/launch.sh P0,P1 r1q7,r1q1,q3r1 → r1q7 P0 → r1q7 AIME → r1q1 → q3r1 (q3r1 은 예산이 남을 때만)
 
 tiers:
@@ -41,18 +41,20 @@ tiers:
     - r1q7__bf16__none__greedy__aime
     - r1q7__w3__self__samp__aime
     - r1q7__w3__self__greedy__aime
-    - r1q7__w3__wiki__samp__aime
-    - r1q7__w3__wiki__greedy__aime
     - r1q7__w3__numina__samp__aime
+    - r1q7__w3__wiki__samp__aime      # 절단 순서 3번째 → r1q7 AIME 의 끝으로
+    - r1q7__w3__wiki__greedy__aime
     # 1. q4h = 원본 Qwen3-4B (RATIO 설정 근접)
     - q4h__bf16__none__samp__math500
     - q4h__w3__wiki__samp__math500
     - q4h__w3__self__samp__math500
-    # 2. 온도 스윕
-    - q4b__bf16__none__t03__math500
-    - q4b__w3__self__t03__math500
+    # 2. 온도 스윕과 calibration 반복(B4). 우선순위 순서(절단 순서의 역): T=1.0 → 시드 반복 → T=0.3
     - q4b__bf16__none__t10__math500
     - q4b__w3__self__t10__math500
+    - q4b__w3__self_s1__samp__math500
+    - q4b__w3__wiki_s1__samp__math500
+    - q4b__bf16__none__t03__math500
+    - q4b__w3__self__t03__math500
     # 3. r1q1 ("증가 예상" 탐색 셀)
     - r1q1__bf16__none__samp__math500
     - r1q1__w3__numina__samp__math500
@@ -77,6 +79,17 @@ tiers:
     - q4b__w3__self__samp8__aime
     - r1q7__bf16__none__samp8__aime
     - r1q7__w3__self__samp8__aime
+
+# 절단 순서 (담당자 결정 B7, 2026-12-18): 예산 상한에 닿으면 앞에서부터 큐에서 뺀다.
+# ACL_CUT_LEVEL=n 이면 앞의 n 묶음에 맞는 셀을 등급 목록에서 뺀다(fnmatch 패턴). launch 를 다시 시작해야 적용된다.
+cut_order:
+  - ["q3r1__*"]
+  - ["q4b__w4__self__*__aime", "q4b__w3__cl__*__aime"]
+  - ["r1q7__w3__wiki__*__aime"]
+  - ["r1q1__*"]
+  - ["*__t03__*"]
+  - ["q4b__w3__self_s1__*", "q4b__w3__wiki_s1__*"]
+  - ["*__t10__*"]
 
 # 조건부: 이전 H0 의 R1-7B 붕괴 규칙(이제 탐색적 기술)이 발동했을 때만 돈다.
 conditional:

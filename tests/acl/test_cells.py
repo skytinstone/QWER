@@ -36,7 +36,7 @@ def test_parse_rejects(bad):
 
 
 def _expected():
-    """plan.yaml 을 Deviation 1 (docs/preregistration_acl.md 6절, 추가 지시 2 B) 목록에서 직접 펼친 것."""
+    """plan.yaml 을 Deviation 1 (docs/preregistration_acl.md 6절, 추가 지시 2 B) 목록에서 직접 펼친 것 (순서는 무시, 집합 비교)."""
     q, r = "q4b", "r1q7"
     p0 = [f"{q}__{p}__{d}__math500" for p in ("bf16__none", "w3__self", "w3__wiki") for d in ("samp", "greedy")]
     p0 += [f"{q}__bf16__none__{d}__math500" for d in ("samp2", "greedy2")]
@@ -48,6 +48,7 @@ def _expected():
     p1 += [f"{r}__w3__numina__samp__aime"]
     p1 += [f"q4h__{p}__samp__math500" for p in ("bf16__none", "w3__wiki", "w3__self")]
     p1 += [f"{q}__{p}__{t}__math500" for t in ("t03", "t10") for p in ("bf16__none", "w3__self")]
+    p1 += [f"{q}__w3__{c}_s1__samp__math500" for c in ("self", "wiki")]   # 담당자 결정 B4
     p1 += [f"r1q1__{p}__samp__math500" for p in ("bf16__none", "w3__numina")]
     p1 += [f"q3r1__{p}__{d}__math500" for p in ("bf16__none", "w3__self") for d in ("samp", "greedy")]
     p2 = [f"{q}__{p}__{d}__aime" for p in ("bf16__none", "w3__self", "w3__wiki", "w4__self") for d in ("samp", "greedy")]
@@ -62,16 +63,16 @@ def test_plan_matches_spec():
         got = [c.id for c in tier_cells(tier)]
         assert sorted(got) == sorted(ids), tier
         assert len(got) == len(set(got))
-    assert {t: len(v) for t, v in exp.items()} == {"P0": 18, "P1": 20, "P2": 9, "P3": 5}
-    assert len(tier_cells("all")) == 47  # P3 는 실행하지 않으므로 'all' 에서 빠진다
+    assert {t: len(v) for t, v in exp.items()} == {"P0": 18, "P1": 22, "P2": 9, "P3": 5}
+    assert len(tier_cells("all")) == 49  # P3 는 실행하지 않으므로 'all' 에서 빠진다
     assert not {c.id for c in tier_cells("P3")} & {c.id for c in tier_cells("all")}
     assert [c.id for c in tier_cells("P1_fallback")] == ["r1q7__w4__self__samp__aime"]
 
 
 def test_tier_filter_by_model():
-    assert all(c.model == "q4b" for c in tier_cells("P1", "q4b")) and len(tier_cells("P1", "q4b")) == 4
+    assert all(c.model == "q4b" for c in tier_cells("P1", "q4b")) and len(tier_cells("P1", "q4b")) == 6
     both = [c.model for c in tier_cells("P1", "q4h,q4b")]
-    assert both == ["q4h"] * 3 + ["q4b"] * 4  # 모델 순서대로
+    assert both == ["q4h"] * 3 + ["q4b"] * 6  # 모델 순서대로
 
 
 def test_r1_w4_quant_shared_with_fallback():
@@ -83,7 +84,7 @@ def test_r1_w4_quant_shared_with_fallback():
 def test_multi_model_steps_are_per_model():
     st = evaluate.steps("P1", "q4h,q4b")
     assert st == evaluate.steps("P1", "q4h") + evaluate.steps("P1", "q4b")
-    assert st[0] == ["calib", "q4h", "wiki"] or st[0] == ["calib", "q4h", "openr1"]
+    assert st[0] == ["eval", "q4h__bf16__none__samp__math500"]  # BF16 은 calibration 없이 바로
 
 
 def test_confirmatory_cells_in_p0_order():
@@ -114,11 +115,45 @@ def test_sample_seed_fixed():
 
 def test_steps_order():
     st = evaluate.steps("P0", "q4b")
-    kinds = [s[0] for s in st]
-    assert kinds == sorted(kinds, key=["calib", "quant", "eval"].index)  # calib → quant → eval
+    # 각 평가 앞에 필요한 calib → quant 가 한 번씩 (just-in-time)
+    for k, step in enumerate(st):
+        if step[0] == "eval":
+            c = parse(step[1])
+            if not c.is_bf16:
+                assert any(s[0] == "quant" and parse(s[1]).prefix == c.prefix for s in st[:k])
+        if step[0] == "quant":
+            c = parse(step[1])
+            src = c.quant().get("source")
+            if src:
+                assert any(s[:3] == ["calib", "q4b", src] for s in st[:k])
     assert ["calib", "q4b", "openr1"] in st and ["calib", "q4b", "wiki"] in st
     assert len([s for s in st if s[0] == "quant"]) == 4  # w3_self, w3_wiki, w4_self, w3_cl (디코딩마다 공유)
     assert len([s for s in st if s[0] == "eval"]) == 10
+    assert len(st) == len({tuple(s) for s in st})
+
+
+def test_seed_replicates_and_cut(monkeypatch):
+    st = evaluate.steps("P1", "q4b")
+    assert ["calib", "q4b", "openr1", "--seed", "1"] in st and ["calib", "q4b", "wiki", "--seed", "1"] in st
+    ev = [s[1] for s in st if s[0] == "eval"]
+    # 우선순위: T=1.0 → 시드 반복 → T=0.3 (절단 순서의 역)
+    assert ev.index("q4b__w3__self__t10__math500") < ev.index("q4b__w3__self_s1__samp__math500") < ev.index(
+        "q4b__bf16__none__t03__math500")
+    # 시드 반복 calibration 은 T=1.0 평가 뒤에
+    assert st.index(["eval", "q4b__w3__self__t10__math500"]) < st.index(["calib", "q4b", "openr1", "--seed", "1"])
+    from qwer.acl import quantize
+
+    assert quantize.spec(parse("q4b__w3__self_s1__samp__math500"))["windows"].endswith("openr1_s1/windows.pt")
+    with pytest.raises(ValueError):
+        parse("r1q7__w3__self_s1__samp__math500")
+    monkeypatch.setenv("ACL_CUT_LEVEL", "5")   # q3r1, AIME w4/cl, r1q7 AIME wiki, r1q1, T=0.3 제외
+    ids = [c.id for c in tier_cells("all")]
+    assert not any(i.startswith(("q3r1__", "r1q1__")) or "__t03__" in i or i.startswith("r1q7__w3__wiki__") for i in ids)
+    assert "q4b__w4__self__samp__aime" not in ids and "q4b__w3__cl__samp__aime" not in ids
+    assert "q4b__w3__self_s1__samp__math500" in ids and "q4b__w3__self__t10__math500" in ids
+    assert "q4b__w3__cl__samp__math500" in ids  # MATH-500 Redline 셀은 남는다
+    monkeypatch.setenv("ACL_CUT_LEVEL", "7")
+    assert not any("_s1__" in c.id or "__t10__" in c.id for c in tier_cells("all"))
 
 
 def test_subsets_committed():

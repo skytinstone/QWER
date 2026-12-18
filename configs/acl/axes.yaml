@@ -34,6 +34,10 @@ quant:
     windows: results/qwen3-4b_cl/divergence/windows_mixed.pt   # v1 CL 창 (BF16 궤적 절반 + GPTQ 자기 궤적 절반)
     weights: results/qwen3-4b_retry/ptq/weights_kl.pt          # KL-only (alpha=1, beta=0)
   w3/rtn: {method: rtn, bits: 3, models: [q4b]}
+  # 담당자 결정 B4 (2026-12-18): calibration 반복. 같은 소스, calibration 시드 1
+  # (self: 궤적 샘플링 시드 crc32(id)+1 로 새 궤적 + 창 추출 시드 1, wiki: 창 추출 시드 1). q4b samp × MATH-500 만.
+  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b]}
+  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b]}
 
 group: {3: 128, 4: 128}
 ptq: {damp: 0.01, mb: 4}
@@ -74,10 +78,11 @@ decoding:
   # Deviation 1 잡음 기준선. samp2 = samp 와 같은 설정이고 셀 ID 가 달라 시드 집합이 다르다.
   samp2:
     <<: *DEC_SAMP
-  # greedy2 = greedy 와 같은 설정, 엔진 동시 요청 수(max_num_seqs)를 greedy(256)의 절반으로.
+  # greedy2 = greedy 와 같은 설정, 엔진 동시 요청 수만 16 (담당자 결정 B3, 2026-12-18; 처음 안은 128).
+  # 배치 구성을 크게 바꿔 같은 greedy 설정의 반복 차이(잡음 바닥)를 본다. 토큰 일치율을 함께 보고.
   greedy2:
     <<: *DEC_GREEDY
-    engine: {max_num_seqs: 128}
+    engine: {max_num_seqs: 16}
   # Deviation 1 온도 스윕 (top-p 0.95, top-k 는 모델 권장값 유지, 1샘플)
   t03:
     q4b: {temperature: 0.3, top_p: 0.95, top_k: 20}

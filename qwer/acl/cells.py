@@ -1,5 +1,7 @@
 """셀 ID 파싱과 축 정의. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>."""
+import fnmatch
 import hashlib
+import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -106,11 +108,19 @@ def tier_cells(tier, model=None, path=None, ax=None):
         ids = p["conditional"][tier]
     else:
         raise ValueError(f"등급 없음: {tier}")
-    cells = [parse(i, ax) for i in ids]
+    cut = cut_patterns(p)
+    cells = [parse(i, ax) for i in ids if not any(fnmatch.fnmatchcase(i, pat) for pat in cut)]
     if model is None:
         return cells
     models = model.split(",")  # 쉼표로 여러 모델: 모델 순서대로, 모델 안에서는 plan 순서
     return [c for m in models for c in cells if c.model == m]
+
+
+def cut_patterns(p=None, level=None):
+    """절단 순서(plan.yaml cut_order)의 앞 level 묶음 패턴. level 기본값은 환경변수 ACL_CUT_LEVEL(없으면 0)."""
+    level = int(os.environ.get("ACL_CUT_LEVEL", 0) if level is None else level)
+    groups = (p or plan()).get("cut_order", [])
+    return [pat for g in groups[:level] for pat in g]
 
 
 def sample_seed(cell_id, problem_id, sample_idx):

@@ -40,10 +40,34 @@ for M in "${MLIST[@]}"; do
 done
 for M in "${MLIST[@]}"; do python scripts/run_acl.py pretext "$M"; done
 python scripts/run_acl.py vllm-info || true
+echo "[launch] ACL_CUT_LEVEL=${ACL_CUT_LEVEL:-0} ACL_BATCH_INVARIANT=${ACL_BATCH_INVARIANT:-0}"
+
+# 새 모델 GPU 스모크(담당자 결정 B9): MATH-500 10문제 형식 오류율 > 5% 면 그 모델 셀을 이번 실행에서 뺀다.
+RUN=()
+for M in "${MLIST[@]}"; do
+  case " q4h r1q1 q3r1 " in
+    *" $M "*)
+      rc=1
+      for attempt in 1 2 3; do
+        echo "[launch] $(date '+%F %T') ▶ smoke $M (시도 $attempt)"
+        set +e; python scripts/run_acl.py smoke "$M"; rc=$?; set -e
+        if [ "$rc" = "0" ] || [ "$rc" = "4" ]; then break; fi   # 0 통과, 4 형식 실패 → 재시도 안 함 (그 밖은 실행 오류)
+        sleep 30
+      done
+      if [ "$rc" = "0" ]; then RUN+=("$M")
+      elif [ "$rc" = "4" ]; then echo "[launch] 스모크 실패: $M 셀을 큐에서 뺌 (results/acl/_smoke/$M.json 확인 후 담당자 보고)"
+      else echo "[launch] 중단: smoke $M 실행 오류 (코드 $rc)"; exit 1; fi ;;
+    *) RUN+=("$M") ;;
+  esac
+done
+bash runpod/sync.sh "smoke ${MODEL}" || true
+[ "${#RUN[@]}" -gt 0 ] || { echo "[launch] 중단: 스모크를 통과한 모델 없음"; exit 1; }
+RUN_MODEL="$(IFS=,; echo "${RUN[*]}")"
+[ "$RUN_MODEL" = "$MODEL" ] || echo "[launch] 실행 모델: $RUN_MODEL (요청 $MODEL)"
 
 IFS=',' read -ra TLIST <<< "$TIERS"
 for T in "${TLIST[@]}"; do
-  STEPS_TXT="$(python scripts/run_acl.py steps "$T" "$MODEL")" || { echo "[launch] 중단: steps $T $MODEL 실패"; exit 1; }
+  STEPS_TXT="$(python scripts/run_acl.py steps "$T" "$RUN_MODEL")" || { echo "[launch] 중단: steps $T $RUN_MODEL 실패"; exit 1; }
   mapfile -t STEPS <<< "$STEPS_TXT"
   [ -n "$STEPS_TXT" ] || STEPS=()
   echo "[launch] $T: ${#STEPS[@]} 단계"

@@ -7,11 +7,14 @@ cd "$REPO"
 source runpod/env.sh
 
 apt-get update -y -qq && apt-get install -y -qq git tmux >/dev/null
+# 이전 pip 설치가 중간에 실패하면 site-packages 에 "~orch" 같은 임시 폴더가 남아 다음 설치의 복구를 막는다 → 지운다.
+SP="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+for d in "$SP"/~*; do [ -e "$d" ] && { echo "[setup] 남은 pip 임시 폴더 삭제: $d"; rm -rf "$d"; }; done
 pip install -q --upgrade pip
 # Ubuntu 이미지의 debian 패키지(PyJWT, blinker 등)는 pip 가 지우지 못한다(uninstall-no-record-file).
 # 새 버전을 그 위에 설치해 의존성 해결이 막히지 않게 한다.
 pip install -q --ignore-installed PyJWT blinker
-pip install -q -r requirements-acl.txt
+pip install -q --no-cache-dir -r requirements-acl.txt
 
 # git: 토큰은 저장하지 않고 push 할 때 환경변수 GH_TOKEN 을 읽게 한다
 # 커밋 작성자: 레포 소유자 계정의 noreply 주소 (GitHub 기여 그래프에 잡히도록). 바꾸려면 GIT_USER_NAME/EMAIL.

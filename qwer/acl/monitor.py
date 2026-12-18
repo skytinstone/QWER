@@ -24,6 +24,7 @@ RE_STOP = re.compile(r"^\[launch\] 중단: (.*)$")
 RE_QUANT = re.compile(r"^\[quant\] (\S+) 층 (\d+)/(\d+) \(([\d.]+)분\)")
 RE_EVAL0 = re.compile(r"^\[eval\] (\S+): (\d+)/(\d+) 완료, (\d+) 남음")
 RE_SYNC = re.compile(r"^\[sync\] (.*)$")
+RE_RUNMODEL = re.compile(r"^\[launch\] 실행 모델: (\S+) ")   # 스모크 실패로 모델이 빠졌을 때
 
 DEFAULT_QUANT_MIN = {"q4b": 25.0, "r1q7": 50.0, "q4h": 25.0, "r1q1": 12.0, "q3r1": 55.0}   # 실측이 없을 때 양자화 1개 (분)
 DEFAULT_CALIB_MIN = {"openr1": 90.0, "numina": 90.0, "wiki": 2.0}  # 궤적 생성(재사용이면 바로 끝남)
@@ -86,6 +87,8 @@ def parse_log(text):
             cur["eval0"].setdefault(m.group(1), int(m.group(2)))  # 셀을 시작할 때 이미 있던 샘플 수(첫 줄)
         elif m := RE_SYNC.match(line):
             cur["sync"].append(m.group(1))
+        elif m := RE_RUNMODEL.match(line):
+            cur["model"] = m.group(1)
         elif m := RE_DONE.match(line):
             cur["done"] = _ts(m.group(1))
         elif m := RE_STOP.match(line):
@@ -115,8 +118,9 @@ def samples_done(cell):
 
 def step_is_done(step):
     kind, *args = step.split()
-    if kind == "calib":
-        return calib.windows_path(*args).exists()
+    if kind == "calib":   # "calib <model> <source> [--seed S]"
+        seed = int(args[args.index("--seed") + 1]) if "--seed" in args else 0
+        return calib.windows_path(args[0], args[1], seed).exists()
     if kind == "quant":
         try:
             return quantize.is_done(parse(args[0]))
