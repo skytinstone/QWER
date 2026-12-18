@@ -3,6 +3,13 @@
 추론 LLM 가중치 양자화 실험 코드와 논문 원고. 저장소 이름은 처음 설계("Quantizing Weights for Efficient Reasoning")에서 왔고,
 현재 논문 제목은 **"QWER: Quantized Weights and Errors in Reasoning at Three Bits"** 이다.
 
+## ACL 2027 진단 연구 (브랜치 `acl2027`)
+
+"3비트 양자화의 토큰 증가는 모델·calibration·디코딩 중 무엇에 달렸는가"를 RunPod 에서 판정한다. v1 경로(아래)는 그대로 둔다.
+사전 등록 [`docs/preregistration_acl.md`](docs/preregistration_acl.md), 가정 [`docs/acl_assumptions.md`](docs/acl_assumptions.md),
+셀 [`configs/acl/plan.yaml`](configs/acl/plan.yaml), 실행 절차 [`runpod/README_runpod.md`](runpod/README_runpod.md),
+코드 `qwer/acl/`, `scripts/run_acl.py`, `analysis/acl_*.py`, CPU 시험 `python -m pytest -q tests/acl`.
+
 ## 현재 상태 (2026-11-15)
 
 - **논문**: 공개 preprint 는 v1.2(태그 `preprint-v1.2`). `paper/main.tex` 는 v2 원고로, v2 실험(QWER-CL·QWER-BT 의 AIME 2025 평가)을 반영했고 아직 태그 전이다.

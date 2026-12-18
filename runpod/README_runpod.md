@@ -1,0 +1,97 @@
+# RunPod 실행 절차 (ACL 2027 진단 연구)
+
+사전 등록: [`docs/preregistration_acl.md`](../docs/preregistration_acl.md) · 셀 목록: [`configs/acl/plan.yaml`](../configs/acl/plan.yaml) · 가정: [`docs/acl_assumptions.md`](../docs/acl_assumptions.md)
+
+Pod 2개를 병렬로 쓴다. **Pod A = q4b (Qwen3-4B-Thinking-2507)**, **Pod B = r1q7 (DeepSeek-R1-Distill-Qwen-7B)**.
+둘은 Network Volume(`/workspace`)의 HF 캐시·calibration 창·양자화 모델·lock 을 공유하고, git 클론은 각자 따로 쓴다(git index 충돌 방지).
+
+```
+/workspace/
+  hf_cache/                 HF_HOME (모델·데이터셋, 공유)
+  calib/<model>/<source>/   calibration 궤적·창 (git 제외)
+  models/<model>__<prec>__<calib>/   양자화 모델 (git 제외, 셀 간 공유)
+  problems/                 벤치마크 문제 목록 캐시
+  locks/                    셀·양자화·calibration lock (두 Pod 가 같은 셀을 동시에 돌리지 않게)
+  logs/acl_<model>.log      launch 로그
+  QWER-q4b/  QWER-r1q7/     Pod 별 git 클론 (브랜치 acl2027)
+```
+
+## 1. Network Volume 만들기 (한 번)
+
+1. RunPod → Storage → **New Network Volume**: 크기 **150 GB**, 데이터센터는 A100 80GB 또는 H100 PCIe 80GB 재고가 있는 곳.
+   두 Pod 를 **같은 데이터센터**에 띄워야 볼륨을 붙일 수 있다.
+2. 예상 사용량: HF 캐시 약 25 GB(두 모델) + 양자화 모델 q4b 4개 × 8 GB + r1q7 3–4개 × 15 GB ≈ 90–115 GB.
+
+## 2. Pod 만들기 (Pod 마다)
+
+1. Pods → Deploy → **Secure Cloud**, GPU **A100 80GB** 또는 **H100 PCIe 80GB** 1장, 같은 데이터센터.
+2. 템플릿: RunPod PyTorch (CUDA 12.x). Container disk 30 GB 이상. Volume 은 1번 볼륨을 `/workspace` 에 연결.
+3. **Environment Variables** (Pod 설정 화면에서 입력, 레포에는 절대 쓰지 않는다):
+   - `HF_TOKEN` = Hugging Face 읽기 토큰
+   - `GH_TOKEN` = GitHub 토큰 (skytinstone/QWER 에 contents 쓰기 권한)
+   - (선택) `GIT_USER_NAME`, `GIT_USER_EMAIL` = 결과 커밋 작성자
+4. Deploy 후 Web Terminal 또는 SSH 로 접속.
+
+## 3. 클론과 설치 (Pod 를 새로 띄울 때마다)
+
+```bash
+# Pod A 는 MODEL=q4b, Pod B 는 MODEL=r1q7
+MODEL=q4b
+cd /workspace
+[ -d QWER-$MODEL ] || git clone -b acl2027 https://github.com/skytinstone/QWER.git QWER-$MODEL
+cd QWER-$MODEL && git pull --rebase
+bash runpod/setup.sh          # apt(git, tmux), pip(requirements-acl.txt), git 인증 설정, GPU·CUDA·버전 출력, CPU 시험
+```
+
+`setup.sh` 마지막 줄에 `tests/acl` 통과가 보여야 한다. 컨테이너 디스크는 Pod 를 끄면 사라지므로 설치는 매번 다시 한다(볼륨의 HF 캐시는 남는다).
+
+## 4. 처리량 파일럿 (GPU 종류마다 한 번)
+
+```bash
+bash runpod/timing_pilot.sh   # q4b BF16, AIME 10문제 × 1샘플 → docs/runpod_timing.md 에 추가하고 push
+```
+
+A100 80GB 와 H100 에서 각각 한 번. 두 Pod 가 동시에 돌리면 `docs/runpod_timing.md` 가 충돌할 수 있으니 하나씩 돌린다.
+추정치는 동시 요청 10개 기준이라 실제보다 느리게(보수적으로) 나온다.
+
+## 5. 본 실행
+
+```bash
+# Pod A (q4b): P0 → P1(q4b 의 MATH-500 셀) → P2
+bash runpod/launch.sh P0,P1,P2 q4b
+# Pod B (r1q7): P1 → P2
+bash runpod/launch.sh P1,P2 r1q7
+
+tmux attach -t acl_q4b        # 진행 보기, 빠져나오기는 Ctrl-b d
+tail -f /workspace/logs/acl_q4b.log
+```
+
+- 순서: 등급마다 calibration 궤적·창 → 양자화 → 셀 평가 (plan.yaml 순서).
+- 셀이 끝날 때마다 `runpod/sync.sh` 가 `results/`, `docs/` 를 커밋하고 push 한다(`results: <cell> done`). push 가 3번 실패하면 경고만 남기고 계속한다.
+- 끊기거나 Pod 가 재시작되면 **3번(설치) 후 같은 launch 명령**을 다시 실행한다. 샘플 단위로 이어서 돈다.
+- 단계가 3번 연속 실패하면 launch 가 멈춘다. 로그 끝의 원인을 보고 고친 뒤 다시 실행.
+- 다른 Pod 가 잡고 있는 lock 이 남아 있으면(그 Pod 가 죽은 경우) 내용 확인 후 `rm /workspace/locks/<이름>.lock`.
+
+### R1-7B 붕괴 규칙 (사전 등록 3절)
+
+Pod B 의 P1 AIME 셀이 끝나면 보고서(`results/reports/acl_P1.md`)의 "붕괴 규칙" 줄을 본다. **발동**이면:
+
+1. `docs/decision_log.md` 에 날짜·정확도·"R1-7B 주 비교를 W4-self 로" 를 적는다.
+2. `bash runpod/launch.sh P1_fallback r1q7` (r1q7 W4-self × samp × aime).
+
+## 6. 보고서·그림 (어디서나, GPU 불필요)
+
+```bash
+python analysis/acl_report.py  --stage P0      # results/reports/acl_P0.md, results/tables/acl_P0_*.tex
+python analysis/acl_figures.py --stage all     # results/figures/acl_figA_all.pdf, acl_figB_all.pdf
+```
+
+미완료 셀은 판정하지 않는다. 중간 점검은 `--allow-incomplete` (보고서 머리에 경고가 붙는다).
+
+## 7. 종료 절차
+
+1. `tmux attach -t acl_<model>` 로 `[launch] 완료` 를 확인.
+2. `bash runpod/sync.sh final-<model>` 로 남은 결과를 올리고 GitHub 에서 커밋을 확인.
+3. `git status` 가 깨끗한지 확인(결과 파일이 남아 있으면 다시 sync).
+4. RunPod 콘솔에서 Pod **Terminate** (Stop 은 디스크 요금이 계속 나간다). Network Volume 은 양자화 모델 재사용을 위해 남기되,
+   연구가 끝나면 Storage 에서 삭제한다(삭제 전 필요한 것이 모두 git 에 있는지 확인: `results/acl/`, `results/acl/calib/*.pt`).
