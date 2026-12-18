@@ -156,3 +156,5 @@ vLLM 0.33.0 에 `VLLM_BATCH_INVARIANT` 가 있으면 temperature 0 셀(greedy, g
 
 ### 6.8 출력 보존
 이 절 이후 생성되는 샘플은 텍스트를 `$ACL_WORK/texts/<model>/<cell>.jsonl.gz` 에 저장한다(git 밖, 끝난 뒤 HF 비공개 dataset 으로 올린다).
+
+Deviation 1 커밋: `d76e356a82c4c16be99b514ba11f70ef4056f496` (2026-12-18). 구현은 그 뒤 커밋(텍스트 저장·루프·셀·지표)에 있다.

@@ -6,7 +6,7 @@ import os
 import subprocess
 import time
 
-from . import data, prompts, quantize, scoring, store
+from . import data, loops, prompts, quantize, scoring, store
 from .cells import ROOT, axes, parse, tier_cells
 
 
@@ -48,15 +48,64 @@ def pending(cell, problems, records):
     return store.todo(cell.id, problems, n, records)
 
 
-def make_record(cell, problem, sample_idx, text, n_tokens, truncated, wall, env):
+def make_record(cell, problem, sample_idx, text, n_tokens, truncated, wall, env, token_ids=None):
+    """token_ids 가 있으면 루프 특징(loops.loop_features)을 넣고 text_saved=True 로 표시한다(Deviation 1 이후 레코드)."""
     sc = scoring.score(text, truncated, problem["answer"])
+    extra = {}
+    if token_ids is not None:
+        extra = {**loops.loop_features(token_ids), "text_saved": True}
     return {"cell": cell.id, "model": cell.model, "problem_id": problem["id"], "benchmark": problem["benchmark"],
             "sample_idx": sample_idx, "seed": _seed(cell, problem["id"], sample_idx),
             "prompt_hash": prompts.prompt_hash(prompts.render(cell.model, problem["problem"])),
             "n_gen_tokens": n_tokens, "truncated": bool(truncated), "has_think_end": sc["has_think_end"],
             "final_answer": sc["final_answer"], "correct": sc["correct"],
             "reasoning_candidates_correct": sc["reasoning_candidates_correct"],
-            "n_reasoning_candidates": sc["n_reasoning_candidates"], **env, "wall_time_s": round(wall, 2)}
+            "n_reasoning_candidates": sc["n_reasoning_candidates"], **env, **extra, "wall_time_s": round(wall, 2)}
+
+
+def batch_invariant_available():
+    """vLLM 에 batch-invariant(결정적) 실행 환경변수가 있는지. 없거나 확인 불가면 False."""
+    try:
+        import vllm.envs as venvs
+
+        names = getattr(venvs, "environment_variables", {})
+        return "VLLM_BATCH_INVARIANT" in names
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def engine_options(cell, records_of=None, log=print):
+    """디코딩별 엔진 설정. 반환 (LLM kwargs, 기록용 dict).
+    - greedy 계열(temperature 0): VLLM_BATCH_INVARIANT 가 있으면 켠다(Deviation 1 D). ACL_BATCH_INVARIANT=0 이면 끈다.
+    - greedy2: max_num_seqs = 같은 조건 greedy 셀 레코드의 max_num_seqs × scale (없으면 ACL_DEFAULT_MAX_SEQS, 기본 256)."""
+    sp, _ = cell.sampling()
+    dec = axes()["decoding"][cell.decoding]
+    kw, info = {}, {"batch_invariant": False, "max_num_seqs": None}
+    if sp["temperature"] == 0 and os.environ.get("ACL_BATCH_INVARIANT", "1") == "1" and batch_invariant_available():
+        os.environ["VLLM_BATCH_INVARIANT"] = "1"
+        info["batch_invariant"] = True
+    scale = (dec.get("engine") or {}).get("max_num_seqs_scale")
+    if scale:
+        ref = cell.__class__(cell.model, cell.precision, cell.calib, "greedy", cell.bench)
+        recs = (records_of or (lambda c: store.read(store.cell_path(c))))(ref)
+        seen = [r["max_num_seqs"] for r in recs if r.get("max_num_seqs")]
+        base = seen[0] if seen else int(os.environ.get("ACL_DEFAULT_MAX_SEQS", 256))
+        if not seen:
+            log(f"[eval] {cell.id}: 기준 greedy 셀의 max_num_seqs 기록 없음 → 기본 {base} 사용")
+        kw["max_num_seqs"] = max(1, int(base * scale))
+    return kw, info
+
+
+def _engine_max_seqs(llm):
+    for path in ("llm_engine.vllm_config.scheduler_config.max_num_seqs", "llm_engine.scheduler_config.max_num_seqs"):
+        obj = llm
+        try:
+            for a in path.split("."):
+                obj = getattr(obj, a)
+            return int(obj)
+        except Exception:  # noqa: BLE001
+            continue
+    return None
 
 
 def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
@@ -79,19 +128,33 @@ def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
             with store.Lock(f"quant__{cell.prefix}"):
                 model = quantize.ensure(cell, log=log)
             ax = axes()
-            llm = LLM(model=model, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
-                      gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
+            ekw, einfo = engine_options(cell, log=log)
+            base_kw = dict(model=model, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
+                           gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
+            try:
+                llm = LLM(**base_kw, **ekw)
+            except Exception as e:  # noqa: BLE001
+                if not einfo["batch_invariant"]:
+                    raise
+                log(f"[eval] batch-invariant 로 엔진 생성 실패 ({e!r}) → 끄고 다시 생성")
+                os.environ.pop("VLLM_BATCH_INVARIANT", None)
+                einfo["batch_invariant"] = False
+                llm = LLM(**base_kw, **ekw)
+            einfo["max_num_seqs"] = _engine_max_seqs(llm)
+            log(f"[eval] {cell.id}: batch_invariant={einfo['batch_invariant']} max_num_seqs={einfo['max_num_seqs']}")
             tok = llm.get_tokenizer()
             prompts.verify_against_tokenizer(cell.model, tok)
-            env = env_info()
+            env = {**env_info(), **einfo}
+            tpath = store.text_path(cell)
             ids = {p["id"]: prompts.prompt_ids(cell.model, p["problem"], tok) for p, _ in todo}
             reqs = [(f"{p['id']}#{k}", ids[p["id"]], SamplingParams(**sampling_kwargs(cell, k, p["id"])), (p, k))
                     for p, k in todo]
 
             def finish(rid, out, meta, wall):
                 p, k = meta
+                store.append_text(tpath, cell.id, p["id"], k, out.text)
                 store.append(path, make_record(cell, p, k, out.text, len(out.token_ids), out.finish_reason == "length",
-                                               wall, env))
+                                               wall, env, token_ids=out.token_ids))
 
             run_requests(llm, reqs, finish, log=log)
             del llm
@@ -110,6 +173,8 @@ def sync_results(label, log=print):
 
 def steps(tier, model):
     """launch.sh 가 돌릴 순서: calibration → 양자화 → 평가. 각 줄 = run_acl.py 인자."""
+    if model and "," in model:  # 모델마다 calibration → 양자화 → 평가를 끝내고 다음 모델로
+        return [st for m in model.split(",") for st in steps(tier, m)]
     cells = tier_cells(tier, model)
     calibs, quants, evals = [], [], []
     for c in cells:
@@ -219,3 +284,33 @@ def status(model=None):
     for p in sorted((ROOT / "results" / "acl" / "pilot").glob("pilot_*.jsonl")):
         lines.append(f"파일럿 {p.name}: {len(store.read(p))}/10 완료")
     return "\n".join(lines)
+
+
+def pretext(model, log=print):
+    """Deviation 1 이전(텍스트 미저장) 레코드 정리. 완료된 셀은 그대로 둔다(재실행하지 않음, 루프 지표 없음).
+    텍스트 없는 레코드로 시작했지만 끝나지 않은 셀은 results/acl/_pre_text/<model>/ 로 옮겨 보존하고 처음부터 다시 돌게 한다."""
+    import shutil
+
+    moved = []
+    d = store.results_dir() / model
+    for path in sorted(d.glob("*.jsonl")) if d.exists() else []:
+        recs = store.read(path)
+        if not recs or all(r.get("text_saved") for r in recs):
+            continue
+        try:
+            cell = parse(path.stem)
+        except ValueError:
+            continue
+        _, n = cell.sampling()
+        exp = sum(data.EXPECTED[b] for b in axes()["benchmarks"][cell.bench]) * n
+        if len({(r["problem_id"], r["sample_idx"]) for r in recs}) >= exp:
+            log(f"[pretext] {cell.id}: 완료된 텍스트 미저장 셀 → 유지 (루프 지표 없음)")
+            continue
+        dst = store.results_dir() / "_pre_text" / model / path.name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.exists():
+            dst = dst.with_suffix(f".{int(time.time())}.jsonl")
+        shutil.move(str(path), str(dst))
+        moved.append((cell.id, len(recs), str(dst)))
+        log(f"[pretext] {cell.id}: 미완료 {len(recs)}/{exp} 레코드 → {dst} (처음부터 다시 실행)")
+    return moved

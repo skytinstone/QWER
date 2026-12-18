@@ -14,8 +14,10 @@ pip install -q --ignore-installed PyJWT blinker
 pip install -q -r requirements-acl.txt
 
 # git: 토큰은 저장하지 않고 push 할 때 환경변수 GH_TOKEN 을 읽게 한다
-git config user.name  "${GIT_USER_NAME:-QWER RunPod}"
-git config user.email "${GIT_USER_EMAIL:-runpod@users.noreply.github.com}"
+# 커밋 작성자: 레포 소유자 계정의 noreply 주소 (GitHub 기여 그래프에 잡히도록). 바꾸려면 GIT_USER_NAME/EMAIL.
+OWNER_NAME="SHiBA's MASTER"
+git config user.name  "${GIT_USER_NAME:-$OWNER_NAME}"
+git config user.email "${GIT_USER_EMAIL:-110448207+skytinstone@users.noreply.github.com}"
 git config credential.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN}"; }; f'
 [ -n "${GH_TOKEN:-}" ] || echo "[setup] 경고: GH_TOKEN 이 없음 → 결과 push 가 실패한다(실험은 계속됨)"
 

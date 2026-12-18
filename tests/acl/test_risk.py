@@ -108,6 +108,7 @@ def test_risk_report_runs(tmp_path):
     for t in ("risk_math500", "risk_split", "risk_aime"):
         assert (out / "tables" / f"{t}.tex").exists()
     assert set(r["res"]["math500"]) == {"q4b", "r1q7"}
-    assert sorted(r["res"]["math500"]["q4b"]["labels"]) == ["w3_cl", "w3_self", "w4_self"]
+    # 사전 등록 5절 규칙(samp × math500 셀이 있는 모든 양자화 구성): Deviation 1 로 W3-wiki samp MATH-500 셀이 생겨 후보에 들어간다
+    assert sorted(r["res"]["math500"]["q4b"]["labels"]) == ["w3_cl", "w3_self", "w3_wiki", "w4_self"]
     assert sorted(r["res"]["math500"]["r1q7"]["labels"]) == ["w3_numina", "w3_self", "w4_self"]
     K.run(tmp_path / "none", tmp_path / "out2")  # 결과가 없어도 돈다

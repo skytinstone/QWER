@@ -49,6 +49,40 @@ def todo(cell_id, problems, n_samples, records):
     return [(p, k) for p in problems for k in range(n_samples) if (cell_id, p["id"], k) not in done]
 
 
+def text_path(cell, root=None):
+    """생성 텍스트 보관 위치(git 밖): $ACL_TEXTS 또는 $ACL_WORK/texts/<model>/<cell>.jsonl.gz."""
+    base = os.environ.get("ACL_TEXTS") or Path(os.environ.get("ACL_WORK", "/workspace")) / "texts"
+    return Path(root or base) / cell.model / f"{cell.id}.jsonl.gz"
+
+
+def append_text(path, cell_id, problem_id, sample_idx, text):
+    """gzip 멤버를 한 줄씩 덧붙인다(이어 붙인 gzip 도 gzip.open 으로 한 번에 읽힌다)."""
+    import gzip
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "at", encoding="utf-8") as f:
+        f.write(json.dumps({"cell": cell_id, "problem_id": problem_id, "sample_idx": sample_idx, "text": text},
+                           ensure_ascii=False) + "\n")
+
+
+def read_texts(path):
+    import gzip
+
+    out = {}
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                out[(r["problem_id"], r["sample_idx"])] = r["text"]
+    except (FileNotFoundError, EOFError):
+        pass
+    return out
+
+
 def append(path, rec):
     missing = [k for k in FIELDS if k not in rec]
     if missing:
