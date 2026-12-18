@@ -48,3 +48,6 @@
 8. **정확도 짝 비교**: 문제별 샘플 평균 정확도의 차를 문제 단위 대응 부트스트랩(10,000회, 시드 0)으로.
 9. **결과 데이터**: 모든 지표는 `results/acl/<model>/<cell>.jsonl` 에서만 계산한다. 셀의 예정 샘플이 다 차지 않았으면 보고서에 "미완료"로 표시하고 판정하지 않는다.
 10. **디코딩 설정**: samp — q4b temperature 0.6, top-p 0.95, top-k 20 / r1q7 temperature 0.6, top-p 0.95, top-k 없음. AIME 4샘플, MATH-500 1샘플. greedy — temperature 0, 1샘플. samp8 — samp 와 같고 AIME 8샘플. 최대 생성 32,768 토큰.
+
+---
+사전 등록 커밋: `034fcdb27dd5cdebbfbae0e8dd0d4cf066935b0e` (2026-12-18). 이 아래로는 기준을 바꾸지 않는다. 변경은 `docs/decision_log.md` 에.
