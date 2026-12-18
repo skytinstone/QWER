@@ -390,3 +390,66 @@ def test_monitor_follows_excluded_models():
            "[launch] 2026-12-18 07:00:05 ▶ smoke r1q1 (시도 1)\n"
            "[launch] 실행 모델: r1q7,q3r1 (요청 r1q7,r1q1,q3r1)\n")
     assert monitor.parse_log(log)[-1]["model"] == "r1q7,q3r1"
+
+
+# ---------------------------------------------------------------- GPTQ Cholesky 대체 계산 (2026-12-19, r1q7 down_proj)
+
+def test_hessian_inverse_fallback(monkeypatch):
+    torch = pytest.importorskip("torch")
+
+    from qwer import quant
+
+    torch.manual_seed(0)
+    X = torch.randn(64, 8)
+    H = X.T @ X
+    base = quant.hessian_inverse(H, 0.01)                      # 정상: float32, 대체 계산 없음
+    info = {}
+    assert torch.allclose(base, quant.hessian_inverse(H, 0.01, info)) and info == {}
+    real = quant._chol_hinv
+
+    def fail_f32(M):
+        if M.dtype == torch.float32:
+            raise torch.linalg.LinAlgError("not positive-definite")
+        return real(M)
+
+    monkeypatch.setattr(quant, "_chol_hinv", fail_f32)
+    info = {}
+    hi = quant.hessian_inverse(H, 0.01, info)
+    assert info == {"dtype": "float64", "damp": 0.01} and hi.dtype == torch.float32
+    assert torch.allclose(hi, base, atol=1e-4)                  # 같은 damp 의 float64 결과는 float32 와 거의 같다
+    calls = []
+
+    def fail_small_damp(M):
+        calls.append(1)
+        if M.dtype == torch.float32 or len(calls) < 4:          # float32 와 float64·0.01, 0.02 실패 → 0.03 에서 성공
+            raise torch.linalg.LinAlgError("not positive-definite")
+        return real(M)
+
+    monkeypatch.setattr(quant, "_chol_hinv", fail_small_damp)
+    info = {}
+    quant.hessian_inverse(H, 0.01, info)
+    assert info == {"dtype": "float64", "damp": 0.03}
+    monkeypatch.setattr(quant, "_chol_hinv", lambda M: (_ for _ in ()).throw(torch.linalg.LinAlgError("x")))
+    with pytest.raises(RuntimeError):
+        quant.hessian_inverse(H, 0.01, {})
+    Hbad = H.clone()
+    Hbad[0, 0] = float("inf")
+    with pytest.raises(RuntimeError, match="inf/NaN"):
+        quant.hessian_inverse(Hbad, 0.01, {})
+
+
+def test_gptq_records_fallback(monkeypatch):
+    torch = pytest.importorskip("torch")
+
+    from qwer import quant
+
+    torch.manual_seed(0)
+    W, X = torch.randn(4, 128), torch.randn(256, 128)
+    H = X.T @ X
+    q0 = quant.gptq(W, H, 3, 128)
+    real = quant._chol_hinv
+    monkeypatch.setattr(quant, "_chol_hinv", lambda M: real(M) if M.dtype == torch.float64 else
+                        (_ for _ in ()).throw(torch.linalg.LinAlgError("x")))
+    info = {}
+    q1 = quant.gptq(W, H, 3, 128, info=info)
+    assert info["damp"] == 0.01 and (q1 - q0).abs().max() < 1e-3 * W.abs().max()

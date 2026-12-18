@@ -111,8 +111,14 @@ def ensure(cell, log=print):
                                                  device_map="cuda" if torch.cuda.is_available() else None).eval()
     windows = torch.load(s["windows"]).long() if s["windows"] else None
     weights = torch.load(s["weights"]).float() if s["weights"] else None
-    quantize_model(model, s["method"], s["bits"], s["group"], windows=windows, weights=weights, ckpt_dir=ck,
-                   damp=s["damp"], mb=s["mb"], progress=lambda j, n, dt: log(f"[quant] {cell.prefix} 층 {j}/{n} ({dt / 60:.1f}분)"))
+    errors = quantize_model(model, s["method"], s["bits"], s["group"], windows=windows, weights=weights, ckpt_dir=ck,
+                            damp=s["damp"], mb=s["mb"],
+                            progress=lambda j, n, dt: log(f"[quant] {cell.prefix} 층 {j}/{n} ({dt / 60:.1f}분)"))
+    # float32 Cholesky 가 실패해 float64·damp 상향으로 계산한 층 (qwer.quant.hessian_inverse). 없으면 빈 dict.
+    s["cholesky_fallback"] = {f"{i}.{k[:-len('.chol_damp')]}": v for i, e in enumerate(errors)
+                              for k, v in e.items() if k.endswith(".chol_damp")}
+    if s["cholesky_fallback"]:
+        log(f"[quant] {cell.prefix}: Cholesky 대체 계산 {len(s['cholesky_fallback'])}개 층 {s['cholesky_fallback']}")
     tmp = out.with_name(out.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     model.save_pretrained(tmp, safe_serialization=True)

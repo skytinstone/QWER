@@ -39,7 +39,41 @@ def rtn(W, bits, group):
     return Q
 
 
-def gptq(W, H, bits, group, damp=0.01, block=128):
+CHOL_MAX_DAMP = 0.10   # float64 에서도 실패할 때 damp 를 0.01 씩 올리는 상한
+
+
+def _chol_hinv(H):
+    return torch.linalg.cholesky(torch.cholesky_inverse(torch.linalg.cholesky(H)), upper=True)
+
+
+def hessian_inverse(H, damp, info=None):
+    """GPTQ 의 Hinv (상삼각 Cholesky). 기본은 float32 · 주어진 damp (원래 구현과 같음).
+    Cholesky 가 실패할 때만(극단적 활성값을 가진 층의 float32 수치 문제, 2026-12-18 R1-Distill-Qwen-7B down_proj):
+    같은 damp 로 float64 에서 다시, 그래도 실패하면 damp 를 0.01 씩 CHOL_MAX_DAMP 까지 올린다.
+    info(dict) 가 주어지면 대체 계산을 썼을 때 {"dtype": "float64", "damp": 쓴 값} 을 채운다."""
+    ncol = H.shape[0]
+    try:
+        return _chol_hinv(H + torch.eye(ncol, device=H.device) * damp * torch.mean(torch.diag(H)))
+    except torch.linalg.LinAlgError:
+        pass
+    if not torch.isfinite(H).all():
+        raise RuntimeError("Hessian 에 inf/NaN 이 있음: 활성값 오버플로 확인 필요")
+    H64 = H.double()
+    eye = torch.eye(ncol, device=H.device, dtype=torch.float64)
+    mean = torch.mean(torch.diag(H64))
+    d = damp
+    while d <= CHOL_MAX_DAMP + 1e-12:
+        try:
+            Hinv = _chol_hinv(H64 + eye * d * mean).float()
+            if info is not None:
+                info.update({"dtype": "float64", "damp": round(d, 4)})
+            return Hinv
+        except torch.linalg.LinAlgError:
+            d += 0.01
+    raise RuntimeError(f"Cholesky 실패: float64, damp {CHOL_MAX_DAMP} 까지 시도")
+
+
+def gptq(W, H, bits, group, damp=0.01, block=128, info=None):
     """GPTQ (Frantar et al., 2023). block 은 group 의 배수여야 그룹 경계가 블록 안에서 맞는다."""
     assert block % group == 0
     maxq = 2**bits - 1
@@ -49,8 +83,7 @@ def gptq(W, H, bits, group, damp=0.01, block=128):
     dead = torch.diag(H) == 0
     H[dead, dead] = 1
     W[:, dead] = 0
-    H += torch.eye(ncol, device=H.device) * damp * torch.mean(torch.diag(H))
-    Hinv = torch.linalg.cholesky(torch.cholesky_inverse(torch.linalg.cholesky(H)), upper=True)
+    Hinv = hessian_inverse(H, damp, info)
     Q = torch.zeros_like(W)
     for i1 in range(0, ncol, block):
         i2 = min(i1 + block, ncol)
@@ -198,7 +231,11 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
                     Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group)
                     errs[name + ".awq_alpha"] = a
                 elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
-                    Q = gptq(m.weight.data, H, bits, group, damp=damp)
+                    fb = {}
+                    Q = gptq(m.weight.data, H, bits, group, damp=damp, info=fb)
+                    if fb:   # float32 Cholesky 실패 → 대체 계산(hessian_inverse) 을 쓴 층
+                        errs[name + ".chol_damp"] = fb["damp"]
+                        print(f"[quant] 층 {i} {name}: float32 Cholesky 실패 → float64, damp {fb['damp']}", flush=True)
                 else:
                     raise ValueError(f"알 수 없는 양자화 방법: {method}")
                 errs[name] = rel_error(m.weight.data, Q, H)
