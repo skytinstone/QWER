@@ -40,6 +40,7 @@ def _expected():
     p1 = [f"r1q7__{p}__{d}__aime" for p in ("bf16__none", "w3__self", "w3__wiki") for d in ("samp", "greedy")]
     p1 += [f"r1q7__w3__numina__samp__{b}" for b in ("aime", "math500")]
     p1 += [f"{m}__{p}__samp__math500" for m in ("q4b", "r1q7") for p in ("bf16__none", "w3__self")]
+    p1 += ["q4b__w3__cl__samp__math500", "q4b__w4__self__samp__math500", "r1q7__w4__self__samp__math500"]  # Redline 추가
     p2 = ["q4b__w3__rtn__samp__aime"] + [f"{m}__{p}__samp8__aime" for m in ("q4b", "r1q7") for p in ("bf16__none", "w3__self")]
     return {"P0": p0, "P1": p1, "P2": p2}
 
@@ -50,13 +51,19 @@ def test_plan_matches_spec():
         got = [c.id for c in tier_cells(tier)]
         assert sorted(got) == sorted(ids), tier
         assert len(got) == len(set(got))
-    assert {t: len(v) for t, v in exp.items()} == {"P0": 9, "P1": 12, "P2": 5}
-    assert len(tier_cells("all")) == 26
+    assert {t: len(v) for t, v in exp.items()} == {"P0": 9, "P1": 15, "P2": 5}
+    assert len(tier_cells("all")) == 29
     assert [c.id for c in tier_cells("P1_fallback")] == ["r1q7__w4__self__samp__aime"]
 
 
 def test_tier_filter_by_model():
-    assert all(c.model == "q4b" for c in tier_cells("P1", "q4b")) and len(tier_cells("P1", "q4b")) == 2
+    assert all(c.model == "q4b" for c in tier_cells("P1", "q4b")) and len(tier_cells("P1", "q4b")) == 4
+
+
+def test_r1_w4_quant_shared_with_fallback():
+    st = evaluate.steps("P1", "r1q7")
+    assert ["quant", "r1q7__w4__self__samp__math500"] in st
+    assert parse("r1q7__w4__self__samp__math500").prefix == tier_cells("P1_fallback")[0].prefix
 
 
 def test_sampling_settings():

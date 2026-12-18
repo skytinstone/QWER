@@ -10,6 +10,7 @@ pytest.importorskip("matplotlib")
 
 
 def _fake(root, n_prob=30, seed=0):
+    """모든 셀의 가짜 결과. 문제 ID 는 벤치마크·셀과 무관하게 같은 집합이라 짝 비교가 된다."""
     rng = random.Random(seed)
     for c in tier_cells("all") + tier_cells("P1_fallback"):
         _, n = c.sampling()
