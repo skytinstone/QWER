@@ -74,6 +74,7 @@ def env(monkeypatch, tmp_path):
     _fake_vllm(monkeypatch, log)
     monkeypatch.setenv("ACL_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.setenv("ACL_SYNC", "0")
+    monkeypatch.setenv("ACL_TEXTS", str(tmp_path / "texts"))
     monkeypatch.setattr(evaluate.data, "load_benchmark", lambda bench: [dict(p) for p in PROBS])
     monkeypatch.setattr(evaluate.quantize, "ensure", lambda cell, log=print: cell.hf_id())
     monkeypatch.setattr(evaluate, "env_info", lambda: {"git_commit": "abc", "vllm_version": "fake",
@@ -96,6 +97,11 @@ def test_run_cell_and_resume(env):
     for r in recs:
         assert set(store.FIELDS) <= set(r)
         assert r["seed"] == sample_seed(cid, r["problem_id"], r["sample_idx"])
+    new = [r for r in recs if r.get("text_saved")]
+    assert len(new) == 10 and all({"loop", "loop_start", "tail_unique_ratio", "batch_invariant", "max_num_seqs"} <= set(r)
+                                  for r in new)
+    texts = store.read_texts(store.text_path(parse(cid)))
+    assert len(texts) == 10 and ("aime25-0", 0) not in texts  # 이미 있던 샘플은 다시 생성하지 않는다
     trunc = [r for r in recs if r["sample_idx"] == 1]
     assert all(r["truncated"] and not r["correct"] and r["reasoning_candidates_correct"] for r in trunc)
     ok = [r for r in recs if r["sample_idx"] in (0, 2, 3)]

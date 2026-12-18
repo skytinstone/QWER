@@ -161,3 +161,203 @@ def h4(samples_by_problem, top_frac=0.2):
             "n_flip": len(flip), "n_wrong": len(wrong),
             "top20_error_share": sum(per[:k]) / sum(per) if sum(per) else None,
             "per_problem_acc": sorted(float(np.mean([x["correct"] for x in v])) for v in samples_by_problem.values())}
+
+
+# ---------------------------------------------------------------------------
+# Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절): 확증 검정(q4b MATH-500 2×2), TOST, 보조 길이 지표.
+
+TOST_MARGIN = math.log(1.1)
+COMMON_MIN = 200          # 6셀 공통 정답 집합이 이보다 작으면 대비별 쌍 집합으로도 계산 (H.3)
+HOLM_ALPHA = 0.05
+
+
+def ci90(values):
+    """90% 백분위 구간: 정렬 후 0부터 센 인덱스 ceil(0.05B)-1, ceil(0.95B)-1 (B=10,000 → 499, 9,499). 보완 H.1."""
+    v = np.sort(np.asarray(values, dtype=float))
+    n = len(v)
+    return float(v[int(math.ceil(0.05 * n)) - 1]), float(v[int(math.ceil(0.95 * n)) - 1])
+
+
+def tost_no_inflation(lo90, hi90, margin=TOST_MARGIN):
+    """TOST '증가 없음': L 의 90% CI 가 닫힌 구간 [-log 1.1, log 1.1] 안."""
+    return lo90 >= -margin - 1e-12 and hi90 <= margin + 1e-12
+
+
+def verdict_dev1(res, threshold=INFLATION):
+    """Deviation 1 판정: '증가 있음'(기존 규칙) / '증가 없음'(TOST) / '판정 불가'. res 에 boots 가 있어야 한다."""
+    if res is None or res.get("L") is None:
+        return "판정 불가"
+    if excludes_zero(res["lo"], res["hi"]) and math.exp(res["L"]) - 1 >= threshold - 1e-12:
+        return "증가 있음"
+    lo90, hi90 = ci90(res["boots"])
+    if tost_no_inflation(lo90, hi90):
+        return "증가 없음"
+    return "판정 불가"
+
+
+def boot_p(boots):
+    """부트스트랩 양측 p = min(1, 2·min(#{b≤0}+1, #{b≥0}+1)/(B+1)). |b| ≤ 1e-12 는 0 으로 본다."""
+    b = np.asarray(boots, dtype=float)
+    b = np.where(np.abs(b) <= 1e-12, 0.0, b)  # 부동소수점 잔차(예: log 들의 합이 정확히 0 이어야 할 때)를 0 으로
+    k = min(int((b <= 0).sum()) + 1, int((b >= 0).sum()) + 1)
+    return min(1.0, 2 * k / (len(b) + 1))
+
+
+def holm(pvals, alpha=HOLM_ALPHA):
+    """Holm 단계 하강. 반환: 각 p 의 기각 여부(입력 순서). 같은 p 는 입력 순서로 정렬."""
+    order = sorted(range(len(pvals)), key=lambda i: (pvals[i], i))
+    m, rej = len(pvals), [False] * len(pvals)
+    for r, i in enumerate(order):
+        if pvals[i] <= alpha / (m - r):
+            rej[i] = True
+        else:
+            break
+    return rej
+
+
+def contrast(conds, terms, seed=SEED, b=B):
+    """일반 대비: sum_k coef_k · L(conds[ci_k], conds[bi_k]). terms = [(coef, ci, bi), ...].
+    conds 모두에서 정답 샘플이 있는 공통 문제 집합에서 계산하고, 그 집합 단위 대응 부트스트랩(시드 0)."""
+    probs, T = t_table(*conds)
+    if len(probs) < MIN_PROBLEMS:
+        return {"est": None, "lo": None, "hi": None, "p": None, "n": len(probs), "boots": None}
+    idx = boot_index(len(probs), np.random.default_rng(seed), b)
+    est = float(sum(c * _L(T[i], T[j]) for c, i, j in terms))
+    boots = sum(c * _L(T[i][idx], T[j][idx]) for c, i, j in terms)
+    lo, hi = ci(boots)
+    return {"est": est, "lo": lo, "hi": hi, "p": boot_p(boots), "n": len(probs), "boots": boots}
+
+
+def confirmatory(c):
+    """확증 검정 3개. c = dict(bf_s, bf_g, self_s, self_g, wiki_s, wiki_g) → 각 {pid: samples}.
+    방식 'common6': 6셀 공통 정답 집합. 그 크기가 COMMON_MIN 미만이면 방식 'pairwise'(D: 4셀, C: 3셀, I: 6셀)도 계산.
+    각 방식 안에서 세 p 에 Holm(α=0.05)."""
+    six = [c["bf_s"], c["bf_g"], c["self_s"], c["self_g"], c["wiki_s"], c["wiki_g"]]
+    BS, BG, SS, SG, WS, WG = range(6)
+    D = [(1, SG, BG), (-1, SS, BS)]
+    C = [(1, WS, BS), (-1, SS, BS)]
+    I = [(1, WG, BG), (-1, WS, BS), (-1, SG, BG), (1, SS, BS)]
+    out = {"common6": {k: contrast(six, t) for k, t in (("D", D), ("C", C), ("I", I))}}
+    out["n_common6"] = out["common6"]["D"]["n"]
+    methods = ["common6"]
+    if out["n_common6"] < COMMON_MIN:
+        out["pairwise"] = {
+            "D": contrast([c["bf_s"], c["bf_g"], c["self_s"], c["self_g"]], [(1, 3, 1), (-1, 2, 0)]),
+            "C": contrast([c["bf_s"], c["self_s"], c["wiki_s"]], [(1, 2, 0), (-1, 1, 0)]),
+            "I": out["common6"]["I"],
+        }
+        methods.append("pairwise")
+    for m in methods:
+        ps = [out[m][k]["p"] for k in ("D", "C", "I")]
+        if all(p is not None for p in ps):
+            for k, r in zip(("D", "C", "I"), holm(ps)):
+                out[m][k]["holm_reject"] = r
+    out["methods"] = methods
+    if len(methods) == 2:
+        out["agree"] = all(out["common6"][k].get("holm_reject") == out["pairwise"][k].get("holm_reject")
+                           for k in ("D", "C", "I"))
+    return out
+
+
+def _mean_tokens(samples, keep=None):
+    t = [s["n_gen_tokens"] for s in samples if keep is None or keep(s)]
+    return sum(t) / len(t) if t else None
+
+
+def _paired_means(cond, base, keep=None):
+    probs = sorted(p for p in set(cond) & set(base)
+                   if _mean_tokens(cond[p], keep) is not None and _mean_tokens(base[p], keep) is not None)
+    return probs, np.array([[_mean_tokens(cond[p], keep) for p in probs], [_mean_tokens(base[p], keep) for p in probs]],
+                           dtype=float).reshape(2, len(probs))
+
+
+def ctir(cond, base, keep=None, seed=SEED, b=B):
+    """CTIR 식 비율(Lian et al.): 전체 샘플 평균 토큰 비율 - 1 = mean_p m_c(p) / mean_p m_b(p) - 1
+    (m(p) = 문제 p 의 샘플 평균; 문제당 샘플 수가 같으면 전체 샘플 평균과 같다). keep 으로 샘플을 거를 수 있다."""
+    probs, M = _paired_means(cond, base, keep)
+    if not probs:
+        return {"ctir": None, "lo": None, "hi": None, "n": 0}
+    idx = boot_index(len(probs), np.random.default_rng(seed), b)
+    boots = M[0][idx].mean(axis=1) / M[1][idx].mean(axis=1) - 1
+    lo, hi = ci(boots)
+    return {"ctir": float(M[0].mean() / M[1].mean() - 1), "lo": lo, "hi": hi, "n": len(probs)}
+
+
+def problem_log_ratio(cond, base, seed=SEED, b=B):
+    """문제별 전체 샘플 평균 토큰의 log 비율의 평균 (문제 가중; 보완 C.2 의 '제한 평균'을 대신하는 정의)."""
+    probs, M = _paired_means(cond, base)
+    if not probs:
+        return {"est": None, "lo": None, "hi": None, "n": 0}
+    r = np.log(M[0] / M[1])
+    lo, hi = ci(r[boot_index(len(probs), np.random.default_rng(seed), b)].mean(axis=1))
+    return {"est": float(r.mean()), "lo": lo, "hi": hi, "n": len(probs)}
+
+
+def rate(samples_by_problem, key):
+    s = [x for v in samples_by_problem.values() for x in v]
+    vals = [x[key] for x in s if key in x and x[key] is not None]
+    return sum(bool(v) for v in vals) / len(vals) if vals and len(vals) == len(s) else None
+
+
+def paired_rate_diff(cond, base, key, seed=SEED, b=B):
+    """문제별 평균 rate(key) 의 차(cond - base)와 95% 구간 (truncated, loop 등). key 가 없는 레코드가 있으면 None."""
+    probs = sorted(set(cond) & set(base))
+    if not probs or any(key not in s for p in probs for s in cond[p] + base[p]):
+        return {"diff": None, "lo": None, "hi": None, "n": 0}
+    d = np.array([np.mean([bool(s[key]) for s in cond[p]]) - np.mean([bool(s[key]) for s in base[p]]) for p in probs])
+    lo, hi = ci(d[boot_index(len(probs), np.random.default_rng(seed), b)].mean(axis=1))
+    return {"diff": float(d.mean()), "lo": lo, "hi": hi, "n": len(probs)}
+
+
+def km_median(samples_by_problem):
+    """Kaplan-Meier 중앙값: 잘린 샘플(truncated)을 그 길이에서 censored 로. S(t) ≤ 0.5 가 되는 가장 작은 사건 시각.
+    도달하지 않으면 None (보고서에는 '≥ 상한')."""
+    s = [x for v in samples_by_problem.values() for x in v]
+    if not s:
+        return None
+    surv, n_risk = 1.0, len(s)
+    by_t = {}
+    for x in s:
+        by_t.setdefault(x["n_gen_tokens"], [0, 0])[0 if not x["truncated"] else 1] += 1
+    for t in sorted(by_t):
+        d, c = by_t[t]
+        if d:
+            surv *= 1 - d / n_risk
+            if surv <= 0.5 + 1e-12:
+                return float(t)
+        n_risk -= d + c
+    return None
+
+
+def problem_median_ratio(cond, base):
+    """문제별 (조건 샘플 중앙값 / 기준 샘플 중앙값) 의 문제 간 중앙값."""
+    probs = sorted(set(cond) & set(base))
+    if not probs:
+        return None
+    r = [np.median([s["n_gen_tokens"] for s in cond[p]]) / np.median([s["n_gen_tokens"] for s in base[p]]) for p in probs]
+    return float(np.median(r))
+
+
+def loop_decomposition(cond, base, seed=SEED, b=B):
+    """CTIR 을 (a) 전체 샘플, (b) loop=0 이고 잘리지 않은 샘플로 계산하고, 증가분 중 루프·비종료 몫
+    share = (CTIR_a - CTIR_b) / CTIR_a (CTIR_a > 0 일 때만). loop 기록이 없는 셀은 None.
+    L 은 정답 샘플만 쓰므로 분해 대상이 아니다(보완 검토 4)."""
+    if rate(cond, "loop") is None or rate(base, "loop") is None:
+        return None
+    a = ctir(cond, base, seed=seed, b=b)
+    cl = ctir(cond, base, keep=lambda s: not s["loop"] and not s["truncated"], seed=seed, b=b)
+    share = None
+    if a["ctir"] is not None and cl["ctir"] is not None and a["ctir"] > 0:
+        share = (a["ctir"] - cl["ctir"]) / a["ctir"]
+    return {"all": a, "clean": cl, "share": share}
+
+
+def redline_loss(cond, base):
+    """1샘플 벤치마크(MATH-500)의 손실률: 기준 정답 & 조건 오답인 문제 비율, 이득률은 반대."""
+    probs = sorted(set(cond) & set(base))
+    if not probs:
+        return {"loss": None, "gain": None, "n": 0}
+    rc = {p: np.mean([s["correct"] for s in cond[p]]) for p in probs}
+    rb = {p: np.mean([s["correct"] for s in base[p]]) for p in probs}
+    return {"loss": float(np.mean([rb[p] * (1 - rc[p]) for p in probs])),
+            "gain": float(np.mean([(1 - rb[p]) * rc[p] for p in probs])), "n": len(probs)}

@@ -4,8 +4,8 @@ import datetime as dt
 from qwer.acl import evaluate, monitor, store
 from qwer.acl.cells import parse
 
-LOG = """[launch] 2026-12-18 07:28:01 tiers=P0 model=q4b commit=abc1234 gpu=NVIDIA A100-SXM4-80GB
-[launch] P0: 15 단계
+LOG = """[launch] 2026-12-18 07:28:01 tiers=P2 model=q4b commit=abc1234 gpu=NVIDIA A100-SXM4-80GB
+[launch] P2: 15 단계
 [launch] 2026-12-18 07:28:02 ▶ calib q4b openr1 (시도 1)
 [sync] push 완료 (calib q4b openr1)
 [launch] 2026-12-18 07:28:20 ▶ calib q4b wiki (시도 1)
@@ -19,7 +19,7 @@ def test_parse_log():
     runs = monitor.parse_log(LOG + "garbage line\n")
     assert len(runs) == 1
     r = runs[0]
-    assert r["tiers"] == ["P0"] and r["model"] == "q4b" and r["gpu"] == "NVIDIA A100-SXM4-80GB"
+    assert r["tiers"] == ["P2"] and r["model"] == "q4b" and r["gpu"] == "NVIDIA A100-SXM4-80GB"
     assert [s["step"] for s in r["steps"]][-1] == "quant q4b__w3__self__samp__aime"
     assert r["quant"]["q4b__w3__self"] == {"j": 18, "n": 36, "min": 12.0}
     assert r["sync"] == ["push 완료 (calib q4b openr1)"]

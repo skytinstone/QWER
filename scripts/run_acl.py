@@ -8,8 +8,11 @@
     python scripts/run_acl.py check <cell_id>               # 셀 ID 검증과 설정 출력 (GPU 불필요)
     python scripts/run_acl.py status [model]                # 셀별 진행률 (완료 샘플/예정), 잡힌 lock, 파일럿
     python scripts/run_acl.py monitor <model>               # 현재 단계, 시작·경과, 예상 종료, GPU (runpod/monitor.ipynb 와 같음)
+    python scripts/run_acl.py pretext <model>               # 텍스트 미저장·미완료 셀을 results/acl/_pre_text/ 로 (launch.sh 가 시작 때 호출)
+    python scripts/run_acl.py vllm-info                     # vLLM 결정성(batch-invariant) 옵션 확인
 
-환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9)
+환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9),
+          ACL_TEXTS($ACL_WORK/texts), ACL_BATCH_INVARIANT(1), ACL_DEFAULT_MAX_SEQS(256)
 """
 import argparse
 import json
@@ -42,6 +45,9 @@ def main(argv=None):
     k.add_argument("cell")
     mo = sub.add_parser("monitor")
     mo.add_argument("model")
+    pt = sub.add_parser("pretext")
+    pt.add_argument("model")
+    sub.add_parser("vllm-info")
     st = sub.add_parser("status")
     st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
@@ -71,6 +77,17 @@ def main(argv=None):
         print(monitor.report(a.model))
         print()
         print(monitor.step_table(a.model))
+        return 0
+    if a.cmd == "pretext":
+        evaluate.pretext(a.model)
+        return 0
+    if a.cmd == "vllm-info":
+        import vllm
+
+        names = sorted(getattr(__import__("vllm.envs", fromlist=["x"]), "environment_variables", {}))
+        print(json.dumps({"vllm": vllm.__version__, "batch_invariant_env": evaluate.batch_invariant_available(),
+                          "related_env": [n for n in names if any(k in n for k in ("INVARIANT", "DETERMIN", "BATCH"))]},
+                         indent=1))
         return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))

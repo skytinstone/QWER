@@ -1,17 +1,67 @@
-# 등급별 셀 목록 (작업 지시 4절의 표를 그대로 옮김). 셀 정의는 axes.yaml.
-# launch.sh <tier> <model> 은 이 목록의 순서대로 calibration → 양자화 → 평가를 돈다.
+# 등급별 셀 목록. 셀 정의는 axes.yaml. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>.
+# launch.sh <tiers> <models> 는 등급 순서대로, 등급 안에서는 모델 순서대로 calibration → 양자화 → 평가를 돈다.
 #
-# P0 (q4b): {bf16, w3_self, w3_wiki, w4_self} x {samp, greedy} x aime, 그리고 w3_cl x samp x aime
-# P1 (r1q7): {bf16, w3_self, w3_wiki} x {samp, greedy} x aime, w3_numina x samp x {aime, math500}
-# P1 (두 모델): {bf16, w3_self} x samp x math500
-# P2: q4b w3_rtn x samp x aime, 두 모델 {bf16, w3_self} x samp8 x aime
-# P1 추가 (2026-12-18, GPU 실행 전, Redline 보조 분석용 MATH-500 후보 구성; docs/decision_log.md):
-#   지시 표기 q4b__w3_cl__self / q4b__w4_self__self / r1q7__w4_self__self 를 이 레포의 셀 ID 규칙
-#   (<precision>__<calib>)으로 옮긴 것 → q4b__w3__cl, q4b__w4__self, r1q7__w4__self.
-#   r1q7 W4-self 양자화 모델(r1q7__w4__self)은 붕괴 규칙 대체 셀(P1_fallback)과 공유한다.
+# Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절)로 다시 짰다. 이전 등급 구성은 git 이력(commit 36ad76b 이전).
+#   P0: 확증 검정(q4b MATH-500 2×2) + 잡음 기준선 + Redline 보조 MATH-500 셀 + r1q7 MATH-500
+#   P1: 탐색 셀 (r1q7 AIME, q4h, 온도 스윕, r1q1, q3r1) — Pod 순서는 E 절
+#   P2: q4b AIME (이미 끝난 셀은 resume 으로 건너뜀; 텍스트 없이 끝난 셀은 재실행하지 않고 "루프 지표 없음")
+#   P3: 실행하지 않음 (samp8, w3_rtn)
+#
+# Pod A: bash runpod/launch.sh P0,P1,P2 q4h,q4b   → q4b P0 → q4h P1 → q4b 온도 스윕 → q4b AIME
+# Pod B: bash runpod/launch.sh P0,P1 r1q7,r1q1,q3r1 → r1q7 P0 → r1q7 AIME → r1q1 → q3r1 (q3r1 은 예산이 남을 때만)
 
 tiers:
   P0:
+    # q4b MATH-500 2×2 (확증)
+    - q4b__bf16__none__samp__math500
+    - q4b__bf16__none__greedy__math500
+    - q4b__w3__self__samp__math500
+    - q4b__w3__self__greedy__math500
+    - q4b__w3__wiki__samp__math500
+    - q4b__w3__wiki__greedy__math500
+    # q4b 잡음 기준선 (greedy2 는 greedy 셀 다음이어야 max_num_seqs 기준을 읽는다)
+    - q4b__bf16__none__samp2__math500
+    - q4b__bf16__none__greedy2__math500
+    # q4b Redline 보조 MATH-500
+    - q4b__w3__cl__samp__math500
+    - q4b__w4__self__samp__math500
+    # r1q7 MATH-500 (샘플링, greedy, numina, w4)
+    - r1q7__bf16__none__samp__math500
+    - r1q7__w3__self__samp__math500
+    - r1q7__bf16__none__greedy__math500
+    - r1q7__w3__self__greedy__math500
+    - r1q7__w3__numina__samp__math500
+    - r1q7__w4__self__samp__math500
+    # r1q7 잡음 기준선
+    - r1q7__bf16__none__samp2__math500
+    - r1q7__bf16__none__greedy2__math500
+  P1:
+    # r1q7 AIME (이전 H0·H1·H2 셀, 이제 탐색적)
+    - r1q7__bf16__none__samp__aime
+    - r1q7__bf16__none__greedy__aime
+    - r1q7__w3__self__samp__aime
+    - r1q7__w3__self__greedy__aime
+    - r1q7__w3__wiki__samp__aime
+    - r1q7__w3__wiki__greedy__aime
+    - r1q7__w3__numina__samp__aime
+    # 1. q4h = 원본 Qwen3-4B (RATIO 설정 근접)
+    - q4h__bf16__none__samp__math500
+    - q4h__w3__wiki__samp__math500
+    - q4h__w3__self__samp__math500
+    # 2. 온도 스윕
+    - q4b__bf16__none__t03__math500
+    - q4b__w3__self__t03__math500
+    - q4b__bf16__none__t10__math500
+    - q4b__w3__self__t10__math500
+    # 3. r1q1 ("증가 예상" 탐색 셀)
+    - r1q1__bf16__none__samp__math500
+    - r1q1__w3__numina__samp__math500
+    # 4. q3r1 (예산이 남을 때만; 32k 상한의 잘림 비율 함께 보고)
+    - q3r1__bf16__none__samp__math500
+    - q3r1__w3__self__samp__math500
+    - q3r1__bf16__none__greedy__math500
+    - q3r1__w3__self__greedy__math500
+  P2:
     - q4b__bf16__none__samp__aime
     - q4b__bf16__none__greedy__aime
     - q4b__w3__self__samp__aime
@@ -21,30 +71,14 @@ tiers:
     - q4b__w4__self__samp__aime
     - q4b__w4__self__greedy__aime
     - q4b__w3__cl__samp__aime
-  P1:
-    - r1q7__bf16__none__samp__aime
-    - r1q7__bf16__none__greedy__aime
-    - r1q7__w3__self__samp__aime
-    - r1q7__w3__self__greedy__aime
-    - r1q7__w3__wiki__samp__aime
-    - r1q7__w3__wiki__greedy__aime
-    - r1q7__w3__numina__samp__aime
-    - r1q7__w3__numina__samp__math500
-    - q4b__bf16__none__samp__math500
-    - q4b__w3__self__samp__math500
-    - r1q7__bf16__none__samp__math500
-    - r1q7__w3__self__samp__math500
-    - q4b__w3__cl__samp__math500
-    - q4b__w4__self__samp__math500
-    - r1q7__w4__self__samp__math500
-  P2:
+  P3:   # 실행하지 않음 (launch.sh 에 넘기지 않는다)
     - q4b__w3__rtn__samp__aime
     - q4b__bf16__none__samp8__aime
     - q4b__w3__self__samp8__aime
     - r1q7__bf16__none__samp8__aime
     - r1q7__w3__self__samp8__aime
 
-# 조건부: R1-7B 붕괴 규칙(사전 등록 3절)이 발동했을 때만 돈다. 등급별 셀 수에 넣지 않는다.
+# 조건부: 이전 H0 의 R1-7B 붕괴 규칙(이제 탐색적 기술)이 발동했을 때만 돈다.
 conditional:
   P1_fallback:
     - r1q7__w4__self__samp__aime

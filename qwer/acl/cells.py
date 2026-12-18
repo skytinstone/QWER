@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 AXES_PATH = ROOT / "configs" / "acl" / "axes.yaml"
 PLAN_PATH = ROOT / "configs" / "acl" / "plan.yaml"
+NOT_RUN = ("P3",)  # plan.yaml 에 기록만 하고 실행하지 않는 등급 (Deviation 1)
 
 
 def _yaml(path):
@@ -83,6 +84,8 @@ def parse(cell_id, ax=None):
         raise ValueError(f"{c.quant_key} 는 {allowed} 전용: {cell_id}")
     if c.decoding not in ax["decoding"]:
         raise ValueError(f"디코딩 없음: {c.decoding}")
+    if c.model not in ax["decoding"][c.decoding]:
+        raise ValueError(f"디코딩 {c.decoding} 에 {c.model} 설정 없음: {cell_id}")
     if c.bench not in ax["benchmarks"]:
         raise ValueError(f"벤치마크 없음: {c.bench}")
     return c
@@ -95,8 +98,8 @@ def plan(path=None):
 def tier_cells(tier, model=None, path=None, ax=None):
     """등급의 셀(순서 유지). tier 는 tiers 나 conditional 의 키, 또는 'all'(tiers 전체)."""
     p = plan(path)
-    if tier == "all":
-        ids = [c for t in p["tiers"].values() for c in t]
+    if tier == "all":  # 실행하는 등급 전체 (NOT_RUN 등급 제외)
+        ids = [c for k, t in p["tiers"].items() if k not in NOT_RUN for c in t]
     elif tier in p["tiers"]:
         ids = p["tiers"][tier]
     elif tier in p.get("conditional", {}):
@@ -104,7 +107,10 @@ def tier_cells(tier, model=None, path=None, ax=None):
     else:
         raise ValueError(f"등급 없음: {tier}")
     cells = [parse(i, ax) for i in ids]
-    return [c for c in cells if model is None or c.model == model]
+    if model is None:
+        return cells
+    models = model.split(",")  # 쉼표로 여러 모델: 모델 순서대로, 모델 안에서는 plan 순서
+    return [c for m in models for c in cells if c.model == m]
 
 
 def sample_seed(cell_id, problem_id, sample_idx):

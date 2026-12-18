@@ -54,20 +54,24 @@ bash runpod/timing_pilot.sh   # q4b BF16, AIME 10문제 × 1샘플 → docs/runp
 A100 80GB 와 H100 에서 각각 한 번. 두 Pod 가 동시에 돌리면 `docs/runpod_timing.md` 가 충돌할 수 있으니 하나씩 돌린다.
 추정치는 동시 요청 10개 기준이라 실제보다 느리게(보수적으로) 나온다.
 
-## 5. 본 실행
+## 5. 본 실행 (Deviation 1, 2026-12-18 이후)
 
 ```bash
-# Pod A (q4b): P0 → P1(q4b 의 MATH-500 셀) → P2
-bash runpod/launch.sh P0,P1,P2 q4b
-# Pod B (r1q7): P1 → P2
-bash runpod/launch.sh P1,P2 r1q7
+# Pod A: q4b P0(MATH-500 2×2, 잡음 기준선, Redline 보조) → q4h → q4b 온도 스윕 → q4b AIME(P2)
+bash runpod/launch.sh P0,P1,P2 q4h,q4b
+# Pod B: r1q7 P0(MATH-500, 잡음 기준선) → r1q7 AIME → r1q1 → q3r1 (q3r1 은 예산이 남을 때만; 필요 없으면 r1q7,r1q1)
+bash runpod/launch.sh P0,P1 r1q7,r1q1,q3r1
 
-tmux attach -t acl_q4b        # 진행 보기, 빠져나오기는 Ctrl-b d
-tail -f $ACL_WORK/logs/acl_q4b.log
-watch -n 60 python scripts/run_acl.py status q4b   # 셀별 진행률 (완료 샘플/예정, 정확도, lock)
-watch -n 5 nvidia-smi                               # GPU 사용률·메모리
+tmux attach -t acl_q4h-q4b    # 세션 이름 = acl_<모델 목록, 쉼표→하이픈>. 빠져나오기 Ctrl-b d
+tail -f $ACL_WORK/logs/acl_q4h-q4b.log
+python scripts/run_acl.py monitor q4h,q4b          # 단계·예상 종료·GPU (runpod/monitor.ipynb 의 MODEL 도 "q4h,q4b")
+watch -n 60 python scripts/run_acl.py status q4b   # 셀별 진행률
 ```
 
+- launch 는 시작할 때 `run_acl.py pretext <model>` 로 텍스트 없이 시작했다 끝나지 않은 셀을 `results/acl/_pre_text/` 로 옮기고,
+  `run_acl.py vllm-info` 로 batch-invariant 옵션 여부를 로그에 남긴다. 이 줄을 확인해 `docs/acl_assumptions.md` 17번에 적는다.
+- 생성 텍스트는 `$ACL_WORK/texts/` 에 쌓인다(git 밖). 끝나면 `HF_TOKEN=... python scripts/upload_texts.py <namespace>/<repo>` 로 비공개 dataset 에 올린다.
+- 등급이 끝날 때마다 `analysis/acl_dev1.py` 가 확증 검정 보고서(`results/reports/acl_dev1.md`)를 갱신한다.
 - 순서: 등급마다 calibration 궤적·창 → 양자화 → 셀 평가 (plan.yaml 순서).
 - 셀이 끝날 때마다 `runpod/sync.sh` 가 `results/`, `docs/` 를 커밋하고 push 한다(`results: <cell> done`). push 가 3번 실패하면 경고만 남기고 계속한다.
 - 끊기거나 Pod 가 재시작되면 **3번(설치) 후 같은 launch 명령**을 다시 실행한다. 샘플 단위로 이어서 돈다.

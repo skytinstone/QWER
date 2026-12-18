@@ -104,3 +104,21 @@
 
 `requirements-acl.txt`: vllm 0.33.0, transformers 5.20.2 (v1 과 같음), 기존 고정 버전(accelerate 1.15.0, datasets 4.8.5) 유지, `pyyaml`, `scipy` 추가.
 맥(CPU 시험)에는 transformers 4.57 이 깔려 있지만 CPU 시험은 transformers 를 쓰지 않는다.
+
+## Deviation 1 (2026-12-18) 구현 가정
+
+16. **출력 보존**: `make_record(..., token_ids=out.token_ids)` 가 루프 특징(`loop`, `loop_start`, `tail_unique_ratio`)과 `text_saved=True` 를 넣는다.
+    텍스트는 `store.append_text` 로 `$ACL_TEXTS`(기본 `$ACL_WORK/texts`)`/<model>/<cell>.jsonl.gz` 에 한 줄씩(gzip 멤버 이어 붙이기). git 에는 올리지 않는다.
+17. **greedy 결정성**: `evaluate.batch_invariant_available()` 은 `vllm.envs.environment_variables` 에 `VLLM_BATCH_INVARIANT` 가 있는지 본다.
+    Mac 에서는 vLLM 이 없어 확인하지 못했다. Pod 에서 `python scripts/run_acl.py vllm-info` 로 확인하고(launch.sh 가 시작 때 출력), 결과를 이 항목에 적는다.
+    있으면 temperature 0 셀에서 켠다(ACL_BATCH_INVARIANT=0 이면 끔). 엔진 생성이 실패하면 끄고 다시 만든다. 레코드에 `batch_invariant`, `max_num_seqs` 기록.
+18. **greedy2 의 max_num_seqs**: 같은 모델·정밀도·calib·벤치마크의 greedy 셀 레코드에 남은 `max_num_seqs` × 0.5. 기록이 없으면 `ACL_DEFAULT_MAX_SEQS`(기본 256)의 절반.
+    그래서 P0 에서 greedy 셀이 greedy2 보다 먼저 온다(시험 `test_confirmatory_cells_in_p0_order`).
+19. **새 모델 프롬프트** (`qwer/acl/prompts.py`, 허브 공식 템플릿을 2026-12-18 내려받아 `tests/acl/fixtures/chat_templates.json` 에 고정):
+    q4h(Qwen/Qwen3-4B) = 공식 템플릿의 thinking 기본값(enable_thinking 미지정 = 켬), 생성 프롬프트는 `<|im_start|>assistant\n` 으로 끝나고 `<think>` 는 모델이 쓴다
+    (enable_thinking=False 면 빈 `<think>\n\n</think>` 가 붙는데, 우리 렌더링에는 없다). 사용자 메시지는 q4b 와 같다.
+    generation_config 의 권장값 T 0.6 / top-p 0.95 / top-k 20 을 확인했다.
+    r1q1 = r1q7 과 같은 템플릿(문자열 일치 확인)·지시문·`<think>\n` 강제. q3r1 = R1 지시문, 공식 템플릿이 `<think>` 를 붙이지 않으며 강제하지 않는다
+    (q3r1 은 허브에 generation_config 가 없어 카드의 T 0.6 / top-p 0.95 를 쓴다).
+20. **여러 모델 launch**: `launch.sh P0,P1,P2 q4h,q4b` 는 등급마다 모델 순서대로 돈다(세션·로그 이름 `acl_q4h-q4b`). 모니터는 `run_acl.py monitor q4h,q4b`.
+21. **확증 검정 계산**: `stats.contrast` 는 대비에 든 모든 셀에서 정답 샘플이 있는 문제 집합에서 L 들을 같은 부트스트랩 인덱스로 계산한다(대비마다 시드 0 으로 새 생성기).

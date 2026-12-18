@@ -15,10 +15,19 @@ EXPECTED = {
             "<|im_start|>assistant\n<think>\n"),
     "r1q7": ("<｜begin▁of▁sentence｜><｜User｜>Please reason step by step, and put your final answer within \\boxed{}.\n\n"
              "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜><think>\n"),
+    # Deviation 1 모델: 허브 공식 템플릿(tests/acl/fixtures/chat_templates.json, 2026-12-18 내려받음)으로 렌더링한 값
+    "q4h": ("<|im_start|>user\nFind the remainder when $2^{10}$ is divided by $7$.\n"
+            "Please reason step by step, and put your final answer within \\boxed{}.<|im_end|>\n"
+            "<|im_start|>assistant\n"),
+    "r1q1": ("<｜begin▁of▁sentence｜><｜User｜>Please reason step by step, and put your final answer within \\boxed{}.\n\n"
+             "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜><think>\n"),
+    "q3r1": ("<｜begin▁of▁sentence｜><｜User｜>Please reason step by step, and put your final answer within \\boxed{}.\n\n"
+             "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜>"),
 }
+ALL = ["q4b", "r1q7", "q4h", "r1q1", "q3r1"]
 
 
-@pytest.mark.parametrize("model", ["q4b", "r1q7"])
+@pytest.mark.parametrize("model", ALL)
 def test_render_exact(model):
     assert prompts.render(model, PROBLEM) == EXPECTED[model]
 
@@ -47,7 +56,7 @@ class _JinjaTok:
         return self.t.render(messages=msgs, add_generation_prompt=add_generation_prompt, bos_token=self.bos or "")
 
 
-@pytest.mark.parametrize("model", ["q4b", "r1q7"])
+@pytest.mark.parametrize("model", ALL)
 def test_matches_official_template(model):
     tok = _JinjaTok(model)
     assert prompts.render_official(model, PROBLEM, tok) == EXPECTED[model]
@@ -84,3 +93,10 @@ def test_prompt_ids_no_extra_special_tokens():
 
     assert prompts.prompt_ids("r1q7", PROBLEM, Tok()) == [1, 2, 3]
     assert seen["add"] is False
+
+
+def test_q4h_thinking_default_not_forced():
+    """원본 Qwen3-4B: enable_thinking 기본값(켬)에서 생성 프롬프트는 assistant 로 끝나고 <think> 는 모델이 쓴다.
+    enable_thinking=False 면 빈 <think></think> 가 붙으므로, 우리 렌더링에 그것이 없음을 확인한다."""
+    out = prompts.render("q4h", PROBLEM)
+    assert out.endswith("<|im_start|>assistant\n") and "<think>" not in out

@@ -25,7 +25,7 @@ RE_QUANT = re.compile(r"^\[quant\] (\S+) 층 (\d+)/(\d+) \(([\d.]+)분\)")
 RE_EVAL0 = re.compile(r"^\[eval\] (\S+): (\d+)/(\d+) 완료, (\d+) 남음")
 RE_SYNC = re.compile(r"^\[sync\] (.*)$")
 
-DEFAULT_QUANT_MIN = {"q4b": 25.0, "r1q7": 50.0}   # 실측이 없을 때 양자화 1개 (분)
+DEFAULT_QUANT_MIN = {"q4b": 25.0, "r1q7": 50.0, "q4h": 25.0, "r1q1": 12.0, "q3r1": 55.0}   # 실측이 없을 때 양자화 1개 (분)
 DEFAULT_CALIB_MIN = {"openr1": 90.0, "numina": 90.0, "wiki": 2.0}  # 궤적 생성(재사용이면 바로 끝남)
 MATH500_FACTOR = 0.35  # 실측이 없을 때 MATH-500 샘플은 AIME 샘플보다 짧다고 본 비율 (대략)
 
@@ -55,7 +55,12 @@ def fmt_dur(sec):
 
 
 def log_path(model):
-    return data.work_dir() / "logs" / f"acl_{model}.log"
+    return data.work_dir() / "logs" / f"acl_{session_name(model)}.log"
+
+
+def session_name(model):
+    """launch.sh 와 같은 규칙: 모델 목록 "q4h,q4b" → "q4h-q4b"."""
+    return model.replace(",", "-")
 
 
 def parse_log(text):
@@ -235,7 +240,7 @@ def gpu_status():
 def tmux_alive(model):
     if not shutil.which("tmux"):
         return None
-    return subprocess.run(["tmux", "has-session", "-t", f"acl_{model}"], capture_output=True).returncode == 0
+    return subprocess.run(["tmux", "has-session", "-t", f"acl_{session_name(model)}"], capture_output=True).returncode == 0
 
 
 def disk_usage():
