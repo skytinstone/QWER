@@ -8,6 +8,9 @@ source runpod/env.sh
 
 apt-get update -y -qq && apt-get install -y -qq git tmux >/dev/null
 pip install -q --upgrade pip
+# Ubuntu 이미지의 debian 패키지(PyJWT, blinker 등)는 pip 가 지우지 못한다(uninstall-no-record-file).
+# 새 버전을 그 위에 설치해 의존성 해결이 막히지 않게 한다.
+pip install -q --ignore-installed PyJWT blinker
 pip install -q -r requirements-acl.txt
 
 # git: 토큰은 저장하지 않고 push 할 때 환경변수 GH_TOKEN 을 읽게 한다
