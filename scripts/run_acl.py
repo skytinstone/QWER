@@ -1,0 +1,72 @@
+"""ACL 2027 실행기 (RunPod). 레포 루트에서:
+
+    python scripts/run_acl.py eval  <cell_id> [--limit N]   # 셀 평가 → results/acl/<model>/<cell>.jsonl
+    python scripts/run_acl.py calib <model> <source> [--regenerate]   # calibration 궤적·창 (source: openr1|numina|wiki)
+    python scripts/run_acl.py quant <cell_id>               # 셀의 양자화 모델만 만들기
+    python scripts/run_acl.py steps <tier> <model>          # launch.sh 가 돌릴 순서 출력
+    python scripts/run_acl.py pilot                         # 처리량 파일럿 → docs/runpod_timing.md
+    python scripts/run_acl.py check <cell_id>               # 셀 ID 검증과 설정 출력 (GPU 불필요)
+
+환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9)
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from qwer.acl import calib, evaluate, quantize, store  # noqa: E402
+from qwer.acl.cells import parse  # noqa: E402
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("eval")
+    e.add_argument("cell")
+    e.add_argument("--limit", type=int)
+    c = sub.add_parser("calib")
+    c.add_argument("model")
+    c.add_argument("source", choices=["openr1", "numina", "wiki"])
+    c.add_argument("--regenerate", action="store_true")
+    q = sub.add_parser("quant")
+    q.add_argument("cell")
+    s = sub.add_parser("steps")
+    s.add_argument("tier")
+    s.add_argument("model")
+    sub.add_parser("pilot")
+    k = sub.add_parser("check")
+    k.add_argument("cell")
+    a = p.parse_args(argv)
+
+    if a.cmd == "eval":
+        done, total = evaluate.run_cell(a.cell, limit=a.limit)
+        return 0 if done == total else 3
+    if a.cmd == "calib":
+        with store.Lock(f"calib__{a.model}__{a.source}"):
+            print(calib.ensure_windows(a.model, a.source, regenerate=a.regenerate))
+        return 0
+    if a.cmd == "quant":
+        cell = parse(a.cell)
+        with store.Lock(f"quant__{cell.prefix}"):
+            print(quantize.ensure(cell))
+        return 0
+    if a.cmd == "steps":
+        for st in evaluate.steps(a.tier, a.model):
+            print(" ".join(st))
+        return 0
+    if a.cmd == "pilot":
+        print(json.dumps(evaluate.pilot(), indent=1))
+        return 0
+    if a.cmd == "check":
+        cell = parse(a.cell)
+        sp, n = cell.sampling()
+        print(json.dumps({"cell": cell.id, "label": cell.label, "hf_id": cell.hf_id(), "quant": quantize.spec(cell),
+                          "sampling": sp, "samples": n, "out": str(store.cell_path(cell))}, indent=1, ensure_ascii=False))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

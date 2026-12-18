@@ -1,0 +1,113 @@
+"""셀 ID 파싱과 축 정의. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>."""
+import hashlib
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+AXES_PATH = ROOT / "configs" / "acl" / "axes.yaml"
+PLAN_PATH = ROOT / "configs" / "acl" / "plan.yaml"
+
+
+def _yaml(path):
+    import yaml
+
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+@lru_cache(maxsize=None)
+def axes(path=None):
+    return _yaml(path or AXES_PATH)
+
+
+@dataclass(frozen=True)
+class Cell:
+    model: str
+    precision: str
+    calib: str
+    decoding: str
+    bench: str
+
+    @property
+    def id(self):
+        return "__".join((self.model, self.precision, self.calib, self.decoding, self.bench))
+
+    @property
+    def prefix(self):
+        """양자화 모델 이름: 디코딩·벤치마크와 무관하게 같은 모델을 공유한다."""
+        return f"{self.model}__{self.precision}__{self.calib}"
+
+    @property
+    def quant_key(self):
+        return f"{self.precision}/{self.calib}"
+
+    @property
+    def label(self):
+        """사람이 읽는 조건 이름 (지시서 표기): bf16, w3_self, ..."""
+        return "bf16" if self.precision == "bf16" else f"{self.precision}_{self.calib}"
+
+    @property
+    def is_bf16(self):
+        return self.precision == "bf16"
+
+    def baseline(self):
+        """같은 모델·디코딩·벤치마크의 BF16 셀."""
+        return Cell(self.model, "bf16", "none", self.decoding, self.bench)
+
+    def quant(self, ax=None):
+        return (ax or axes())["quant"][self.quant_key]
+
+    def hf_id(self, ax=None):
+        return (ax or axes())["models"][self.model]["hf_id"]
+
+    def sampling(self, ax=None):
+        """(sampling 설정 dict, 문제당 샘플 수)."""
+        d = (ax or axes())["decoding"][self.decoding]
+        return dict(d[self.model]), d["samples"][self.bench]
+
+
+def parse(cell_id, ax=None):
+    """셀 ID 를 검증해 Cell 로. 축에 없는 값이나 모델에 허용되지 않은 조합은 ValueError."""
+    ax = ax or axes()
+    parts = cell_id.split("__")
+    if len(parts) != 5:
+        raise ValueError(f"셀 ID 는 5칸이어야 함 (<model>__<precision>__<calib>__<decoding>__<bench>): {cell_id!r}")
+    c = Cell(*parts)
+    if c.model not in ax["models"]:
+        raise ValueError(f"모델 없음: {c.model}")
+    if c.quant_key not in ax["quant"]:
+        raise ValueError(f"정밀도/calibration 조합 없음: {c.quant_key}")
+    allowed = ax["quant"][c.quant_key].get("models")
+    if allowed and c.model not in allowed:
+        raise ValueError(f"{c.quant_key} 는 {allowed} 전용: {cell_id}")
+    if c.decoding not in ax["decoding"]:
+        raise ValueError(f"디코딩 없음: {c.decoding}")
+    if c.bench not in ax["benchmarks"]:
+        raise ValueError(f"벤치마크 없음: {c.bench}")
+    return c
+
+
+def plan(path=None):
+    return _yaml(path or PLAN_PATH)
+
+
+def tier_cells(tier, model=None, path=None, ax=None):
+    """등급의 셀(순서 유지). tier 는 tiers 나 conditional 의 키, 또는 'all'(tiers 전체)."""
+    p = plan(path)
+    if tier == "all":
+        ids = [c for t in p["tiers"].values() for c in t]
+    elif tier in p["tiers"]:
+        ids = p["tiers"][tier]
+    elif tier in p.get("conditional", {}):
+        ids = p["conditional"][tier]
+    else:
+        raise ValueError(f"등급 없음: {tier}")
+    cells = [parse(i, ax) for i in ids]
+    return [c for c in cells if model is None or c.model == model]
+
+
+def sample_seed(cell_id, problem_id, sample_idx):
+    """샘플 시드: sha256("cell|problem|idx") 앞 4바이트를 31비트로. 프로세스·플랫폼과 무관하게 같다."""
+    h = hashlib.sha256(f"{cell_id}|{problem_id}|{sample_idx}".encode()).digest()
+    return int.from_bytes(h[:4], "big") & 0x7FFFFFFF

@@ -1,0 +1,189 @@
+"""셀 평가: vLLM 으로 생성하고 샘플마다 results/acl/<model>/<cell>.jsonl 에 한 줄씩 바로 기록한다.
+
+resume: (cell, problem_id, sample_idx) 가 이미 있으면 건너뛴다. seed = cells.sample_seed(cell, problem_id, sample_idx).
+"""
+import os
+import subprocess
+import time
+
+from . import data, prompts, quantize, scoring, store
+from .cells import ROOT, axes, parse, tier_cells
+
+
+def env_info():
+    info = {"git_commit": None, "vllm_version": None, "transformers_version": None, "gpu_name": None}
+    try:
+        info["git_commit"] = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
+                                            text=True, check=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        pass
+    for mod, key in (("vllm", "vllm_version"), ("transformers", "transformers_version")):
+        try:
+            info[key] = __import__(mod).__version__
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        import torch
+
+        info["gpu_name"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    except Exception:  # noqa: BLE001
+        pass
+    return info
+
+
+def sampling_kwargs(cell, sample_idx, problem_id):
+    sp, _ = cell.sampling()
+    return {"n": 1, "temperature": sp["temperature"], "top_p": sp["top_p"], "top_k": sp["top_k"],
+            "max_tokens": axes()["max_tokens"], "seed": _seed(cell, problem_id, sample_idx)}
+
+
+def _seed(cell, problem_id, sample_idx):
+    from .cells import sample_seed
+
+    return sample_seed(cell.id, problem_id, sample_idx)
+
+
+def pending(cell, problems, records):
+    _, n = cell.sampling()
+    return store.todo(cell.id, problems, n, records)
+
+
+def make_record(cell, problem, sample_idx, text, n_tokens, truncated, wall, env):
+    sc = scoring.score(text, truncated, problem["answer"])
+    return {"cell": cell.id, "model": cell.model, "problem_id": problem["id"], "benchmark": problem["benchmark"],
+            "sample_idx": sample_idx, "seed": _seed(cell, problem["id"], sample_idx),
+            "prompt_hash": prompts.prompt_hash(prompts.render(cell.model, problem["problem"])),
+            "n_gen_tokens": n_tokens, "truncated": bool(truncated), "has_think_end": sc["has_think_end"],
+            "final_answer": sc["final_answer"], "correct": sc["correct"],
+            "reasoning_candidates_correct": sc["reasoning_candidates_correct"],
+            "n_reasoning_candidates": sc["n_reasoning_candidates"], **env, "wall_time_s": round(wall, 2)}
+
+
+def run_cell(cell_id, limit=None, out_path=None, log=print, sync=True):
+    """셀 하나를 끝까지(또는 limit 문제까지) 돌린다. 반환: (기록된 샘플 수, 예정 샘플 수)."""
+    from vllm import LLM, SamplingParams
+
+    from .generate import run_requests
+
+    cell = parse(cell_id)
+    problems = data.load_benchmark(cell.bench)
+    if limit:
+        problems = problems[:limit]
+    path = out_path or store.cell_path(cell)
+    _, n = cell.sampling()
+    total = len(problems) * n
+    with store.Lock(f"eval__{cell.id}"):
+        todo = pending(cell, problems, store.read(path))
+        log(f"[eval] {cell.id}: {total - len(todo)}/{total} 완료, {len(todo)} 남음")
+        if todo:
+            with store.Lock(f"quant__{cell.prefix}"):
+                model = quantize.ensure(cell, log=log)
+            ax = axes()
+            llm = LLM(model=model, tokenizer=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
+                      gpu_memory_utilization=float(os.environ.get("ACL_GPU_UTIL", 0.9)), enable_prefix_caching=True)
+            tok = llm.get_tokenizer()
+            prompts.verify_against_tokenizer(cell.model, tok)
+            env = env_info()
+            ids = {p["id"]: prompts.prompt_ids(cell.model, p["problem"], tok) for p, _ in todo}
+            reqs = [(f"{p['id']}#{k}", ids[p["id"]], SamplingParams(**sampling_kwargs(cell, k, p["id"])), (p, k))
+                    for p, k in todo]
+
+            def finish(rid, out, meta, wall):
+                p, k = meta
+                store.append(path, make_record(cell, p, k, out.text, len(out.token_ids), out.finish_reason == "length",
+                                               wall, env))
+
+            run_requests(llm, reqs, finish, log=log)
+            del llm
+        done = total - len(pending(cell, problems, store.read(path)))
+    log(f"[eval] {cell.id}: {done}/{total}")
+    if sync and done == total and not limit and os.environ.get("ACL_SYNC", "1") == "1":
+        sync_results(cell.id, log)
+    return done, total
+
+
+def sync_results(label, log=print):
+    script = ROOT / "runpod" / "sync.sh"
+    r = subprocess.run(["bash", str(script), label], cwd=ROOT, capture_output=True, text=True)
+    log((r.stdout + r.stderr).strip()[-500:])
+
+
+def steps(tier, model):
+    """launch.sh 가 돌릴 순서: calibration → 양자화 → 평가. 각 줄 = run_acl.py 인자."""
+    cells = tier_cells(tier, model)
+    calibs, quants, evals = [], [], []
+    for c in cells:
+        q = c.quant()
+        if q.get("source") and (c.model, q["source"]) not in calibs:
+            calibs.append((c.model, q["source"]))
+        if not c.is_bf16 and c.prefix not in [x.prefix for x in quants]:
+            quants.append(c)
+        evals.append(c)
+    return ([["calib", m, s] for m, s in calibs] + [["quant", c.id] for c in quants] + [["eval", c.id] for c in evals])
+
+
+def pilot(log=print, n_problems=10):
+    """처리량 파일럿: q4b BF16, AIME 10문제 × 1샘플. 결과는 results/acl/pilot/ (본 결과와 분리)."""
+    import json
+
+    from vllm import LLM, SamplingParams
+
+    from .generate import run_requests
+
+    cell = parse("q4b__bf16__none__samp__aime")
+    probs = data.load_benchmark("aime")[:n_problems]
+    env = env_info()
+    gpu = (env["gpu_name"] or "unknown").replace(" ", "_")
+    ax = axes()
+    llm = LLM(model=cell.hf_id(), dtype="bfloat16", seed=0, max_model_len=ax["max_model_len"],
+              gpu_memory_utilization=0.9, enable_prefix_caching=True)
+    tok = llm.get_tokenizer()
+    prompts.verify_against_tokenizer("q4b", tok)
+    reqs = [(f"{p['id']}#0", prompts.prompt_ids("q4b", p["problem"], tok), SamplingParams(**sampling_kwargs(cell, 0, p["id"])),
+             p) for p in probs]
+    out_path = ROOT / "results" / "acl" / "pilot" / f"pilot_{gpu}.jsonl"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.unlink(missing_ok=True)
+    toks = []
+
+    def finish(rid, out, p, wall):
+        toks.append(len(out.token_ids))
+        store.append(out_path, make_record(cell, p, 0, out.text, len(out.token_ids), out.finish_reason == "length", wall,
+                                           env))
+
+    t0 = time.time()
+    run_requests(llm, reqs, finish, log=log)
+    dt = time.time() - t0
+    res = {"gpu": env["gpu_name"], "n": len(toks), "tokens": sum(toks), "seconds": dt, "tok_s": sum(toks) / dt,
+           "mean_tok": sum(toks) / len(toks)}
+    (out_path.with_suffix(".json")).write_text(json.dumps(res, indent=1))
+    append_timing(res, env)
+    return res
+
+
+def estimate_hours(res, cells=None):
+    """셀당 예상 시간(시간): 요청 수 × 파일럿 평균 토큰 / 파일럿 처리량. 파일럿은 동시 요청이 10개뿐이라
+    실제(수백 개 동시)보다 처리량이 낮게 잡히므로 상한에 가까운 보수적 추정이다."""
+    cells = cells or tier_cells("all")
+    out = {}
+    for c in cells:
+        _, n = c.sampling()
+        n_prob = sum(data.EXPECTED[b] for b in axes()["benchmarks"][c.bench])
+        out[c.id] = n_prob * n * res["mean_tok"] / res["tok_s"] / 3600
+    return out
+
+
+def append_timing(res, env):
+    est = estimate_hours(res)
+    path = ROOT / "docs" / "runpod_timing.md"
+    if not path.exists():
+        path.write_text("# RunPod 처리량 파일럿\n\n`runpod/timing_pilot.sh` 가 실행마다 아래에 한 절씩 추가한다. "
+                        "q4b BF16, AIME 10문제 × 1샘플, samp 설정.\n", encoding="utf-8")
+    by_tier = {t: sum(est[c.id] for c in tier_cells(t)) for t in ("P0", "P1", "P2")}
+    lines = [f"\n## {time.strftime('%Y-%m-%d %H:%M')} · {res['gpu']}\n",
+             f"- 처리량 {res['tok_s']:.0f} tok/s (생성 {res['tokens']:,} 토큰 / {res['seconds']:.0f}초), 평균 {res['mean_tok']:.0f} 토큰/샘플",
+             f"- vLLM {env['vllm_version']}, transformers {env['transformers_version']}, commit {str(env['git_commit'])[:8]}",
+             f"- 보수적 예상(파일럿 처리량 기준, 실제는 동시 요청이 많아 더 빠름): P0 {by_tier['P0']:.1f}h, P1 {by_tier['P1']:.1f}h, P2 {by_tier['P2']:.1f}h",
+             "", "| 셀 | 예상(h) |", "|---|---|"] + [f"| `{k}` | {v:.2f} |" for k, v in est.items()]
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")

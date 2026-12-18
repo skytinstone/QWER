@@ -65,7 +65,8 @@
 | `qwer/acl/calib.py` | calibration 궤적 생성(vLLM) → 128창 × 2,048 |
 | `qwer/acl/quantize.py` | 셀 접두어 → 양자화 모델(`/workspace/models/<prefix>/`), 있으면 건너뜀 |
 | `qwer/acl/generate.py` | vLLM 생성 루프(샘플 단위 요청, 끝나는 즉시 기록) |
-| `scripts/run_acl.py` | CLI: `eval <cell>`, `calib`, `quant`, `steps`, `pilot` |
+| `qwer/acl/evaluate.py` | 셀 평가(resume, 기록 필드, 셀 종료 시 sync), launch 순서, 처리량 파일럿 |
+| `scripts/run_acl.py` | CLI: `eval <cell>`, `calib`, `quant`, `steps`, `pilot`, `check` |
 | `analysis/acl_report.py`, `analysis/acl_figures.py` | 보고서·LaTeX 표, 그림 A/B |
 | `runpod/*` | setup, timing_pilot, launch, sync, README_runpod |
 
