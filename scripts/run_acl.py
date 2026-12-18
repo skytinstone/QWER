@@ -7,6 +7,7 @@
     python scripts/run_acl.py pilot                         # 처리량 파일럿 → docs/runpod_timing.md
     python scripts/run_acl.py check <cell_id>               # 셀 ID 검증과 설정 출력 (GPU 불필요)
     python scripts/run_acl.py status [model]                # 셀별 진행률 (완료 샘플/예정), 잡힌 lock, 파일럿
+    python scripts/run_acl.py monitor <model>               # 현재 단계, 시작·경과, 예상 종료, GPU (runpod/monitor.ipynb 와 같음)
 
 환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9)
 """
@@ -39,6 +40,8 @@ def main(argv=None):
     sub.add_parser("pilot")
     k = sub.add_parser("check")
     k.add_argument("cell")
+    mo = sub.add_parser("monitor")
+    mo.add_argument("model")
     st = sub.add_parser("status")
     st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
@@ -61,6 +64,13 @@ def main(argv=None):
         return 0
     if a.cmd == "pilot":
         print(json.dumps(evaluate.pilot(), indent=1))
+        return 0
+    if a.cmd == "monitor":
+        from qwer.acl import monitor
+
+        print(monitor.report(a.model))
+        print()
+        print(monitor.step_table(a.model))
         return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))
