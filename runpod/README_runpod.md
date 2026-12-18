@@ -63,7 +63,9 @@ bash runpod/launch.sh P0,P1,P2 q4b
 bash runpod/launch.sh P1,P2 r1q7
 
 tmux attach -t acl_q4b        # 진행 보기, 빠져나오기는 Ctrl-b d
-tail -f /workspace/logs/acl_q4b.log
+tail -f $ACL_WORK/logs/acl_q4b.log
+watch -n 60 python scripts/run_acl.py status q4b   # 셀별 진행률 (완료 샘플/예정, 정확도, lock)
+watch -n 5 nvidia-smi                               # GPU 사용률·메모리
 ```
 
 - 순서: 등급마다 calibration 궤적·창 → 양자화 → 셀 평가 (plan.yaml 순서).

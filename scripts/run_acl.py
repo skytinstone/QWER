@@ -6,6 +6,7 @@
     python scripts/run_acl.py steps <tier> <model>          # launch.sh 가 돌릴 순서 출력
     python scripts/run_acl.py pilot                         # 처리량 파일럿 → docs/runpod_timing.md
     python scripts/run_acl.py check <cell_id>               # 셀 ID 검증과 설정 출력 (GPU 불필요)
+    python scripts/run_acl.py status [model]                # 셀별 진행률 (완료 샘플/예정), 잡힌 lock, 파일럿
 
 환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9)
 """
@@ -38,6 +39,8 @@ def main(argv=None):
     sub.add_parser("pilot")
     k = sub.add_parser("check")
     k.add_argument("cell")
+    st = sub.add_parser("status")
+    st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
 
     if a.cmd == "eval":
@@ -58,6 +61,9 @@ def main(argv=None):
         return 0
     if a.cmd == "pilot":
         print(json.dumps(evaluate.pilot(), indent=1))
+        return 0
+    if a.cmd == "status":
+        print(evaluate.status(a.model))
         return 0
     if a.cmd == "check":
         cell = parse(a.cell)

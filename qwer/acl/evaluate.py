@@ -187,3 +187,35 @@ def append_timing(res, env):
              "", "| 셀 | 예상(h) |", "|---|---|"] + [f"| `{k}` | {v:.2f} |" for k, v in est.items()]
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+
+
+def status(model=None):
+    """셀별 진행률 표 (GPU 불필요): 완료 샘플/예정, 정확도, 마지막 기록 시각, 잡힌 lock, 파일럿 진행."""
+    import datetime
+
+    from .cells import tier_cells
+
+    tiers = {}
+    for t in ("P0", "P1", "P2", "P1_fallback"):
+        for c in tier_cells(t, model):
+            tiers.setdefault(c.id, (t, c))
+    lines = [f"{'tier':<12} {'cell':<36} {'done':>11} {'acc':>6}  last write"]
+    tot_done = tot_exp = 0
+    for cid, (t, c) in tiers.items():
+        path = store.cell_path(c)
+        recs = [r for r in store.read(path) if r.get("cell") == cid]
+        n = len({(r["problem_id"], r["sample_idx"]) for r in recs})
+        _, k = c.sampling()
+        exp = sum(data.EXPECTED[b] for b in axes()["benchmarks"][c.bench]) * k
+        if t != "P1_fallback":
+            tot_done, tot_exp = tot_done + n, tot_exp + exp
+        acc = f"{100 * sum(r['correct'] for r in recs) / len(recs):.0f}%" if recs else "-"
+        when = datetime.datetime.fromtimestamp(path.stat().st_mtime).strftime("%m-%d %H:%M") if path.exists() else "-"
+        mark = "done" if n >= exp else ("RUN?" if n else "")
+        lines.append(f"{t:<12} {cid:<36} {n:>5}/{exp:<5} {acc:>6}  {when} {mark}")
+    lines.append(f"합계 (조건부 제외): {tot_done}/{tot_exp} 샘플 ({100 * tot_done / max(tot_exp, 1):.1f}%)")
+    locks = sorted(p.name for p in store.lock_dir().glob("*.lock")) if store.lock_dir().exists() else []
+    lines.append("잡힌 lock: " + (", ".join(locks) if locks else "없음"))
+    for p in sorted((ROOT / "results" / "acl" / "pilot").glob("pilot_*.jsonl")):
+        lines.append(f"파일럿 {p.name}: {len(store.read(p))}/10 완료")
+    return "\n".join(lines)
