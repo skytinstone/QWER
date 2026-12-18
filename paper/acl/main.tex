@@ -53,8 +53,9 @@
       Placeholder: #2.\\ Generated as \texttt{\detokenize{results/figures/#1}}.}}}}
 
 % Version-dependent text.
-\newcommand{\pilot}{\ifanon a pilot run\else our earlier report (Appendix~\ref{app:history})\fi}
-\newcommand{\Pilot}{\ifanon A pilot run\else Our earlier report (Appendix~\ref{app:history})\fi}
+% The earlier preprint is cited in the third person in the anonymous version (ARR policy).
+\newcommand{\pilot}{\ifanon \citet{shin2026qwer}\else our earlier report~\citep{shin2026qwer}\fi}
+\newcommand{\Pilot}{\ifanon \citet{shin2026qwer}\else Our earlier report~\citep{shin2026qwer}\fi}
 
 \newcommand{\Lm}{L}
 \newcommand{\Pstar}{P^{*}}
@@ -79,14 +80,15 @@
 Three-bit weight-only quantization is an attractive way to serve reasoning models, whose cost is dominated by long
 chains of thought, but reports disagree on whether it also makes them think longer. For the same checkpoint,
 Qwen3-4B-Thinking-2507 quantized with GPTQ, one study reports a 48.7\% increase in tokens under greedy decoding with
-calibration on the model's own reasoning traces, while \ifanon a pilot run\else our earlier report\fi{} with the same kind of calibration and the recommended
+calibration on the model's own reasoning traces, while \ifanon an earlier report\else our earlier report\fi{} with the same kind of calibration and the recommended
 sampling found no clear change. Studies of the original Qwen3-4B, calibrated on WikiText or on unstated data, report
 large increases under sampling. These reports differ in the decoding rule and in the calibration data. We vary both on
 one checkpoint in a $2\times2$ design on MATH-500 and test the decoding effect, the calibration effect and their
 interaction with three confirmatory tests, fixed before any of the affected outputs were generated and corrected with
-Holm's procedure. Length is compared on problems that both the full-precision and the quantized model solve, and we
-also report the token ratio over all samples, truncation and repetition loops against a noise floor of two
-full-precision runs.
+Holm's procedure. Length is compared on problems that both the full-precision and the quantized model solve; the same
+three contrasts on the token ratio over all samples, which also counts failed and truncated outputs, form a second
+family, and an effect is claimed only if it exceeds a noise floor from repeated full-precision runs and holds on two
+definitions of the problem set. We also report truncation and repetition loops.
 \todo{one sentence with the outcome of each of the three confirmatory tests, from results/reports/acl\_dev1.md}
 Exploratory cells on four further models, a temperature sweep, AIME and an answer-level risk analysis describe how far
 the pattern extends.
@@ -114,7 +116,7 @@ Report & Model & Calibration & Decoding & Reported length change \\
 \midrule
 \citet{lian2026quantizationinflates} & Qwen3-4B-Thinking-2507 & self traces, OpenR1-Math & greedy &
   CTIR $+48.7\%$ averaged over benchmarks; $+19.2\%$ on AIME25 \\
-\ifanon Pilot run\else Our earlier report (App.~\ref{app:history})\fi & Qwen3-4B-Thinking-2507 & self traces, OpenR1-Math & $T=0.6$ &
+\ifanon \citet{shin2026qwer}\else Our earlier report~\citep{shin2026qwer}\fi & Qwen3-4B-Thinking-2507 & self traces, OpenR1-Math & $T=0.6$ &
   mean tokens $+3.1\%$ on AIME 2025, 95\% CI contains 0 \\
 \citet{bao2026ratio} & Qwen3-4B, thinking mode & WikiText-2 & $T=0.6$ &
   mean length 7.15k (BF16) vs.\ 16.61k (GPTQ-W3) \\
@@ -136,7 +138,7 @@ kind of calibration but sampled at temperature 0.6, and found $+3.1\%$ mean toke
 that contains zero. The two settings differ mainly in the decoding rule. RATIO~\citep{bao2026ratio} and
 TempQuant~\citep{athmaram2026tempquant} sample at temperature 0.6 from the original, hybrid Qwen3-4B in thinking mode,
 calibrated on WikiText-2 or on data that is not stated; their Table~1 and their length-limit rates show large
-increases. These settings differ from the pilot in the calibration data and in the model version. Mean output length
+increases. These settings differ from that of \pilot{} in the calibration data and in the model version. Mean output length
 adds a further confound: a model that fails more often also gives up later or runs into the token budget, so a drop in
 accuracy can look like inflation.
 
@@ -145,8 +147,10 @@ depend on the decoding rule, on the calibration data, or on their combination?} 
 \begin{itemize}
 \item \textbf{A confirmatory $2\times2$ test on one checkpoint.} On Qwen3-4B-Thinking-2507 and MATH-500 we cross greedy
 decoding and recommended sampling with self-trace and WikiText calibration, and test the decoding effect, the
-calibration effect and their interaction, with Holm's correction (\S\ref{sec:confirm}). The (self, greedy) cell is
-close to the setting of \citet{lian2026quantizationinflates}.
+calibration effect and their interaction with Holm's correction, on the length of solved problems and, as a second
+family, on the all-sample token ratio, under a decision rule fixed before the outputs were generated
+(\S\ref{sec:confirm}). The (self, greedy) cell is a setting close to that of \citet{lian2026quantizationinflates}, not a
+replication of it.
 \item \textbf{A length measure that is not confounded with accuracy, with diagnostics.} Length is a log ratio on
 problems solved by both models (\S\ref{sec:metric}); next to it we report a CTIR-style ratio over all samples,
 truncation, a Kaplan--Meier median, repetition loops, and a noise floor from repeated full-precision runs
@@ -215,19 +219,23 @@ generated by the BF16 model being quantized on 256 OpenR1-Math problems~\citep{o
 temperature 0.6, top-$p$ 0.95); for \qwen{} these are the windows of \pilot. \emph{Wiki}: WikiText-2 raw training
 text~\citep{merity2017wikitext}. \emph{Numina} (exploratory models only): traces generated by the BF16 model on 256
 NuminaMath-1.5 problems~\citep{numinamath15}. Calibration problems were checked for overlap with the evaluation sets;
-one NuminaMath problem was flagged and replaced before any run (Appendix~\ref{app:overlap}).
+one NuminaMath problem was flagged and replaced before any run (Appendix~\ref{app:overlap}). Two exploratory
+\emph{replicate} calibrations of \qwen{} repeat W3-self and W3-wiki with calibration seed 1: new self traces sampled
+with shifted seeds and windows drawn with seed 1, and WikiText windows drawn with seed 1.
 
 \paragraph{Decoding.} \emph{Samp}: the sampling settings recommended for each model (temperature 0.6, top-$p$ 0.95,
 and top-$k$ 20 for the Qwen3 models). \emph{Greedy}: temperature 0. Both use a budget of 32,768 generated tokens; a
 truncated output counts as incorrect. Each sample has its own seed, derived from a hash of the cell, problem and sample
-index. For greedy cells we enable vLLM's batch-invariant execution (\texttt{VLLM\_BATCH\_INVARIANT}) if the installed
-version provides it; otherwise the request order is fixed. Each record stores whether the option was on and the
-maximum number of concurrent sequences. \todo{whether the option was available and enabled, from the per-cell records}
+index. We do not use vLLM's batch-invariant execution: it replaces kernels, so arms with and without it would differ
+in more than the factor under test. Instead every cell fixes the maximum number of concurrent sequences (256) and runs
+on the same GPU type, and each record stores both.
 
 \paragraph{Noise floor.} Two repeats of the BF16 cells measure run-to-run variation: \emph{samp2} repeats sampling with
-a different set of seeds, and \emph{greedy2} repeats greedy decoding with half the maximum number of concurrent
-sequences of the greedy cell, which exposes batch-dependent numerical differences. Each repeat is compared with its
-original as if it were a condition, and appears as a ``noise floor'' row next to the quantized cells.
+a different set of seeds, and \emph{greedy2} repeats greedy decoding with 16 instead of 256 concurrent sequences,
+which changes the batch composition and exposes batch-dependent numerical differences; for greedy2 we also report the
+fraction of problems with identical output and the median position of the first divergence. Each repeat is compared
+with its original as if it were a condition, appears as a ``noise floor'' row next to the quantized cells, and enters
+the decision rule of \S\ref{sec:confirm}.
 
 \paragraph{Grading.} The final answer is the last \verb|\boxed{}| after the end of the reasoning span, or in the whole
 output if the span is not closed. It is graded with math-verify~\citep{mathverify}, falling back to normalised string
@@ -272,23 +280,39 @@ I &= (\Lm_{\mathrm{wiki},\mathrm{g}}-\Lm_{\mathrm{wiki},\mathrm{s}})-(\Lm_{\math
 \end{align}
 $D$ is the decoding effect under self calibration, $C$ the calibration effect under sampling, and $I$ the interaction.
 All terms of a contrast are computed on one common problem set. The primary set contains the problems with a correct
-sample in all six cells, and its size is reported. If it has fewer than 200 problems, the contrasts are also computed on
-per-contrast sets (four cells for $D$: BF16 and W3-self under both decodings; three for $C$: BF16, W3-self and W3-wiki
-under sampling; six for $I$), and both are reported as confirmatory results; if their conclusions differ, we say so. A
-set with fewer than five problems gives no result.
+sample in all six cells, and its size is reported. The contrasts are also computed on per-contrast sets (four cells
+for $D$: BF16 and W3-self under both decodings; three for $C$: BF16, W3-self and W3-wiki under sampling; for $I$ this is
+the six-cell set), and both are reported. A set with fewer than five problems gives no result.
 
 For each contrast we draw 10,000 paired bootstrap resamples of the problems in its set (a fresh generator with seed 0
 per contrast), report the 95\% percentile interval, and compute the two-sided bootstrap $p$-value
 $p=\min\bigl(1,\,2\min(\#\{b\le 0\}+1,\#\{b\ge 0\}+1)/(B+1)\bigr)$, where $b$ runs over the $B$ replicates and values
 with $|b|\le10^{-12}$ count as zero. Within each set definition, the three $p$-values are corrected with Holm's step-down
-procedure~\citep{holm1979} at $\alpha=0.05$ (ties ordered $D$, $C$, $I$), and an effect is claimed only if its test is
-rejected. A non-rejected contrast is not evidence that the effect is absent; no equivalence test is defined for the
-contrasts.
+procedure~\citep{holm1979} at $\alpha=0.05$ (ties ordered $D$, $C$, $I$). A non-rejected contrast is not evidence
+that the effect is absent; no equivalence test is defined for the contrasts.
+
+\paragraph{Second family on the all-sample scale.} The same three contrasts are computed with each $\Lm$ replaced by the
+log of the ratio of mean tokens over \emph{all} samples (the CTIR scale of \S\ref{sec:aux}), on the problems where every
+cell of the contrast has a positive mean length, and corrected with Holm's procedure as a separate family. This scale
+counts failed and truncated outputs, which $\Lm$ excludes, and is the scale of \citet{lian2026quantizationinflates}.
+
+\paragraph{Decision rule.} On each scale, a contrast is \emph{accepted} if (a) Holm rejects it on the common six-cell
+set, (b) its absolute estimate exceeds the noise floor on the same scale, namely the absolute value of the samp2 or
+greedy2 comparison (the sampling floor for $C$, the larger of the two for $D$ and $I$, which involve both decodings),
+and (c) the per-contrast set gives the same Holm decision and sign; if the two sets disagree, the contrast is reported
+as \emph{inconsistent} and not claimed. A contrast accepted on both scales with the same sign is a strong claim, on one
+scale a weak claim that names the scale, and with opposite signs it is reported as inconsistent and not claimed. A
+positive claim for $D$ alone is read as a decoding-driven effect, for $C$ alone as calibration-driven, and for both as
+a joint contribution, with the interaction described only if $I$ is itself claimed. If neither $D$ nor $C$ is claimed,
+the result is ``not detected''; if in addition the W3-self sampling cell shows \emph{no inflation} by the TOST rule of
+\S\ref{sec:metric}, we state that no inflation is found under the recommended protocol of \qwen{}, and nothing broader.
+An unclaimed $I$ is never read as the absence of an interaction.
 
 \subsection{Auxiliary metrics}
 \label{sec:aux}
 
-All of the following are exploratory and are reported for every pair of a cell and its reference.
+Apart from the second family of \S\ref{sec:confirm}, which uses (i), the following are exploratory and are reported
+for every pair of a cell and its reference.
 (i) A CTIR-style ratio as in \citet{lian2026quantizationinflates}: the mean over problems of the per-problem mean tokens
 of all samples, divided by the same for the reference, minus one, with a problem bootstrap interval.
 (ii) The mean over problems of the log ratio of per-problem mean tokens of all samples. Because all outputs are capped
@@ -315,8 +339,9 @@ is exploratory.
 \paragraph{Models.} Besides \qwen{}: DeepSeek-R1-Distill-Qwen-7B~\citep{deepseek2025r1} (\rone); the original hybrid
 Qwen3-4B~\citep{yang2025qwen3} (\qwenh) with its thinking mode enabled and the same sampling settings as \qwen{}, whose
 setting is close to those of RATIO and TempQuant but which is a different model version from \qwen{};
-DeepSeek-R1-Distill-Qwen-1.5B (R1-1.5B), with NuminaMath calibration, a cell in which we expect inflation; and
-DeepSeek-R1-0528-Qwen3-8B (R1-8B), run only if the compute budget allows. \todo{bibliographic entries for R1-Distill-Qwen-1.5B and R1-0528-Qwen3-8B, or cite deepseek2025r1 / model cards}
+DeepSeek-R1-Distill-Qwen-1.5B~\citep{deepseek2025r1} (R1-1.5B) with NuminaMath calibration, as a small-model
+exploration; and DeepSeek-R1-0528-Qwen3-8B~\citep{deepseek2025r10528qwen3} (R1-8B), run only if the compute budget
+allows.
 
 \paragraph{Earlier hypotheses.} The original preregistration stated a model hypothesis (inflation in \rone{} but not
 in \qwen{}), calibration and decoding hypotheses in both models on AIME, and a descriptive hypothesis on where errors
@@ -326,11 +351,16 @@ error description is compared with the rate at which \citet{lotfi2026quantizedth
 intermediate answer followed by a wrong final one. We measure the fraction of samples that state a correct candidate
 answer inside the reasoning span (a boxed expression or ``the answer is \ldots'') but end with a wrong final answer,
 and the share of all errors that falls on the 20\% of problems with the most errors. We do not interpret differences
-between models in terms of their training recipes.
+between models in terms of their training recipes. The original tests of these hypotheses are reported as exploratory
+results in Appendix~\ref{app:more}.
 
 \paragraph{Temperature sweep.} \qwen{} BF16 and W3-self on MATH-500 at temperatures 0.3 and 1.0 (top-$p$ 0.95,
 top-$k$ 20, one sample), which with the sampling cells at 0.6 give $\Lm$, CTIR and the loop rate as functions of
 temperature.
+
+\paragraph{Calibration replicates.} \qwen{} W3-self and W3-wiki with calibration seed 1 (\S\ref{sec:confirmdesign}),
+sampled on MATH-500, show how much a calibration difference depends on the particular calibration sample. They do not
+enter the decision rule.
 
 \paragraph{Controls.} W4-self, and for \qwen{} a KL-weighted GPTQ variant (W3-\textsc{cl}): each calibration token's
 contribution to the Hessian is weighted by $1+\mathrm{KL}_t/\overline{\mathrm{KL}}$, where $\mathrm{KL}_t$ is the
@@ -356,6 +386,7 @@ P1 & \rone & BF16, W3-self, W3-wiki & samp, greedy / AIME \\
 P1 & \rone & W3-numina & samp / AIME \\
 P1 & \qwenh & BF16, W3-wiki, W3-self & samp / MATH \\
 P1 & \qwen & BF16, W3-self & $T$ 0.3, 1.0 / MATH \\
+P1 & \qwen & W3-self, W3-wiki (seed 1) & samp / MATH \\
 P1 & R1-1.5B & BF16, W3-numina & samp / MATH \\
 P1 & R1-8B$^\dagger$ & BF16, W3-self & samp, greedy / MATH \\
 \midrule
@@ -364,41 +395,49 @@ P2 & \qwen & W4-self & samp, greedy / AIME \\
 P2 & \qwen & W3-\textsc{cl} & samp / AIME \\
 \bottomrule
 \end{tabular}}
-\caption{Cells: P0 18, P1 20, P2 9. The first row is the confirmatory $2\times2$ design; all other cells are
+\caption{Cells: P0 18, P1 22, P2 9. The first row is the confirmatory $2\times2$ design; all other cells are
 exploratory. MATH = MATH-500 (one sample); AIME = AIME 2024 + 2025 (60 problems; four samples under sampling, one under
-greedy). $^\dagger$Only if budget allows. A further tier (eight-sample AIME repeats and W3 round-to-nearest) was
-planned but is not run.}
+greedy). $^\dagger$Only if budget allows. Cells run in a fixed priority order; if the budget runs out, cells are dropped
+in a preregistered order (R1-8B, \qwen{} AIME W4 and \textsc{cl}, \rone{} AIME W3-wiki, R1-1.5B, $T=0.3$, calibration
+replicates, $T=1.0$), and dropped cells are listed in Appendix~\ref{app:prereg}. A further tier (eight-sample AIME
+repeats and W3 round-to-nearest) was planned but is not run.}
 \label{tab:cells}
 \end{table}
 
 \paragraph{Answer-level risk.} Following \citet{lee2026redline}, the \emph{loss} on a problem is the event that the BF16
 reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration is the fraction of
 problems with a loss. On MATH-500 (sampling, $n=500$), for each quantized configuration of \qwen{} (W3-self, W3-wiki,
-W3-\textsc{cl}, W4-self) and \rone{} (W3-self, W3-numina, W4-self), with $V$ losses, we report $V/n$, the one-sided 95\%
+W3-\textsc{cl}, W4-self; the calibration replicates are repeats and are excluded) and \rone{} (W3-self, W3-numina,
+W4-self), with $V$ losses, we report $V/n$, the one-sided 95\%
 Clopper--Pearson upper bound~\citep{clopper1934}, and for $\alpha\in\{0.05,0.10\}$ the exact binomial $p$-value
 $P[\mathrm{Bin}(n,\alpha)\le V]$ for the null hypothesis that the risk is at least $\alpha$, corrected across the
 configurations of a model with Holm's procedure at $\delta=0.10$. A split-half check (1,000 random halves) records how
 often the lowest-bit configuration that passes on one half exceeds $\alpha$ on the other. On AIME we report only the mean
 per-problem loss and the opposite gain, with bootstrap intervals.
 
-\subsection{Preregistration and deviation}
+\subsection{Preregistration and deviations}
 \label{sec:prereg}
 
 The original preregistration (hypotheses, length metric, verdict rules and a collapse rule for \rone, with AIME as the
 primary benchmark) was committed before any evaluation output was generated; an answer-level risk analysis was added
 before generation. During the first runs we found that generated text and token IDs were not being stored, which made
 loop metrics impossible, and stopped. By then two \qwen{} BF16 AIME cells (sampling and greedy) had finished; their
-accuracy and length were not computed or inspected. Before any affected cell was run, we committed a deviation that
+accuracy and length were not analysed, although the progress screen of the run monitor may have shown their running
+accuracy. Before any affected cell was run, we committed a deviation that
 governs this paper. It makes the $2\times2$ design of \S\ref{sec:confirm} the main claim, MATH-500 the primary length
 benchmark and AIME secondary; replaces the earlier ``no inflation'' rule by the TOST rule of \S\ref{sec:metric}; adds the
 noise floor, auxiliary metrics, loop measure and new exploratory cells; and labels every other analysis exploratory. The
 reasons were the published calibration details of \citet{lian2026quantizationinflates}, which use self-generated traces
 as \pilot{} did, so that the remaining difference between the two is mainly decoding, and the reports of RATIO and
 TempQuant, whose settings differ in calibration. The two finished cells are kept without loop metrics and are not rerun;
-cells that had started but not finished were set aside and rerun from the beginning. Appendix~\ref{app:prereg} lists all
+cells that had started but not finished were set aside and rerun from the beginning. A second deviation, committed
+after a review of the implementation and before any confirmatory cell was run, added the all-sample family and the
+decision rule of \S\ref{sec:confirm}, set greedy2 to 16 concurrent sequences, added the calibration replicates, the drop
+order and a format check for new models, and turned batch-invariant execution off. Appendix~\ref{app:prereg} lists all
 changes with their reasons.
 \ifanon Commit identifiers are withheld for anonymity and will be given in the final version.\else The preregistration
-is commit \texttt{034fcdb} and the deviation is commit \texttt{d76e356} of the code repository.\fi
+is commit \texttt{034fcdb} and the deviations are commits \texttt{d76e356} and \texttt{b720e7e} of the code
+repository.\fi
 
 % ===========================================================================
 \section{Experimental Details}
@@ -407,12 +446,14 @@ is commit \texttt{034fcdb} and the deviation is commit \texttt{d76e356} of the c
 Generation uses vLLM 0.33.0~\citep{kwon2023vllm} with Transformers 5.20.2~\citep{wolf2020transformers}, prompts passed
 as token IDs rendered with each model's official chat template (Appendix~\ref{app:prompts}), one request per sample,
 and a maximum context of 34,816 tokens. Generated text and token IDs are stored for every sample. Quantization uses our
-implementation of GPTQ in PyTorch; no custom kernels are used. Each run uses a single 80\,GB GPU \todo{GPU type per
-cell, from the per-cell log}. Because GPU kernels are not bitwise deterministic, regenerating a cell need not reproduce
+implementation of GPTQ in PyTorch; no custom kernels are used. Each run uses a single NVIDIA A100 80\,GB GPU, recorded
+with every sample. Before its first cell, each model not in the original plan (\qwenh, R1-1.5B, R1-8B) generated ten
+MATH-500 problems in BF16 as a format check; the model would have been dropped if more than 5\% of the untruncated
+outputs lacked a closed reasoning span or a boxed answer after it. All three passed. Because GPU kernels are not bitwise deterministic, regenerating a cell need not reproduce
 its outputs exactly; the noise floor quantifies this, and all reported numbers come from the released per-sample
 outputs. \todo{GPU-hours per model, from the per-cell timing log}
 \ifanon Code, cell definitions, the preregistration and per-sample outputs will be released.
-\todo{anonymous repository link for review}\else Code, cell definitions, the preregistration and its deviation are
+\todo{anonymous repository link for review}\else Code, cell definitions, the preregistration and its deviations are
 available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will be released.\fi
 
 % ===========================================================================
@@ -427,15 +468,18 @@ table. Do not interpret ``inconclusive'' or a non-rejected contrast as ``no effe
 
 \begin{table*}[t]
 \centering\small
-\restable{dev1_confirm.tex}{confirmatory contrasts D, C, I on \qwen{} MATH-500: estimate, 95\% CI, bootstrap $p$, problem-set size and Holm decision, for the common six-cell set and, if it has fewer than 200 problems, the per-contrast sets}
-\caption{Confirmatory tests on \qwen{} and MATH-500 (Eq.~\ref{eq:contrasts}). Estimates are differences of $\Lm$ (log
-scale) with 95\% paired bootstrap intervals; $n$ is the size of the problem set; Holm at $\alpha=0.05$ within each set
-definition. ``common6'': problems with a correct sample in all six cells; ``pairwise'': per-contrast sets.}
+\restable{dev1_confirm.tex}{confirmatory contrasts D, C, I on \qwen{} MATH-500 on the L and CTIR scales: estimate, 95\% CI, bootstrap $p$, problem-set size and Holm decision, for the common six-cell set and the per-contrast sets}
+\caption{Confirmatory tests on \qwen{} and MATH-500 (Eq.~\ref{eq:contrasts}). Estimates are differences of $\Lm$ or of
+the log all-sample token ratio (CTIR scale), with 95\% paired bootstrap intervals; $n$ is the size of the problem set;
+Holm at $\alpha=0.05$ within each scale and set definition. ``common6'': the common six-cell set; ``pairwise'':
+per-contrast sets.}
 \label{tab:confirm}
 \end{table*}
 
 \todo{size of the common six-cell set; for each of D, C, I: estimate, interval, Holm decision; whether the two set
-definitions agree; the (self, greedy) cell compared with the setting of \citet{lian2026quantizationinflates}}
+definitions agree; the same on the CTIR scale; the outcome of the decision rule per contrast (accepted, not
+significant, below the noise floor, inconsistent) and the resulting reading, from the judgement section of
+results/reports/acl\_dev1.md; the (self, greedy) cell compared with the setting of \citet{lian2026quantizationinflates}}
 
 \subsection{Length, truncation and loops}
 \label{sec:reslength}
@@ -453,7 +497,7 @@ are exploratory.}
 \begin{table*}[t]
 \centering\small
 \restable{dev1_noise.tex}{noise floor: BF16 rep2 (samp2, greedy2) against BF16, same columns as the metrics table}
-\caption{Noise floor: a repeated BF16 run (samp2: new seeds; greedy2: half the concurrent sequences) against the original
+\caption{Noise floor: a repeated BF16 run (samp2: new seeds; greedy2: 16 instead of 256 concurrent sequences) against the original
 BF16 run, with the same columns as Table~\ref{tab:metrics}. A quantized effect of the size shown here is not
 distinguishable from run-to-run variation.}
 \label{tab:noise}
@@ -473,7 +517,7 @@ temperature. Left: $\exp(\Lm)-1$ and CTIR with 95\% intervals. Right: loop rate 
 \label{fig:temp}
 \end{figure*}
 
-\todo{temperature sweep (Figure~\ref{fig:temp}); heterogeneity across \rone, \qwenh, R1-1.5B and R1-8B; AIME cells of
+\todo{temperature sweep (Figure~\ref{fig:temp}); calibration replicates against W3-self and W3-wiki; greedy2 text agreement; heterogeneity across \rone, \qwenh, R1-1.5B and R1-8B; AIME cells of
 \qwen{} and \rone{} (the two earlier \qwen{} BF16 AIME cells have no loop metrics); correct-intermediate-answer rate
 compared with \citet{lotfi2026quantizedthinklonger}; answer-level risk (Appendix~\ref{app:more})}
 
@@ -505,25 +549,30 @@ conclusions may not hold for other quantizers, activation or KV-cache quantizati
 answer.
 
 \paragraph{Sample size.} MATH-500 has one sample per problem in every cell, so per-problem lengths and correctness carry
-sampling noise of both the reference and the condition; the noise floor measures its size but does not remove it. AIME
-has 60 problems and its intervals are wide.
+sampling noise of both the reference and the condition; the noise floor measures its size but does not remove it. A
+simulation recorded before any result, under assumed between- and within-problem variability, gives a minimum
+detectable effect at 80\% power under Holm of about 0.21 ($D$), 0.15 ($C$) and 0.21 ($I$) on the log scale, and the TOST
+rule returns ``no inflation'' only about 56\% of the time when the true effect is zero; restricting to the common set
+also shrinks a true interaction toward zero. Smaller effects can go undetected. AIME has 60 problems and its intervals
+are wide.
 
-\paragraph{Deviation from the original preregistration.} The main claim, the primary benchmark and the ``no
-inflation'' rule were changed after the original preregistration, for the reasons given in \S\ref{sec:prereg}. The
-deviation was committed before any affected cell was run and was motivated by published reports and the pilot, not by
-outputs of this study; two completed BF16 AIME cells were not inspected. Readers should still weigh the confirmatory
+\paragraph{Deviations from the original preregistration.} The main claim, the primary benchmark and the ``no
+inflation'' rule were changed after the original preregistration, and a decision rule and second family were added, for
+the reasons given in \S\ref{sec:prereg}. Both deviations were committed before any affected cell was run and were
+motivated by published reports, \pilot{} and a review of the implementation, not by outputs of this study; two completed
+BF16 AIME cells were not analysed. Readers should still weigh the confirmatory
 tests as those of a revised plan.
 
-\paragraph{Approximate replication.} The (self, greedy) cell is close to the setting of
-\citet{lian2026quantizationinflates}, but their number and length of calibration samples are not reported, our
-calibration windows may differ from theirs, and our length measure differs from CTIR; we report a CTIR-style ratio for
-comparison. \qwenh{} is close to the settings of RATIO and TempQuant but uses our quantization and calibration.
+\paragraph{Close settings, not replications.} The (self, greedy) cell is a setting close to that of
+\citet{lian2026quantizationinflates}, not a replication: their number and length of calibration samples are not
+reported, our calibration windows may differ from theirs, our hardware and software differ, and our primary length
+measure differs from CTIR, which we therefore also test on its own scale. \qwenh{} is close to the settings of RATIO and TempQuant but uses our quantization and calibration.
 \qwenh{} and \qwen{} are different model versions, so a difference between them is not a calibration effect.
 
 \paragraph{Fake quantization and nondeterminism.} Weights are stored in BF16 after rounding, so we measure the effect of
 the rounded weights on generated tokens, not the speed of a low-bit kernel. GPU kernels are not bitwise deterministic,
-and greedy outputs can depend on batching; the greedy2 noise floor measures this. The earlier \qwen{} BF16 greedy AIME
-cell was generated without the batch-invariant option.
+and greedy outputs can depend on batching; we did not use batch-invariant execution, and the greedy2 noise floor
+measures this variation.
 
 \paragraph{Measurement choices.} $\Lm$ is measured on correct samples only, which answers whether solved problems take
 longer, not whether the model is more expensive per query; CTIR and truncation address the latter. The loop detector
@@ -531,9 +580,9 @@ uses fixed thresholds (64 tokens, three repeats, last 4,096 tokens) and can miss
 extraction reads the last boxed expression after the reasoning span; outputs that state an answer without a box are
 graded as wrong for every model in the same way.
 
-\paragraph{Overlap with the pilot.} The \qwen{} self-calibration windows and the W3-\textsc{cl} token weights come
-from \pilot{} on AIME 2025, which also motivated the decoding contrast. The confirmatory tests use MATH-500, which that
-run did not evaluate, and all outputs reported here were generated anew; the AIME 2025 cells are not independent of it.
+\paragraph{Overlap with the earlier report.} The \qwen{} self-calibration windows and the W3-\textsc{cl} token weights
+come from \pilot{}, whose AIME 2025 result also motivated the decoding contrast. The confirmatory tests use MATH-500,
+which that report did not evaluate, and all outputs reported here were generated anew; the AIME 2025 cells are not independent of it.
 
 % ===========================================================================
 \section*{Ethics Statement}
@@ -562,7 +611,7 @@ a collapse rule replacing \rone{} W3-self by W4-self if its AIME accuracy fell b
 \textsc{cl} variant fixed to KL-only token weights; (iv) the NuminaMath-1.5 subset fixed as the first 256 problems
 with a reference answer in a seed-0 permutation.
 
-\paragraph{Deviation 1.} Committed after the two \qwen{} BF16 AIME cells had finished, without inspecting them, and
+\paragraph{Deviation 1.} Committed after the two \qwen{} BF16 AIME cells had finished, without analysing them, and
 before any affected cell was run (\S\ref{sec:prereg}). Contents: the confirmatory tests of \S\ref{sec:confirm},
 including the common-set rule and its fallback; the TOST rule; MATH-500 primary; H0 demoted to a description of
 heterogeneity, H1 and H2 absorbed into $C$ and $D$ (their AIME and \rone{} parts exploratory), H4 described against
@@ -572,7 +621,16 @@ only. The \qwen{} W3-wiki MATH-500 cell enters the risk analysis by its existing
 before any output: the ``restricted mean'' of $\min(T,32768)$ equals the plain mean under our budget and was replaced
 by metric (ii) of \S\ref{sec:aux}, and the loop decomposition is applied to CTIR because $\Lm$ uses correct samples
 only.
-\todo{append any decision made during or after the runs, with date and reason, from docs/decision\_log.md}
+
+\paragraph{Deviation 2.} Committed after a review of the implementation (statistics, pipeline, design and wording) and
+before any confirmatory cell was run: the all-sample family and the decision rule of \S\ref{sec:confirm}, with the
+per-contrast sets now always computed; greedy2 with 16 concurrent sequences and its text-agreement report; the
+calibration replicates, excluded from the risk analysis as repeats; the wording ``close setting'' for the cells near
+earlier reports; the drop order of Table~\ref{tab:cells}; and the format check for new models. Batch-invariant execution
+was turned off and the number of concurrent sequences and the GPU type were fixed instead, because the option changes
+kernels between arms. Before any result was computed, the review also found and fixed an implementation error by which
+the per-contrast Holm decision for $I$ could overwrite the common-set decision.
+\todo{append any decision made during or after the runs, and any dropped cells, with date and reason, from docs/decision\_log.md}
 
 \section{Overlap Check}
 \label{app:overlap}
@@ -665,8 +723,8 @@ design of the method did not pass a holdout gate fixed in advance, and its weigh
 the calibration tokens. A single retry with KL-only weights, with its metric and gate fixed before any variant result
 was seen, reduced the holdout KL against GPTQ by 6.7\% and 7.3\% on traces of unseen problems from the BF16 and the
 quantized model; whether this recovers accuracy was not tested. The KL-only variant appears here only as the
-exploratory W3-\textsc{cl} cells, and none of the claims of this paper depend on it.
-\todo{arXiv identifier of the earlier preprint, if it is posted}
+exploratory W3-\textsc{cl} cells, and none of the claims of this paper depend on it. The report is available as
+\citet{shin2026qwer}.
 \fi
 
 \end{document}
