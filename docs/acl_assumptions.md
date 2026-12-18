@@ -81,7 +81,7 @@
 6. **프롬프트 전달**: v1 은 템플릿 문자열을 vLLM 에 넘겼다(Qwen 은 BOS 가 없어 문제없음). R1-Distill 토크나이저는 `add_bos_token=True` 이고 템플릿에 BOS 문자열이 이미 있어 문자열로 넘기면 BOS 가 두 번 붙는다.
    ACL 은 두 모델 모두 `tok(prompt, add_special_tokens=False)` 토큰 ID 를 넘긴다(q4b 는 v1 과 같은 토큰열).
 7. **r1q7 `<think>\n` 강제**: 현재 허브 템플릿은 생성 프롬프트 끝에 이미 `<think>\n` 를 붙인다(확인). 렌더링 결과가 `<think>\n` 로 끝나지 않을 때만 붙인다. 템플릿이 바뀌면 시작 시 검사에서 멈춘다.
-8. **NuminaMath-1.5 부분집합**: `AI-MO/NuminaMath-1.5`(896,215행)에 같은 shuffle(seed 0)을 적용하고, 답이 빈 1행을 건너뛰어 앞 256행을 썼다(v1 `load_problems` 는 빈 답을 빼되 개수를 채우지 않아 255개가 된다). 증명·객관식 문제(각 37, 46개)도 포함한다(calibration 텍스트로만 쓰고 정답 여부는 쓰지 않음). Lotfi et al. 의 문제 선택 규칙은 확인하지 못했다(확인 질문으로 남김).
+8. **NuminaMath-1.5 부분집합**: `AI-MO/NuminaMath-1.5`(896,215행)에 같은 shuffle(seed 0)을 적용하고, 답이 빈 1행을 건너뛰어 앞 256행을 썼다(v1 `load_problems` 는 빈 답을 빼되 개수를 채우지 않아 255개가 된다). 증명·객관식 문제(각 37, 46개)도 포함한다(calibration 텍스트로만 쓰고 정답 여부는 쓰지 않음). Lotfi et al. 의 문제 선택 규칙은 확인하지 못했다. **2026-12-18 사용자 확인: 현재 방식으로 진행** (decision_log).
    이후 중복 검사(15번)로 `numina15-175` 를 빼고 `numina15-257` 로 채웠다.
 9. **calibration 궤적 저장 위치**: 텍스트·창은 `/workspace/calib/<model>/<source>/`(git 제외). 재현용으로 창 텐서(약 1MB)만 `results/acl/calib/<model>_<source>.pt` 로 커밋한다(v1 관례).
 10. **부트스트랩 반복**: 기존 `qwer/analysis.py` 는 2,000회. ACL 은 사전 등록대로 10,000회(`qwer/acl/stats.py`). 기존 함수는 건드리지 않는다.
