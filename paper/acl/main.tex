@@ -380,23 +380,12 @@ traces of that W3 model. It differs from W3-self in calibration data as well as 
 \subsection{Preregistration and deviations}
 \label{sec:prereg}
 
-The original preregistration (hypotheses, length metric, verdict rules and a collapse rule for \rone, with AIME as the
-primary benchmark) was committed before any evaluation output was generated; an answer-level risk analysis was added
-before generation. During the first runs we found that generated text and token IDs were not being stored, which made
-loop metrics impossible, and stopped. By then two \qwen{} BF16 AIME cells (sampling and greedy) had finished; their
-accuracy and length were not analysed, although the progress screen of the run monitor may have shown their running
-accuracy. Before any affected cell was run, we committed a deviation that
-governs this paper. It makes the $2\times2$ design of \S\ref{sec:confirm} the main claim, MATH-500 the primary length
-benchmark and AIME secondary; replaces the earlier ``no inflation'' rule by the TOST rule of \S\ref{sec:metric}; adds the
-noise floor, auxiliary metrics, loop measure and new exploratory cells; and labels every other analysis exploratory. The
-reasons were the published calibration details of \citet{lian2026quantizationinflates}, which use self-generated traces
-as \pilot{} did, so that the remaining difference between the two is mainly decoding, and the reports of RATIO and
-TempQuant, whose settings differ in calibration. The two finished cells are kept without loop metrics and are not rerun;
-cells that had started but not finished were set aside and rerun from the beginning. A second deviation, committed
-after a review of the implementation and before any confirmatory cell was run, added the all-sample family and the
-decision rule of \S\ref{sec:confirm}, set greedy2 to 16 concurrent sequences, added the calibration replicates, the drop
-order and a format check for new models, and turned batch-invariant execution off. Appendix~\ref{app:prereg} lists all
-changes with their reasons.
+The original preregistration (with AIME primary) was committed before any evaluation output was generated. Two
+deviations, each committed before any affected cell was run, govern this paper: the first made the $2\times2$ design the
+main claim, MATH-500 the primary benchmark and the TOST rule the verdict rule, after published calibration details showed
+that \citet{lian2026quantizationinflates} and \pilot{} differ mainly in decoding; the second added the all-sample family
+and the decision rule. Two \qwen{} BF16 AIME cells finished before the first deviation and were not analysed.
+Appendix~\ref{app:prereg} gives the full history and every change with its reason.
 \ifanon Commit identifiers are withheld for anonymity and will be given in the final version.\else The preregistration
 is commit \texttt{034fcdb} and the deviations are commits \texttt{d76e356} and \texttt{b720e7e} of the code
 repository.\fi
@@ -409,11 +398,7 @@ Generation uses vLLM 0.33.0~\citep{kwon2023vllm} with Transformers 5.20.2~\citep
 as token IDs rendered with each model's official chat template (Appendix~\ref{app:prompts}), one request per sample,
 and a maximum context of 34,816 tokens. Generated text and token IDs are stored for every sample. Quantization uses our
 implementation of GPTQ in PyTorch; no custom kernels are used. Each run uses a single NVIDIA A100 80\,GB GPU, recorded
-with every sample. Before its first cell, each model not in the original plan (\qwenh, R1-1.5B, R1-8B) generated ten
-MATH-500 problems in BF16 as a format check; the model would have been dropped if more than 5\% of the untruncated
-outputs lacked a closed reasoning span or a boxed answer after it. All three passed. Because GPU kernels are not bitwise deterministic, regenerating a cell need not reproduce
-its outputs exactly; the noise floor quantifies this, and all reported numbers come from the released per-sample
-outputs. \todo{GPU-hours per model, from the per-cell timing log}
+with every sample. \todo{GPU-hours per model, from the per-cell timing log}
 \ifanon Code, cell definitions, the preregistration and per-sample outputs will be released.
 \todo{anonymous repository link for review}\else Code, cell definitions, the preregistration and its deviations are
 available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will be released.\fi
@@ -528,10 +513,29 @@ pass the $\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not 
 \section{Discussion}
 \label{sec:discussion}
 
-\todo{Written after the results. Planned structure: (i) what the confirmatory tests imply for the disagreement between
-the reports in Table~\ref{tab:prior}; (ii) which factor a practitioner controls (calibration at quantization time,
-decoding at serving time); (iii) how much of any increase is loops and truncation rather than longer solved
-reasoning; (iv) which exploratory observations would need a confirmatory test.}
+\paragraph{The earlier reports.} Calibration data accounts for most of the disagreement in Table~\ref{tab:prior}.
+RATIO calibrates Qwen3-4B on WikiText-2 and reports $+132\%$ in mean length; our \qwenh{} W3-wiki cell, the closest
+to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, as our
+W3-self cells do. TempQuant does not state its calibration data, so its truncation rate cannot be attributed. The
+$+48.7\%$ of \citet{lian2026quantizationinflates} is not explained: our closest cell is $-9.4\%$ on the same scale, and
+the two calibration draws we ran differ by about 20 points, not enough to close the gap. Their benchmark average,
+calibration sample count and software differ from ours. \todo{update with calibration seeds 2--4}
+
+\paragraph{What a practitioner controls.} Calibration data is chosen once, at quantization time; the decoding rule is
+chosen at serving time. On this checkpoint the first matters far more: we detect no decoding effect on the length of
+solved problems, and greedy decoding adds loops and truncation only to a model already damaged by generic calibration.
+Self traces are the safer choice, but not a guarantee: one calibration draw was $13\%$ longer than BF16, and R1-8B was
+$45\%$ longer. Length should therefore be checked on the quantized model, over more than one calibration draw.
+
+\paragraph{Longer reasoning or failure?} The two scales separate the two. In \qwen{} W3-wiki under sampling, solved
+problems are $71\%$ longer with no change in truncation, so the model reasons longer before a correct answer; under
+greedy decoding loops and truncation add to this, which is the interaction. R1-1.5B shows the opposite case: solved
+problems change little, while loops and truncation raise all-sample length by $41\%$. A single all-sample ratio such as
+CTIR mixes the two cases, and solved-problem length alone hides the failures.
+
+\paragraph{What needs a confirmatory test.} Three observations are exploratory: the variation between calibration
+draws, whether self-trace calibration is safe beyond this checkpoint, and the interaction on a second benchmark
+\todo{AIME}. A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
 
 % ===========================================================================
 \section{Conclusion}
@@ -685,6 +689,29 @@ AIME use the same pipeline (\S\ref{sec:explore}).}
 
 \section{Preregistration, Deviation and Decision Log}
 \label{app:prereg}
+
+\paragraph{Format check.} Before its first cell, each model not in the original plan (\qwenh, R1-1.5B, R1-8B) generated ten
+MATH-500 problems in BF16 as a format check; the model would have been dropped if more than 5\% of the untruncated
+outputs lacked a closed reasoning span or a boxed answer after it. All three passed.
+
+\paragraph{History.} The original preregistration (hypotheses, length metric, verdict rules and a collapse rule for \rone, with AIME as the
+primary benchmark) was committed before any evaluation output was generated; an answer-level risk analysis was added
+before generation. During the first runs we found that generated text and token IDs were not being stored, which made
+loop metrics impossible, and stopped. By then two \qwen{} BF16 AIME cells (sampling and greedy) had finished; their
+accuracy and length were not analysed, although the progress screen of the run monitor may have shown their running
+accuracy. Before any affected cell was run, we committed a deviation that
+governs this paper. It makes the $2\times2$ design of \S\ref{sec:confirm} the main claim, MATH-500 the primary length
+benchmark and AIME secondary; replaces the earlier ``no inflation'' rule by the TOST rule of \S\ref{sec:metric}; adds the
+noise floor, auxiliary metrics, loop measure and new exploratory cells; and labels every other analysis exploratory. The
+reasons were the published calibration details of \citet{lian2026quantizationinflates}, which use self-generated traces
+as \pilot{} did, so that the remaining difference between the two is mainly decoding, and the reports of RATIO and
+TempQuant, whose settings differ in calibration. The two finished cells are kept without loop metrics and are not rerun;
+cells that had started but not finished were set aside and rerun from the beginning. A second deviation, committed
+after a review of the implementation and before any confirmatory cell was run, added the all-sample family and the
+decision rule of \S\ref{sec:confirm}, set greedy2 to 16 concurrent sequences, added the calibration replicates, the drop
+order and a format check for new models, and turned batch-invariant execution off. Appendix~\ref{app:prereg} lists all
+changes with their reasons.
+
 
 \paragraph{Original preregistration.} Committed before any evaluation output was generated. It stated four hypotheses
 on AIME: H0, \rone{} shows inflation under W3-self and sampling while \qwen{} does not, with a positive difference;
