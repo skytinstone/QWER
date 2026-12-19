@@ -360,8 +360,9 @@ TEXT2 = "#666666"
 def fig_interaction(res, path):
     """2×2 상호작용 그림: x = calibration(self, WikiText), 선 = 디코딩, y = BF16(같은 디코딩) 대비 log 비와 95% CI.
     왼쪽 L(공통 6셀 집합의 정답 문제), 오른쪽 CTIR 척도(전체 샘플). 패널마다 D, C, I 와 판정."""
-    if not res.get("cells2x2"):
-        return None
+    c2 = res.get("cells2x2")
+    if not c2 or any(r["est"] is None for sc in c2.values() for r in sc.values()):
+        return None   # 공통 집합이 너무 작으면(문제 < 5) 그리지 않는다
     import matplotlib
 
     matplotlib.use("Agg")
