@@ -71,7 +71,7 @@ def compare(cond, base, bench):
 
 
 def analyse(loaded, allow, texts=True):
-    res = {"confirm": None, "confirm_ctir": None, "pairs": [], "missing_confirm": [], "judgement": None,
+    res = {"confirm": None, "confirm_ctir": None, "cells2x2": None, "pairs": [], "missing_confirm": [], "judgement": None,
            "floors": None, "greedy_agree": None, "smoke": smoke_results()}
     cd = {}
     for k, (prec, cal, dec) in CONFIRM_CELLS.items():
@@ -82,6 +82,7 @@ def analyse(loaded, allow, texts=True):
     if not res["missing_confirm"]:
         res["confirm"] = S.confirmatory(cd)
         res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 핵심 2차(B1): 같은 대비를 CTIR(전체 샘플) 척도로
+        res["cells2x2"] = S.cell_effects(cd)              # 2×2 상호작용 그림용(공통 6셀 집합)
     for cid, d in loaded.items():
         c = d["cell"]
         ref = reference(c)
@@ -352,6 +353,64 @@ def fig_temp(res, path):
     plt.close(fig)
     return path
 
+SERIES = {"greedy": ("#257de0", "s", "greedy"), "samp": ("#f47230", "o", "sampling, $T=0.6$")}  # dataviz 기본 슬롯 1·2
+TEXT2 = "#666666"
+
+
+def fig_interaction(res, path):
+    """2×2 상호작용 그림: x = calibration(self, WikiText), 선 = 디코딩, y = BF16(같은 디코딩) 대비 log 비와 95% CI.
+    왼쪽 L(공통 6셀 집합의 정답 문제), 오른쪽 CTIR 척도(전체 샘플). 패널마다 D, C, I 와 판정."""
+    if not res.get("cells2x2"):
+        return None
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
+    fams = {"L": res["confirm"], "ctir": res["confirm_ctir"]}
+    title = {"L": "Solved problems ($L$)", "ctir": "All samples (CTIR scale)"}
+    vals = [r[e] for sc in res["cells2x2"].values() for r in sc.values() for e in ("lo", "hi") if r[e] is not None]
+    lo_y, hi_y = min(vals + [0.0]) - 0.08, max(vals + [0.0]) + 0.12
+    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.3), sharey=True)
+    for ax, sc in zip(axs, ("L", "ctir")):
+        cells = res["cells2x2"][sc]
+        ax.axhline(0, color="#bbbbbb", lw=0.8, zorder=0)
+        for j, dec in enumerate(("greedy", "samp")):
+            col, mk, lab = SERIES[dec]
+            off = -0.05 if dec == "greedy" else 0.05
+            xs = [0 + off, 1 + off]
+            r = [cells[f"self_{dec[0]}"], cells[f"wiki_{dec[0]}"]]
+            ys = [x["est"] for x in r]
+            ax.plot(xs, ys, color=col, lw=1.5, zorder=2)
+            ax.errorbar(xs, ys, yerr=[[y - x["lo"] for y, x in zip(ys, r)], [x["hi"] - y for y, x in zip(ys, r)]],
+                        fmt=mk, ms=4.5, color=col, mec="white", mew=0.8, elinewidth=1, capsize=0, zorder=3, label=lab)
+        ax.set_xticks([0, 1], ["self", "WikiText"])
+        ax.set_xlim(-0.35, 1.35)
+        ax.set_ylim(lo_y, hi_y)
+        ax.set_xlabel("calibration data", color=TEXT2)
+        ax.set_title(title[sc], fontsize=7.5)
+        c6 = fams[sc]["common6"]
+        jud = (res.get("judgement") or {}).get("contrasts", {})
+        lines = []
+        for k in ("D", "C", "I"):
+            mark = "*" if c6[k].get("holm_reject") else ""
+            lines.append(f"{k} {c6[k]['est']:+.2f}{mark}")
+        ax.text(0.02, 0.98, "\n".join(lines), transform=ax.transAxes, va="top", ha="left", fontsize=6.5, color="#191919")
+    ticks = [-0.1, 0.0, 0.25, 0.5, 0.75]
+    pct = [math.log(1 + t) for t in ticks]
+    axs[0].set_yticks(pct, [f"{100 * t:+.0f}%" if t else "0" for t in ticks])
+    axs[0].set_ylabel("length vs BF16 (log scale)", color=TEXT2)
+    h, lab = axs[0].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, fontsize=6.5, loc="upper center", ncol=2, handlelength=1.2,
+               bbox_to_anchor=(0.5, 1.0), columnspacing=1.5)
+    fig.tight_layout(pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.9))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
 
 def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     out_root = Path(out_root or ROOT / "results")
@@ -360,6 +419,7 @@ def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     write_markdown(res, out_root / "reports" / "acl_dev1.md", allow_incomplete)
     write_tex(res, out_root / "tables")
     fig_temp(res, out_root / "figures" / "acl_figC_temp.pdf")
+    fig_interaction(res, out_root / "figures" / "acl_figD_interaction.pdf")
     return res
 
 

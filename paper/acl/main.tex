@@ -162,7 +162,7 @@ truncation, a Kaplan--Meier median, repetition loops, and a noise floor from rep
 Qwen3-4B, DeepSeek-R1-0528-Qwen3-8B, a temperature sweep, AIME, and an answer-level risk
 analysis~\citep{lee2026redline} describe how far the pattern extends (\S\ref{sec:explore}).
 \end{itemize}
-In the $2\times2$ design the calibration data decides the outcome (Table~\ref{tab:confirm}). WikiText calibration
+In the $2\times2$ design the calibration data decides the outcome (Table~\ref{tab:confirm}, Figure~\ref{fig:interaction}). WikiText calibration
 lengthens solved problems by about $70\%$ against BF16 under either decoding rule, while self-trace calibration
 shortens them by $8$--$9\%$. Under self-trace calibration the decoding rule makes no detectable difference to the length
 of solved problems. On the all-sample ratio, greedy decoding makes the WikiText penalty larger. This interaction is
@@ -489,6 +489,16 @@ per-contrast sets.}
 \label{tab:confirm}
 \end{table*}
 
+\begin{figure}[t]
+\centering
+\resfig{acl_figD_interaction.pdf}{2x2 interaction plot: per-cell log ratio vs BF16 on the common six-cell set, L and CTIR scales}
+\caption{The $2\times2$ design on \qwen{} MATH-500. Each point is a W3 cell against BF16 under the same decoding rule,
+as a log ratio with a 95\% paired bootstrap interval, on the common six-cell set (347 problems for $\Lm$, 500 for the
+all-sample scale). Values therefore differ slightly from Table~\ref{tab:metrics}, which uses each pair's own set.
+$D$, $C$ and $I$ are differences of these points; $*$ marks rejection under Holm.}
+\label{fig:interaction}
+\end{figure}
+
 \paragraph{Length of solved problems.} 347 of the 500 problems are solved in all six cells. On this set the
 calibration contrast is $C=+0.692$ [$+0.613$, $+0.772$] ($p=0.0002$, rejected under Holm). In ratio terms, WikiText
 calibration makes solved problems about twice as long as self-trace calibration ($+100\%$ [$+85$, $+116$]) under
@@ -498,14 +508,13 @@ $I$) the estimates are $-0.004$, $+0.659$ and $+0.005$, with the same Holm decis
 
 \paragraph{All-sample scale.} All 500 problems enter the second family. $C=+0.554$ [$+0.490$, $+0.621$]
 ($p=0.0002$) and $I=+0.085$ [$+0.025$, $+0.146$] ($p=0.008$) are rejected under Holm, and $D=-0.021$ [$-0.074$,
-$+0.032$] ($p=0.43$) is not. The per-contrast sets give the same estimates and decisions, since every problem has a
-positive mean length in every cell.
+$+0.032$] ($p=0.43$) is not. The per-contrast sets give identical results.
 
 \paragraph{Decision rule.} The noise floors on \qwen{} MATH-500 are 0.015 ($\Lm$, sampling) and 0.002 ($\Lm$, greedy),
 and 0.016 for both decoding rules on the all-sample scale (Table~\ref{tab:noise} in Appendix~\ref{app:more}). $C$ exceeds its floor on both scales
 with the same sign, so it is a \emph{strong} claim. $I$ exceeds its floor on the all-sample scale only, so it is a
 \emph{weak} claim on that scale: greedy decoding makes the WikiText penalty larger by about $9\%$ in all-sample length
-($\exp(0.085)-1$). The length of solved problems shows no such interaction. $D$ is not significant on either scale.
+($\exp(0.085)-1$). $D$ is not significant on either scale.
 By the rule of \S\ref{sec:confirm}, the effect is \emph{calibration-driven}. We do not read the non-rejected $D$ as the
 absence of a decoding effect; its interval on the $\Lm$ scale is $[-0.082, +0.032]$, and the detectable effect at the
 planned power was about 0.21 (see Limitations).
@@ -534,11 +543,9 @@ $4.6\%$ of samples. Under greedy decoding, truncation rises from $0.8\%$ to $7.8
 $31.2\%$; this is what drives the interaction on the all-sample scale. The Kaplan--Meier median roughly doubles in both
 cells (8,720 vs.\ 4,444 and 8,777 vs.\ 4,878 tokens).
 \end{itemize}
-With one sample per problem, the loop share of item (vii) in \S\ref{sec:aux} is not defined for these cells.
 Both \qwen{} noise-floor rows are within $2\%$ of BF16 on both scales and get the TOST verdict \emph{no inflation}.
 Every confirmatory effect is therefore far above run-to-run variation (Table~\ref{tab:noise}).
-On \rone{}, the greedy2 row is $+6.1\%$ [$+0.6$, $+11.6$]. A change in the number of concurrent sequences alone moves
-\rone's greedy lengths by an amount comparable to its exploratory W3-self greedy effect ($+8.0\%$).
+On \rone{} the greedy2 row alone is $+6.1\%$ [$+0.6$, $+11.6$], as large as its W3-self greedy effect.
 
 \subsection{Exploratory results}
 \label{sec:resexplore}
@@ -561,10 +568,7 @@ reasoning; (iv) which exploratory observations would need a confirmatory test.}
 \section{Conclusion}
 \label{sec:conclusion}
 
-We asked whether three-bit token inflation on a single reasoning checkpoint depends on the decoding rule, the
-calibration data, or their combination, and tested each with a contrast fixed before the affected outputs were
-generated, measuring length only on problems that both the full-precision and the quantized model solve.
-The calibration data decides the outcome: WikiText calibration roughly doubles the length of solved problems
+On a single reasoning checkpoint, with contrasts fixed before the outputs were generated, the calibration data decides the outcome: WikiText calibration roughly doubles the length of solved problems
 relative to self-trace calibration, and this is claimed on both scales. A decoding effect is not detected. Greedy
 decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and repetition loops, which
 makes the interaction a weak claim. For practitioners, the calibration data is the factor to control. Three-bit GPTQ

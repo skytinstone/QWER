@@ -263,6 +263,17 @@ def _family(c, fn):
     return out
 
 
+CELL_TERMS = {"self_s": [(1, _SS, _BS)], "self_g": [(1, _SG, _BG)], "wiki_s": [(1, _WS, _BS)], "wiki_g": [(1, _WG, _BG)]}
+
+
+def cell_effects(c):
+    """2×2 그림용: 양자화 셀 4개 각각의 BF16(같은 디코딩) 대비 log 비를 공통 6셀 집합에서 (L 척도, CTIR 척도).
+    같은 집합·같은 부트스트랩 인덱스라 D, C, I 는 이 값들의 차(합)와 정확히 같다."""
+    six = [c[k] for k in _SIX]
+    return {"L": {k: contrast(six, t) for k, t in CELL_TERMS.items()},
+            "ctir": {k: contrast_ctir(six, t) for k, t in CELL_TERMS.items()}}
+
+
 def confirmatory(c):
     """확증 검정 3개(L 척도). c = dict(bf_s, bf_g, self_s, self_g, wiki_s, wiki_g) → 각 {pid: samples}.
     공통 6셀 집합(주)과 대비별 쌍 집합(D 4셀, C 3셀, I 6셀) 모두 계산한다(담당자 결정 B2: 집합 일치 규칙에 둘 다 필요.
