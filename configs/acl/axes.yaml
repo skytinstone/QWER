@@ -38,6 +38,13 @@ quant:
   # (self: 궤적 샘플링 시드 crc32(id)+1 로 새 궤적 + 창 추출 시드 1, wiki: 창 추출 시드 1). q4b samp × MATH-500 만.
   w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b]}
   w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b]}
+  # 사후 탐색(2026-12-19, 맹검 해제 후): calibration 표본 간 변동 추정용 시드 2–4. 규칙은 시드 1 과 같음(crc32(id)+시드, 창 시드).
+  w3/self_s2: {method: gptq, bits: 3, source: openr1, seed: 2, models: [q4b]}
+  w3/wiki_s2: {method: gptq, bits: 3, source: wiki, seed: 2, models: [q4b]}
+  w3/self_s3: {method: gptq, bits: 3, source: openr1, seed: 3, models: [q4b]}
+  w3/wiki_s3: {method: gptq, bits: 3, source: wiki, seed: 3, models: [q4b]}
+  w3/self_s4: {method: gptq, bits: 3, source: openr1, seed: 4, models: [q4b]}
+  w3/wiki_s4: {method: gptq, bits: 3, source: wiki, seed: 4, models: [q4b]}
 
 group: {3: 128, 4: 128}
 ptq: {damp: 0.01, mb: 4}
