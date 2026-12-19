@@ -89,7 +89,10 @@ Holm's procedure. Length is compared on problems that both the full-precision an
 three contrasts on the token ratio over all samples, which also counts failed and truncated outputs, form a second
 family, and an effect is claimed only if it exceeds a noise floor from repeated full-precision runs and holds on two
 definitions of the problem set. We also report truncation and repetition loops.
-\todo{one sentence with the outcome of each of the three confirmatory tests, from results/reports/acl\_dev1.md}
+The calibration effect is claimed on both scales: replacing self traces with WikiText roughly doubles the length
+of solved problems ($\Lm$ contrast $+0.69$ on the log scale). The decoding effect is not detected on either scale. The
+interaction is claimed on the all-sample scale only (greedy decoding adds $+0.09$ to the WikiText penalty), so it is a
+weak claim. With self-trace calibration the three-bit model is shorter than BF16 under both decoding rules.
 Exploratory cells on four further models, a temperature sweep, AIME and an answer-level risk analysis describe how far
 the pattern extends.
 \end{abstract}
@@ -159,7 +162,11 @@ truncation, a Kaplan--Meier median, repetition loops, and a noise floor from rep
 Qwen3-4B, DeepSeek-R1-0528-Qwen3-8B, a temperature sweep, AIME, and an answer-level risk
 analysis~\citep{lee2026redline} describe how far the pattern extends (\S\ref{sec:explore}).
 \end{itemize}
-\todo{one paragraph with the confirmatory outcomes once the analysis has run; no claim beyond Table~\ref{tab:confirm}}
+In the $2\times2$ design the calibration data decides the outcome (Table~\ref{tab:confirm}). WikiText calibration
+lengthens solved problems by about $70\%$ against BF16 under either decoding rule, while self-trace calibration
+shortens them by $8$--$9\%$. Under self-trace calibration the decoding rule makes no detectable difference to the length
+of solved problems. On the all-sample ratio, greedy decoding makes the WikiText penalty larger. This interaction is
+the only claim that holds on one scale but not the other.
 
 % ===========================================================================
 \section{Related Work}
@@ -330,7 +337,9 @@ at least three times without overlap (start positions at least 64 apart). This i
 generation time.
 (vii) A loop decomposition: CTIR is recomputed on samples that neither loop nor are truncated, and we report the share
 $(\mathrm{CTIR}_{\mathrm{all}}-\mathrm{CTIR}_{\mathrm{clean}})/\mathrm{CTIR}_{\mathrm{all}}$ when
-$\mathrm{CTIR}_{\mathrm{all}}>0$. $\Lm$ uses correct samples only and is not decomposed.
+$\mathrm{CTIR}_{\mathrm{all}}>0$. Both ratios are taken over problems with a clean sample in both conditions. With one
+sample per problem, both ratios therefore cover the same samples and the share is zero by construction. It is reported
+only for cells with several samples per problem (AIME under sampling). $\Lm$ uses correct samples only and is not decomposed.
 (viii) Accuracy difference, with a paired problem bootstrap.
 Each table carries the noise-floor rows of the same model and benchmark.
 
@@ -480,46 +489,60 @@ per-contrast sets.}
 \label{tab:confirm}
 \end{table*}
 
-\todo{size of the common six-cell set; for each of D, C, I: estimate, interval, Holm decision; whether the two set
-definitions agree; the same on the CTIR scale; the outcome of the decision rule per contrast (accepted, not
-significant, below the noise floor, inconsistent) and the resulting reading, from the judgement section of
-results/reports/acl\_dev1.md; the (self, greedy) cell compared with the setting of \citet{lian2026quantizationinflates}}
+\paragraph{Length of solved problems.} 347 of the 500 problems are solved in all six cells. On this set the
+calibration contrast is $C=+0.692$ [$+0.613$, $+0.772$] ($p=0.0002$, rejected under Holm). In ratio terms, WikiText
+calibration makes solved problems about twice as long as self-trace calibration ($+100\%$ [$+85$, $+116$]) under
+sampling. The decoding contrast is $D=-0.026$ [$-0.082$, $+0.032$] ($p=0.36$) and the interaction is $I=+0.005$
+[$-0.047$, $+0.057$] ($p=0.84$); neither is rejected. On the per-contrast sets ($n=466$ for $D$, 391 for $C$, 347 for
+$I$) the estimates are $-0.004$, $+0.659$ and $+0.005$, with the same Holm decisions.
+
+\paragraph{All-sample scale.} All 500 problems enter the second family. $C=+0.554$ [$+0.490$, $+0.621$]
+($p=0.0002$) and $I=+0.085$ [$+0.025$, $+0.146$] ($p=0.008$) are rejected under Holm, and $D=-0.021$ [$-0.074$,
+$+0.032$] ($p=0.43$) is not. The per-contrast sets give the same estimates and decisions, since every problem has a
+positive mean length in every cell.
+
+\paragraph{Decision rule.} The noise floors on \qwen{} MATH-500 are 0.015 ($\Lm$, sampling) and 0.002 ($\Lm$, greedy),
+and 0.016 for both decoding rules on the all-sample scale (Table~\ref{tab:noise} in Appendix~\ref{app:more}). $C$ exceeds its floor on both scales
+with the same sign, so it is a \emph{strong} claim. $I$ exceeds its floor on the all-sample scale only, so it is a
+\emph{weak} claim on that scale: greedy decoding makes the WikiText penalty larger by about $9\%$ in all-sample length
+($\exp(0.085)-1$). The length of solved problems shows no such interaction. $D$ is not significant on either scale.
+By the rule of \S\ref{sec:confirm}, the effect is \emph{calibration-driven}. We do not read the non-rejected $D$ as the
+absence of a decoding effect; its interval on the $\Lm$ scale is $[-0.082, +0.032]$, and the detectable effect at the
+planned power was about 0.21 (see Limitations).
+
+\paragraph{The setting close to \citet{lian2026quantizationinflates}.} In our (self, greedy) cell the three-bit model is
+\emph{shorter} than BF16: $\exp(\Lm)-1=-9.3\%$ [$-13.1$, $-5.3$], and the all-sample ratio is $-9.4\%$ [$-13.4$,
+$-5.2$] (Table~\ref{tab:metrics}, Appendix~\ref{app:more}). \citet{lian2026quantizationinflates} report $+48.7\%$ averaged over benchmarks in a
+similar setting. Our cell is on MATH-500 only, with our own self traces and calibration windows, so the two numbers do
+not test the same thing. The cell does show that self-trace calibration and greedy decoding together are not enough
+to produce inflation on this checkpoint and benchmark.
 
 \subsection{Length, truncation and loops}
 \label{sec:reslength}
 
-\begin{table*}[t]
-\centering\small
-\restable{dev1_metrics.tex}{per cell: $\exp(L)-1$ with 95\% CI, CTIR, truncation difference, loop rate, accuracy difference and TOST verdict}
-\caption{All quantized cells against their BF16 reference. $\exp(\Lm)-1$ in percent with a 95\% paired bootstrap
-interval; CTIR is the all-sample ratio (\S\ref{sec:aux}); truncation and accuracy differences in percentage points;
-verdicts by the rule of \S\ref{sec:metric}. Only the six confirmatory cells enter Table~\ref{tab:confirm}; all other rows
-are exploratory.}
-\label{tab:metrics}
-\end{table*}
 
-\begin{table*}[t]
-\centering\small
-\restable{dev1_noise.tex}{noise floor: BF16 rep2 (samp2, greedy2) against BF16, same columns as the metrics table}
-\caption{Noise floor: a repeated BF16 run (samp2: new seeds; greedy2: 16 instead of 256 concurrent sequences) against the original
-BF16 run, with the same columns as Table~\ref{tab:metrics}. A quantized effect of the size shown here is not
-distinguishable from run-to-run variation.}
-\label{tab:noise}
-\end{table*}
 
-\todo{CTIR next to $L$ for the confirmatory cells; truncation, Kaplan--Meier median and loop rate; share of the CTIR
-increase due to loops and truncation; comparison with the noise floor rows}
+In the confirmatory cells, $\Lm$ and CTIR agree in direction and in size (Table~\ref{tab:metrics}).
+\begin{itemize}
+\item \textbf{W3-self.} The model is shorter than BF16 under sampling ($\exp(\Lm)-1=-8.2\%$ [$-12.0$, $-4.1$]; CTIR
+$-7.5\%$) and under greedy decoding ($-9.3\%$; CTIR $-9.4\%$). Truncation stays within one percentage point of BF16.
+Accuracy drops by 1.4 and 1.8 points. The TOST verdict under sampling is \emph{inconclusive}: the interval lies below
+zero but extends past the $-10\%$ margin. This is a shortening, not a finding of equivalence.
+\item \textbf{W3-wiki.} Solved problems are $70.9\%$ ($+59.6$, $+83.6$) longer under sampling and $69.5\%$ longer under
+greedy decoding. Accuracy drops by 19.4 and 21.4 points. Under sampling, truncation does not change and loops reach
+$4.6\%$ of samples. Under greedy decoding, truncation rises from $0.8\%$ to $7.8\%$ and loops from $0.4\%$ to
+$31.2\%$; this is what drives the interaction on the all-sample scale. The Kaplan--Meier median roughly doubles in both
+cells (8,720 vs.\ 4,444 and 8,777 vs.\ 4,878 tokens).
+\end{itemize}
+With one sample per problem, the loop share of item (vii) in \S\ref{sec:aux} is not defined for these cells.
+Both \qwen{} noise-floor rows are within $2\%$ of BF16 on both scales and get the TOST verdict \emph{no inflation}.
+Every confirmatory effect is therefore far above run-to-run variation (Table~\ref{tab:noise}).
+On \rone{}, the greedy2 row is $+6.1\%$ [$+0.6$, $+11.6$]. A change in the number of concurrent sequences alone moves
+\rone's greedy lengths by an amount comparable to its exploratory W3-self greedy effect ($+8.0\%$).
 
 \subsection{Exploratory results}
 \label{sec:resexplore}
 
-\begin{figure*}[t]
-\centering
-\resfig{acl_figC_temp.pdf}{\qwen{} W3-self on MATH-500: $\exp(L)-1$ and CTIR with 95\% CIs, and loop rate, at temperatures 0.3, 0.6 and 1.0}
-\caption{Exploratory temperature sweep, \qwen{} W3-self on MATH-500, each temperature against BF16 at the same
-temperature. Left: $\exp(\Lm)-1$ and CTIR with 95\% intervals. Right: loop rate of the W3-self outputs.}
-\label{fig:temp}
-\end{figure*}
 
 \todo{temperature sweep (Figure~\ref{fig:temp}); calibration replicates against W3-self and W3-wiki; greedy2 text agreement; heterogeneity across \rone, \qwenh, R1-1.5B and R1-8B; AIME cells of
 \qwen{} and \rone{} (the two earlier \qwen{} BF16 AIME cells have no loop metrics); correct-intermediate-answer rate
@@ -541,7 +564,12 @@ reasoning; (iv) which exploratory observations would need a confirmatory test.}
 We asked whether three-bit token inflation on a single reasoning checkpoint depends on the decoding rule, the
 calibration data, or their combination, and tested each with a contrast fixed before the affected outputs were
 generated, measuring length only on problems that both the full-precision and the quantized model solve.
-\todo{one sentence per confirmatory test with its outcome; the main practical recommendation}
+The calibration data decides the outcome: WikiText calibration roughly doubles the length of solved problems
+relative to self-trace calibration, and this is claimed on both scales. A decoding effect is not detected. Greedy
+decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and repetition loops, which
+makes the interaction a weak claim. For practitioners, the calibration data is the factor to control. Three-bit GPTQ
+of this checkpoint calibrated on its own reasoning traces did not inflate on MATH-500 under either decoding rule.
+Generic text calibration did, by a large margin.
 
 % ===========================================================================
 \section*{Limitations}
@@ -663,6 +691,34 @@ the run stops if they differ.
 
 \section{Additional Exploratory Results}
 \label{app:more}
+
+\begin{table*}[t]
+\centering\small
+\restable{dev1_metrics.tex}{per cell: $\exp(L)-1$ with 95\% CI, CTIR, truncation difference, loop rate, accuracy difference and TOST verdict}
+\caption{All quantized cells against their BF16 reference. $\exp(\Lm)-1$ in percent with a 95\% paired bootstrap
+interval; CTIR is the all-sample ratio (\S\ref{sec:aux}); truncation and accuracy differences in percentage points;
+verdicts by the rule of \S\ref{sec:metric}. Only the six confirmatory cells enter Table~\ref{tab:confirm}; all other rows
+are exploratory.}
+\label{tab:metrics}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\restable{dev1_noise.tex}{noise floor: BF16 rep2 (samp2, greedy2) against BF16, same columns as the metrics table}
+\caption{Noise floor: a repeated BF16 run (samp2: new seeds; greedy2: 16 instead of 256 concurrent sequences) against the original
+BF16 run, with the same columns as Table~\ref{tab:metrics}. A quantized effect of the size shown here is not
+distinguishable from run-to-run variation.}
+\label{tab:noise}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\resfig{acl_figC_temp.pdf}{\qwen{} W3-self on MATH-500: $\exp(L)-1$ and CTIR with 95\% CIs, and loop rate, at temperatures 0.3, 0.6 and 1.0}
+\caption{Exploratory temperature sweep, \qwen{} W3-self on MATH-500, each temperature against BF16 at the same
+temperature. Left: $\exp(\Lm)-1$ and CTIR with 95\% intervals. Right: loop rate of the W3-self outputs.}
+\label{fig:temp}
+\end{figure*}
+
 
 \begin{table*}[h]
 \centering\small

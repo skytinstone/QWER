@@ -453,3 +453,11 @@ def test_gptq_records_fallback(monkeypatch):
     info = {}
     q1 = quant.gptq(W, H, 3, 128, info=info)
     assert info["damp"] == 0.01 and (q1 - q0).abs().max() < 1e-3 * W.abs().max()
+
+
+def test_loop_share_undefined_for_one_sample_cells():
+    # 문제당 샘플 1개: 루프가 난 문제는 keep 에서 빠져 all == clean → 몫이 구조적으로 0. 이제 None.
+    cond = {f"p{i}": [_s(1000 if i < 3 else 150, loop=int(i < 3))] for i in range(10)}
+    base = {f"p{i}": [_s(100, loop=0)] for i in range(10)}
+    d = S.loop_decomposition(cond, base)
+    assert d["all"]["ctir"] == pytest.approx(d["clean"]["ctir"]) and d["share"] is None
