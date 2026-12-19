@@ -1,6 +1,6 @@
 # ACL 진단 보고서 / Diagnostic report — all
 
-생성 / generated: 2026-12-20 02:28 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
+생성 / generated: 2026-12-20 08:44 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
 
 > **주의 / Warning**: `--allow-incomplete` — 미완료 셀도 계산했다. 판정은 확정이 아니다. Incomplete cells were included; verdicts are not final.
 
@@ -53,10 +53,10 @@
 | `q4b__w3__self__samp__aime` | 240/240 | 62.5% | 19348 | 10.0% | 30957 | -0.068 [-0.145, -0.000] | -6.6% [-13.5%, -0.0%] | 44 | 판정 불가 / inconclusive | -14.2pt [-22.1, -7.1] | 0.4% / 1.1% | 53.3% |
 | `q4b__w3__self__greedy__aime` | 60/60 | 65.0% | 20296 | 8.3% | 31225 | +0.102 [+0.002, +0.189] | +10.8% [+0.2%, +20.8%] | 38 | 증가 있음 / inflation | -13.3pt [-23.3, -3.3] | 0.0% / 0.0% | 57.1% |
 | `q4b__w3__wiki__samp__aime` | 240/240 | 12.1% | 20627 | 3.3% | 170704 | +0.206 [-0.150, +0.559] | +22.9% [-14.0%, +74.8%] | 11 | 판정 불가 / inconclusive | -64.6pt [-74.6, -54.2] | 0.4% / 0.5% | 22.7% |
-| `q4b__w3__wiki__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
-| `q4b__w4__self__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
-| `q4b__w4__self__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
-| `q4b__w3__cl__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
+| `q4b__w3__wiki__greedy__aime` | 60/60 | 10.0% | 22933 | 25.0% | 229326 | +0.533 [+0.218, +0.880] | +70.4% [+24.4%, +141.2%] | 6 | 증가 있음 / inflation | -68.3pt [-80.0, -56.7] | 0.0% / 0.0% | 22.2% |
+| `q4b__w4__self__samp__aime` | 240/240 | 74.6% | 20690 | 18.3% | 27741 | +0.001 [-0.042, +0.041] | +0.1% [-4.1%, +4.2%] | 49 | 증가 없음 / no inflation | -2.1pt [-6.7, +2.5] | 1.2% / 4.9% | 73.8% |
+| `q4b__w4__self__greedy__aime` | 60/60 | 78.3% | 19928 | 13.3% | 25440 | +0.038 [-0.038, +0.111] | +3.9% [-3.7%, +11.7%] | 43 | 판정 불가 / inconclusive | +0.0pt [-8.3, +10.0] | 0.0% / 0.0% | 92.3% |
+| `q4b__w3__cl__samp__aime` | 240/240 | 64.2% | 21659 | 14.2% | 33754 | +0.085 [+0.033, +0.138] | +8.9% [+3.4%, +14.8%] | 47 | 판정 불가 / inconclusive | -12.5pt [-19.6, -6.2] | 0.0% / 0.0% | 55.8% |
 
 ## 이전 가설 (탐색적) / Original hypotheses (exploratory since Deviation 1)
 
