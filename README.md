@@ -9,6 +9,7 @@
 사전 등록 [`docs/preregistration_acl.md`](docs/preregistration_acl.md), 가정 [`docs/acl_assumptions.md`](docs/acl_assumptions.md),
 셀 [`configs/acl/plan.yaml`](configs/acl/plan.yaml), 실행 절차 [`runpod/README_runpod.md`](runpod/README_runpod.md),
 코드 `qwer/acl/`, `scripts/run_acl.py`, `analysis/acl_*.py`, CPU 시험 `python -m pytest -q tests/acl`.
+구조(파이프라인, 코드 지도, 저장 위치): [`docs/architecture.md`](docs/architecture.md).
 
 ## 현재 상태 (2026-11-15)
 
