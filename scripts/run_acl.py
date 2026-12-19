@@ -11,6 +11,9 @@
     python scripts/run_acl.py pretext <model>               # 텍스트 미저장·미완료 셀을 results/acl/_pre_text/ 로 (launch.sh 가 시작 때 호출)
     python scripts/run_acl.py smoke <model> [--force]       # 새 모델 GPU 스모크(MATH-500 10문제, 형식 오류율 ≤5%), 실패 시 종료 코드 4
     python scripts/run_acl.py vllm-info                     # vLLM 결정성(batch-invariant) 옵션 확인
+    python scripts/run_acl.py probe-list                    # 사후 예측 분석(M) 대상 prefix (MATH-500 samp 완료, 미측정)
+    python scripts/run_acl.py probe <prefix> [--cleanup]    # 설정 하나 측정 → results/acl/probe/<prefix>.json (--cleanup: 새로 만든 모델은 측정 후 삭제)
+    python scripts/run_acl.py textfeat [model ...]          # 사후 텍스트 분석(T): 생성 텍스트 → results/acl/textstats/
 
 환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9),
           ACL_TEXTS($ACL_WORK/texts), ACL_BATCH_INVARIANT(0; 1 이면 greedy 에서 켬), ACL_CUT_LEVEL(0; plan.yaml cut_order 앞 n 묶음 제외),
@@ -25,6 +28,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qwer.acl import calib, evaluate, quantize, store  # noqa: E402
 from qwer.acl.cells import parse  # noqa: E402
+
+
+def probe_targets():
+    """MATH-500 samp 결과가 다 찬(500) 양자화 설정 중 아직 측정하지 않은 prefix."""
+    from qwer.acl import probe
+
+    out = []
+    for f in sorted(store.results_dir().glob("*/*__samp__math500.jsonl")):
+        cell = parse(f.stem)
+        if cell.is_bf16 or probe.out_path(cell.prefix).exists():
+            continue
+        if len({r["problem_id"] for r in store.read(f)}) >= 500:
+            out.append(cell.prefix)
+    return out
+
+
+def run_probe(prefix, cleanup=False):
+    import shutil
+
+    from qwer.acl import probe
+
+    if probe.out_path(prefix).exists():
+        print(f"[probe] 이미 있음: {probe.out_path(prefix)}")
+        return 0
+    cell = parse(f"{prefix}__samp__math500")
+    existed = quantize.is_done(cell)
+    with store.Lock(f"quant__{cell.prefix}"):
+        path = quantize.ensure(cell)
+    saved = json.loads((Path(path) / "QUANT_DONE").read_text())
+    extra = {"requantized": not existed, **(probe.record_check(prefix, saved) if not existed else {})}
+    with store.Lock(f"probe__{cell.prefix}"):
+        probe.run(prefix, path, extra=extra)
+    if cleanup and not existed:
+        shutil.rmtree(path, ignore_errors=True)
+        print(f"[probe] 다시 만든 모델 삭제: {path}")
+    return 0
 
 
 def main(argv=None):
@@ -54,6 +93,12 @@ def main(argv=None):
     sm = sub.add_parser("smoke")
     sm.add_argument("model")
     sm.add_argument("--force", action="store_true")
+    sub.add_parser("probe-list")
+    pr = sub.add_parser("probe")
+    pr.add_argument("prefix")
+    pr.add_argument("--cleanup", action="store_true")
+    tf = sub.add_parser("textfeat")
+    tf.add_argument("models", nargs="*")
     st = sub.add_parser("status")
     st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
@@ -97,6 +142,17 @@ def main(argv=None):
         return 0
     if a.cmd == "smoke":
         return 0 if evaluate.smoke(a.model, force=a.force) else 4   # 4 = 형식 오류율 초과 (launch 가 그 모델을 뺀다)
+    if a.cmd == "probe-list":
+        for pfx in probe_targets():
+            print(pfx)
+        return 0
+    if a.cmd == "probe":
+        return run_probe(a.prefix, a.cleanup)
+    if a.cmd == "textfeat":
+        from qwer.acl import textfeat
+
+        print(f"[textfeat] {textfeat.run(a.models or None)} 셀 처리")
+        return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))
         return 0
