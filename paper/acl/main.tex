@@ -498,12 +498,17 @@ and W3-self and W4-self show no inflation. \rone{} greedy effects are not interp
 is $+6.1\%$. R1-1.5B with NuminaMath calibration shows why both scales are needed: solved problems change little
 ($+7.1\%$, inconclusive), but the all-sample ratio rises by $40.8\%$, with 6.2 points more truncation and 9.2 points more
 loops, and accuracy falls by 14 points. R1-8B is the exception: W3-self inflates by $45.1\%$ [$+38.7$, $+52.0$] under
-sampling, and truncation at the 32k budget rises from $8.8\%$ to $17.8\%$. \todo{R1-8B greedy pair}
+sampling and $54.3\%$ [$+46.9$, $+62.5$] under greedy decoding; truncation at 32k doubles (to $17.8\%$ and
+$19.0\%$).
 
 \paragraph{Earlier hypotheses and answer-level risk.} The \rone{} collapse rule is not triggered (AIME accuracy
-$37.9\%$ against $45.4\%$). H0 is not supported: \rone{} W3-self under sampling on AIME is $-2.8\%$ [$-14.4$, $+11.6$].
-H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]); \todo{H1 and H2 on
-\qwen{} AIME} (Table~\ref{tab:hyp}). A correct candidate answer followed by a wrong final answer is rare, at most
+$37.9\%$ against $45.4\%$). H0 is not supported: under W3-self and sampling on AIME neither model inflates (\rone{} $-2.8\%$ [$-14.4$, $+11.6$],
+\qwen{} $-6.6\%$ [$-13.5$, $-0.0$]; difference $+0.04$ [$-0.11$, $+0.19$]).
+H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]); \todo{H1 on \qwen{}
+AIME}. H2 (greedy inflates more than sampling under W3-self) holds on \qwen{} ($\Delta\Lm=+0.17$ [$+0.09$, $+0.24$],
+38 problems) but not on \rone{} ($+0.05$ [$-0.30$,
+$+0.36$]) (Table~\ref{tab:hyp}). On AIME, \qwen{} W3-self loses 14 points of accuracy under sampling ($76.7\%$ to
+$62.5\%$), against 1.4 on MATH-500. A correct candidate answer followed by a wrong final answer is rare, at most
 $2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}; greedy2 text
 agreement} Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self
 pass the $\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); \qwenh{} W3-self passes
@@ -525,7 +530,7 @@ calibration sample count and software differ from ours. \todo{update with calibr
 chosen at serving time. On this checkpoint the first matters far more: we detect no decoding effect on the length of
 solved problems, and greedy decoding adds loops and truncation only to a model already damaged by generic calibration.
 Self traces are the safer choice, but not a guarantee: one calibration draw was $13\%$ longer than BF16, and R1-8B was
-$45\%$ longer. Length should therefore be checked on the quantized model, over more than one calibration draw.
+$45\%$ longer, and on AIME \qwen{} W3-self lost 14 points of accuracy. Length and accuracy should therefore be checked on the quantized model, over more than one calibration draw.
 
 \paragraph{Longer reasoning or failure?} The two scales separate the two. In \qwen{} W3-wiki under sampling, solved
 problems are $71\%$ longer with no change in truncation, so the model reasons longer before a correct answer; under
@@ -534,8 +539,9 @@ problems change little, while loops and truncation raise all-sample length by $4
 CTIR mixes the two cases, and solved-problem length alone hides the failures.
 
 \paragraph{What needs a confirmatory test.} Three observations are exploratory: the variation between calibration
-draws, whether self-trace calibration is safe beyond this checkpoint, and the interaction on a second benchmark
-\todo{AIME}. A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
+draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark: on AIME,
+greedy decoding lengthened the solved problems of \qwen{} W3-self ($\Delta\Lm=+0.17$), although no decoding effect was
+detected on MATH-500. \todo{interaction on AIME, after the W3-wiki AIME cells} A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
 
 % ===========================================================================
 \section{Conclusion}
@@ -546,7 +552,7 @@ relative to self traces, on both scales. A decoding effect is not detected. Gree
 decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and loops (a weak claim). For
 practitioners, the calibration data is the factor to control. With self traces the change was small and its sign
 depended on the calibration draw ($-8\%$, $+13\%$), far below WikiText ($+71\%$, $+87\%$); on R1-8B self traces
-inflated ($+45\%$, exploratory).
+inflated ($+45\%$) and on AIME cost 14 points of accuracy (exploratory).
 
 % ===========================================================================
 \section*{Limitations}
