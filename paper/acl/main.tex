@@ -541,7 +541,7 @@ zero but extends past the $-10\%$ margin. This is a shortening, not a finding of
 greedy decoding. Accuracy drops by 19.4 and 21.4 points. Under sampling, truncation does not change and loops reach
 $4.6\%$ of samples. Under greedy decoding, truncation rises from $0.8\%$ to $7.8\%$ and loops from $0.4\%$ to
 $31.2\%$; this is what drives the interaction on the all-sample scale. The Kaplan--Meier median roughly doubles in both
-cells (8,720 vs.\ 4,444 and 8,777 vs.\ 4,878 tokens).
+cells (8,720 vs.\ 4,444 and 8,777 vs.\ 4,878 tokens; Figures~\ref{fig:km} and~\ref{fig:outcomes}).
 \end{itemize}
 Both \qwen{} noise-floor rows are within $2\%$ of BF16 on both scales and get the TOST verdict \emph{no inflation}.
 Every confirmatory effect is therefore far above run-to-run variation (Table~\ref{tab:noise}).
@@ -695,6 +695,25 @@ the run stops if they differ.
 
 \section{Additional Exploratory Results}
 \label{app:more}
+
+\begin{figure*}[t]
+\centering
+\resfig{acl_figE_km.pdf}{Kaplan-Meier curves of output length for the six confirmatory cells}
+\caption{Kaplan--Meier curves of output length for the six confirmatory cells (\qwen, MATH-500): the share of samples
+still generating after a given number of tokens. Truncated samples are censored at the 32,768-token budget; ticks mark
+the median. W3-wiki shifts the whole curve to the right under both decoding rules, and under greedy decoding about
+8\% of its samples reach the budget.}
+\label{fig:km}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\resfig{acl_figF_outcomes.pdf}{share of truncated and looping samples per confirmatory cell}
+\caption{Share of samples that are truncated (any loop status) or loop without being truncated (\S\ref{sec:aux}), for
+the six confirmatory cells; the remaining samples end normally. The W3-wiki greedy cell accounts for the interaction on
+the all-sample scale.}
+\label{fig:outcomes}
+\end{figure}
 
 \begin{table*}[t]
 \centering\small

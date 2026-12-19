@@ -336,6 +336,37 @@ def paired_rate_diff(cond, base, key, seed=SEED, b=B):
     return {"diff": float(d.mean()), "lo": lo, "hi": hi, "n": len(probs)}
 
 
+def km_curve(samples_by_problem):
+    """Kaplan-Meier 생존 곡선 S(t) = P(길이 > t). 잘린 샘플은 그 길이에서 censored. 반환 (시각 리스트, S 리스트), 계단 시작은 (0, 1)."""
+    s = [x for v in samples_by_problem.values() for x in v]
+    ts, ss = [0], [1.0]
+    if not s:
+        return ts, ss
+    by_t = {}
+    for x in s:
+        by_t.setdefault(x["n_gen_tokens"], [0, 0])[1 if x["truncated"] else 0] += 1
+    surv, n_risk = 1.0, len(s)
+    for t in sorted(by_t):
+        d, c = by_t[t]
+        if d:
+            surv *= 1 - d / n_risk
+            ts.append(t)
+            ss.append(surv)
+        n_risk -= d + c
+    return ts, ss
+
+
+def outcome_shares(samples_by_problem):
+    """샘플 비율: 잘림(루프 여부 무관), 루프지만 잘리지 않음, 그 밖(정상 종료). loop 기록이 없으면 None."""
+    s = [x for v in samples_by_problem.values() for x in v]
+    if not s or any("loop" not in x for x in s):
+        return None
+    n = len(s)
+    tr = sum(bool(x["truncated"]) for x in s)
+    lp = sum(bool(x["loop"]) and not x["truncated"] for x in s)
+    return {"truncated": tr / n, "loop_only": lp / n, "clean": (n - tr - lp) / n, "n": n}
+
+
 def km_median(samples_by_problem):
     """Kaplan-Meier 중앙값: 잘린 샘플(truncated)을 그 길이에서 censored 로. S(t) ≤ 0.5 가 되는 가장 작은 사건 시각.
     도달하지 않으면 None (보고서에는 '≥ 상한')."""

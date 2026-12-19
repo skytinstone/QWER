@@ -461,3 +461,12 @@ def test_loop_share_undefined_for_one_sample_cells():
     base = {f"p{i}": [_s(100, loop=0)] for i in range(10)}
     d = S.loop_decomposition(cond, base)
     assert d["all"]["ctir"] == pytest.approx(d["clean"]["ctir"]) and d["share"] is None
+
+
+def test_km_curve_and_outcome_shares():
+    d = {"a": [_s(10, loop=0), _s(20, trunc=True, loop=1, idx=1)], "b": [_s(30, loop=1), _s(40, loop=0, idx=1)]}
+    ts, ss = S.km_curve(d)
+    assert ts == [0, 10, 30, 40] and ss[1] == pytest.approx(0.75) and ss[2] == pytest.approx(0.375) and ss[3] == 0
+    o = S.outcome_shares(d)
+    assert (o["truncated"], o["loop_only"], o["clean"]) == (0.25, 0.25, 0.5)
+    assert S.outcome_shares({"a": [_s(10)]}) is None

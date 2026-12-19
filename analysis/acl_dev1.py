@@ -83,6 +83,7 @@ def analyse(loaded, allow, texts=True):
         res["confirm"] = S.confirmatory(cd)
         res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 핵심 2차(B1): 같은 대비를 CTIR(전체 샘플) 척도로
         res["cells2x2"] = S.cell_effects(cd)              # 2×2 상호작용 그림용(공통 6셀 집합)
+        res["confirm_data"] = cd                          # KM·결과 비율 그림용(보고서에는 쓰지 않음)
     for cid, d in loaded.items():
         c = d["cell"]
         ref = reference(c)
@@ -413,6 +414,83 @@ def fig_interaction(res, path):
     return path
 
 
+COND = {"bf": ("BF16", "#8c8c8c", (0, (3, 2))), "self": ("W3-self", "#00b894", "-"), "wiki": ("W3-wiki", "#6a4ce2", "-")}
+DEC_TITLE = {"g": "greedy", "s": "sampling, $T=0.6$"}
+
+
+def _plt_paper():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
+    return plt
+
+
+def fig_km(res, path, budget=32768):
+    """확증 6셀의 Kaplan-Meier 곡선 (잘림 = budget 에서 censored). 패널 = 디코딩, 선 = BF16 / W3-self / W3-wiki."""
+    cd = res.get("confirm_data")
+    if not cd:
+        return None
+    plt = _plt_paper()
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.2), sharey=True)
+    for ax, dec in zip(axs, ("g", "s")):
+        for cond, (lab, col, ls) in COND.items():
+            ts, ss = S.km_curve(cd[f"{cond}_{dec}"])
+            ts, ss = ts + [budget], ss + [ss[-1]]
+            ax.step([t / 1000 for t in ts], ss, where="post", color=col, ls=ls, lw=1.5, label=lab)
+            med = S.km_median(cd[f"{cond}_{dec}"])
+            if med is not None:
+                ax.plot([med / 1000], [0.5], marker="|", ms=6, color=col)
+        ax.axhline(0.5, color="#dddddd", lw=0.8, zorder=0)
+        ax.set_xlim(0, budget / 1000)
+        ax.set_ylim(0, 1.02)
+        ax.set_title(DEC_TITLE[dec], fontsize=7.5)
+        ax.set_xlabel("generated tokens (thousands)", color=TEXT2)
+    axs[0].set_ylabel("share still generating", color=TEXT2)
+    h, lab = axs[0].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, fontsize=6.5, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(pad=0.3, w_pad=1.0, rect=(0, 0, 1, 0.9))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def fig_outcomes(res, path):
+    """확증 6셀의 샘플 비율: 잘림, 루프(잘리지 않음). 나머지는 정상 종료. 수평 누적 막대, 값 라벨."""
+    cd = res.get("confirm_data")
+    if not cd:
+        return None
+    rows = [(f"{COND[c][0]}, {DEC_TITLE[d].split(',')[0]}", S.outcome_shares(cd[f"{c}_{d}"]))
+            for d in ("g", "s") for c in ("bf", "self", "wiki")]
+    if any(r is None for _, r in rows):
+        return None
+    plt = _plt_paper()
+    fig, ax = plt.subplots(figsize=(3.3, 2.0))
+    parts = (("truncated", "truncated", "#f47230"), ("loop_only", "loop, not truncated", "#6a4ce2"))
+    ys = list(range(len(rows)))[::-1]
+    for y, (name, r) in zip(ys, rows):
+        left = 0.0
+        for key, lab, col in parts:
+            w = 100 * r[key]
+            ax.barh(y, w, left=left, color=col, height=0.62, edgecolor="white", linewidth=1,
+                    label=lab if y == ys[0] else None)
+            left += w
+        ax.text(left + 0.6, y, f"{left:.1f}%", va="center", fontsize=6, color="#191919")
+    ax.set_yticks(ys, [n for n, _ in rows])
+    ax.set_xlabel("share of samples (%)", color=TEXT2)
+    ax.set_xlim(0, max(100 * (r["truncated"] + r["loop_only"]) for _, r in rows) * 1.2 + 1)
+    ax.legend(frameon=False, fontsize=6.3, loc="lower right")
+    fig.tight_layout(pad=0.3)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+    return path
+
+
 def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     out_root = Path(out_root or ROOT / "results")
     loaded = load_cells(results_root, all_cells())
@@ -421,6 +499,8 @@ def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     write_tex(res, out_root / "tables")
     fig_temp(res, out_root / "figures" / "acl_figC_temp.pdf")
     fig_interaction(res, out_root / "figures" / "acl_figD_interaction.pdf")
+    fig_km(res, out_root / "figures" / "acl_figE_km.pdf")
+    fig_outcomes(res, out_root / "figures" / "acl_figF_outcomes.pdf")
     return res
 
 
