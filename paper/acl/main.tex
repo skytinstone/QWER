@@ -94,7 +94,8 @@ definitions of the problem set. We also report truncation and repetition loops.
 The calibration effect is claimed on both scales: replacing self traces with WikiText roughly doubles the length
 of solved problems ($\Lm$ contrast $+0.69$ on the log scale). The decoding effect is not detected on either scale. The
 interaction is claimed on the all-sample scale only (greedy decoding adds $+0.09$ to the WikiText penalty), so it is a
-weak claim. With self-trace calibration the three-bit model is shorter than BF16 under both decoding rules.
+weak claim. With self-trace calibration the change in length was small and its sign depended on the calibration
+draw ($-8\%$ and $+13\%$ for two draws under sampling), while WikiText calibration added $71\%$ and $87\%$.
 Exploratory cells on four further models, a temperature sweep, AIME and an answer-level risk analysis describe how far
 the pattern extends.
 \end{abstract}
@@ -526,8 +527,8 @@ planned power was about 0.21 (see Limitations).
 \emph{shorter} than BF16: $\exp(\Lm)-1=-9.3\%$ [$-13.1$, $-5.3$], and the all-sample ratio is $-9.4\%$ [$-13.4$,
 $-5.2$] (Table~\ref{tab:metrics}, Appendix~\ref{app:more}). \citet{lian2026quantizationinflates} report $+48.7\%$ averaged over benchmarks in a
 similar setting. Our cell is on MATH-500 only, with our own self traces and calibration windows, so the two numbers do
-not test the same thing. The cell does show that self-trace calibration and greedy decoding together are not enough
-to produce inflation on this checkpoint and benchmark.
+not test the same thing. For this calibration draw, self-trace calibration and greedy decoding together did not produce inflation on this
+checkpoint and benchmark; a second draw under sampling was $13\%$ longer than BF16 (Appendix~\ref{app:more}).
 
 \subsection{Length, truncation and loops}
 \label{sec:reslength}
@@ -573,10 +574,10 @@ reasoning; (iv) which exploratory observations would need a confirmatory test.}
 
 On a single reasoning checkpoint, with contrasts fixed before the outputs were generated, the calibration data decides the outcome: WikiText calibration roughly doubles the length of solved problems
 relative to self-trace calibration, and this is claimed on both scales. A decoding effect is not detected. Greedy
-decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and repetition loops, which
-makes the interaction a weak claim. For practitioners, the calibration data is the factor to control. Three-bit GPTQ
-of this checkpoint calibrated on its own reasoning traces did not inflate on MATH-500 under either decoding rule.
-Generic text calibration did, by a large margin.
+decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and loops (a weak claim). For
+practitioners, the calibration data is the factor to control. With self traces the change on MATH-500 was small and
+its sign depended on the calibration draw ($-8\%$, $+13\%$), far below WikiText ($+71\%$, $+87\%$); on R1-8B self
+traces also inflated ($+45\%$, exploratory).
 
 % ===========================================================================
 \section*{Limitations}
@@ -601,6 +602,11 @@ the reasons given in \S\ref{sec:prereg}. Both deviations were committed before a
 motivated by published reports, \pilot{} and a review of the implementation, not by outputs of this study; two completed
 BF16 AIME cells were not analysed. Readers should still weigh the confirmatory
 tests as those of a revised plan.
+
+\paragraph{One calibration draw.} Each confirmatory cell uses one draw of calibration windows, and the noise floor
+repeats decoding only, so the confidence intervals do not include variation between calibration draws. Two draws of
+W3-self differed by about 0.20 on the log scale; this is well below $C$ but larger than $I$, which we therefore claim
+for one draw only.
 
 \paragraph{Close settings, not replications.} The (self, greedy) cell is a setting close to that of
 \citet{lian2026quantizationinflates}, not a replication: their number and length of calibration samples are not
