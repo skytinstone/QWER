@@ -263,6 +263,17 @@ def _family(c, fn):
     return out
 
 
+CELL_TERMS = {"self_s": [(1, _SS, _BS)], "self_g": [(1, _SG, _BG)], "wiki_s": [(1, _WS, _BS)], "wiki_g": [(1, _WG, _BG)]}
+
+
+def cell_effects(c):
+    """2×2 그림용: 양자화 셀 4개 각각의 BF16(같은 디코딩) 대비 log 비를 공통 6셀 집합에서 (L 척도, CTIR 척도).
+    같은 집합·같은 부트스트랩 인덱스라 D, C, I 는 이 값들의 차(합)와 정확히 같다."""
+    six = [c[k] for k in _SIX]
+    return {"L": {k: contrast(six, t) for k, t in CELL_TERMS.items()},
+            "ctir": {k: contrast_ctir(six, t) for k, t in CELL_TERMS.items()}}
+
+
 def confirmatory(c):
     """확증 검정 3개(L 척도). c = dict(bf_s, bf_g, self_s, self_g, wiki_s, wiki_g) → 각 {pid: samples}.
     공통 6셀 집합(주)과 대비별 쌍 집합(D 4셀, C 3셀, I 6셀) 모두 계산한다(담당자 결정 B2: 집합 일치 규칙에 둘 다 필요.
@@ -323,6 +334,37 @@ def paired_rate_diff(cond, base, key, seed=SEED, b=B):
     d = np.array([np.mean([bool(s[key]) for s in cond[p]]) - np.mean([bool(s[key]) for s in base[p]]) for p in probs])
     lo, hi = ci(d[boot_index(len(probs), np.random.default_rng(seed), b)].mean(axis=1))
     return {"diff": float(d.mean()), "lo": lo, "hi": hi, "n": len(probs)}
+
+
+def km_curve(samples_by_problem):
+    """Kaplan-Meier 생존 곡선 S(t) = P(길이 > t). 잘린 샘플은 그 길이에서 censored. 반환 (시각 리스트, S 리스트), 계단 시작은 (0, 1)."""
+    s = [x for v in samples_by_problem.values() for x in v]
+    ts, ss = [0], [1.0]
+    if not s:
+        return ts, ss
+    by_t = {}
+    for x in s:
+        by_t.setdefault(x["n_gen_tokens"], [0, 0])[1 if x["truncated"] else 0] += 1
+    surv, n_risk = 1.0, len(s)
+    for t in sorted(by_t):
+        d, c = by_t[t]
+        if d:
+            surv *= 1 - d / n_risk
+            ts.append(t)
+            ss.append(surv)
+        n_risk -= d + c
+    return ts, ss
+
+
+def outcome_shares(samples_by_problem):
+    """샘플 비율: 잘림(루프 여부 무관), 루프지만 잘리지 않음, 그 밖(정상 종료). loop 기록이 없으면 None."""
+    s = [x for v in samples_by_problem.values() for x in v]
+    if not s or any("loop" not in x for x in s):
+        return None
+    n = len(s)
+    tr = sum(bool(x["truncated"]) for x in s)
+    lp = sum(bool(x["loop"]) and not x["truncated"] for x in s)
+    return {"truncated": tr / n, "loop_only": lp / n, "clean": (n - tr - lp) / n, "n": n}
 
 
 def km_median(samples_by_problem):

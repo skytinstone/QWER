@@ -71,7 +71,7 @@ def compare(cond, base, bench):
 
 
 def analyse(loaded, allow, texts=True):
-    res = {"confirm": None, "confirm_ctir": None, "pairs": [], "missing_confirm": [], "judgement": None,
+    res = {"confirm": None, "confirm_ctir": None, "cells2x2": None, "pairs": [], "missing_confirm": [], "judgement": None,
            "floors": None, "greedy_agree": None, "smoke": smoke_results()}
     cd = {}
     for k, (prec, cal, dec) in CONFIRM_CELLS.items():
@@ -82,6 +82,8 @@ def analyse(loaded, allow, texts=True):
     if not res["missing_confirm"]:
         res["confirm"] = S.confirmatory(cd)
         res["confirm_ctir"] = S.confirmatory_ctir(cd)   # 핵심 2차(B1): 같은 대비를 CTIR(전체 샘플) 척도로
+        res["cells2x2"] = S.cell_effects(cd)              # 2×2 상호작용 그림용(공통 6셀 집합)
+        res["confirm_data"] = cd                          # KM·결과 비율 그림용(보고서에는 쓰지 않음)
     for cid, d in loaded.items():
         c = d["cell"]
         ref = reference(c)
@@ -352,6 +354,142 @@ def fig_temp(res, path):
     plt.close(fig)
     return path
 
+SERIES = {"greedy": ("#257de0", "s", "greedy"), "samp": ("#f47230", "o", "sampling, $T=0.6$")}  # dataviz 기본 슬롯 1·2
+TEXT2 = "#666666"
+
+
+def fig_interaction(res, path):
+    """2×2 상호작용 그림: x = calibration(self, WikiText), 선 = 디코딩, y = BF16(같은 디코딩) 대비 log 비와 95% CI.
+    왼쪽 L(공통 6셀 집합의 정답 문제), 오른쪽 CTIR 척도(전체 샘플). 패널마다 D, C, I 와 판정."""
+    c2 = res.get("cells2x2")
+    if not c2 or any(r["est"] is None for sc in c2.values() for r in sc.values()):
+        return None   # 공통 집합이 너무 작으면(문제 < 5) 그리지 않는다
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
+    fams = {"L": res["confirm"], "ctir": res["confirm_ctir"]}
+    title = {"L": "Solved problems ($L$)", "ctir": "All samples (CTIR scale)"}
+    vals = [r[e] for sc in res["cells2x2"].values() for r in sc.values() for e in ("lo", "hi") if r[e] is not None]
+    lo_y, hi_y = min(vals + [0.0]) - 0.08, max(vals + [0.0]) + 0.12
+    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.3), sharey=True)
+    for ax, sc in zip(axs, ("L", "ctir")):
+        cells = res["cells2x2"][sc]
+        ax.axhline(0, color="#bbbbbb", lw=0.8, zorder=0)
+        for j, dec in enumerate(("greedy", "samp")):
+            col, mk, lab = SERIES[dec]
+            off = -0.05 if dec == "greedy" else 0.05
+            xs = [0 + off, 1 + off]
+            r = [cells[f"self_{dec[0]}"], cells[f"wiki_{dec[0]}"]]
+            ys = [x["est"] for x in r]
+            ax.plot(xs, ys, color=col, lw=1.5, zorder=2)
+            ax.errorbar(xs, ys, yerr=[[y - x["lo"] for y, x in zip(ys, r)], [x["hi"] - y for y, x in zip(ys, r)]],
+                        fmt=mk, ms=4.5, color=col, mec="white", mew=0.8, elinewidth=1, capsize=0, zorder=3, label=lab)
+        ax.set_xticks([0, 1], ["self", "WikiText"])
+        ax.set_xlim(-0.35, 1.35)
+        ax.set_ylim(lo_y, hi_y)
+        ax.set_xlabel("calibration data", color=TEXT2)
+        ax.set_title(title[sc], fontsize=7.5)
+        c6 = fams[sc]["common6"]
+        jud = (res.get("judgement") or {}).get("contrasts", {})
+        lines = []
+        for k in ("D", "C", "I"):
+            mark = "*" if c6[k].get("holm_reject") else ""
+            lines.append(f"{k} {c6[k]['est']:+.2f}{mark}")
+        ax.text(0.02, 0.98, "\n".join(lines), transform=ax.transAxes, va="top", ha="left", fontsize=6.5, color="#191919")
+    ticks = [-0.1, 0.0, 0.25, 0.5, 0.75]
+    pct = [math.log(1 + t) for t in ticks]
+    axs[0].set_yticks(pct, [f"{100 * t:+.0f}%" if t else "0" for t in ticks])
+    axs[0].set_ylabel("length vs BF16 (log scale)", color=TEXT2)
+    h, lab = axs[0].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, fontsize=6.5, loc="upper center", ncol=2, handlelength=1.2,
+               bbox_to_anchor=(0.5, 1.0), columnspacing=1.5)
+    fig.tight_layout(pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.9))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+COND = {"bf": ("BF16", "#8c8c8c", (0, (3, 2))), "self": ("W3-self", "#00b894", "-"), "wiki": ("W3-wiki", "#6a4ce2", "-")}
+DEC_TITLE = {"g": "greedy", "s": "sampling, $T=0.6$"}
+
+
+def _plt_paper():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
+    return plt
+
+
+def fig_km(res, path, budget=32768):
+    """확증 6셀의 Kaplan-Meier 곡선 (잘림 = budget 에서 censored). 패널 = 디코딩, 선 = BF16 / W3-self / W3-wiki."""
+    cd = res.get("confirm_data")
+    if not cd:
+        return None
+    plt = _plt_paper()
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.2), sharey=True)
+    for ax, dec in zip(axs, ("g", "s")):
+        for cond, (lab, col, ls) in COND.items():
+            ts, ss = S.km_curve(cd[f"{cond}_{dec}"])
+            ts, ss = ts + [budget], ss + [ss[-1]]
+            ax.step([t / 1000 for t in ts], ss, where="post", color=col, ls=ls, lw=1.5, label=lab)
+            med = S.km_median(cd[f"{cond}_{dec}"])
+            if med is not None:
+                ax.plot([med / 1000], [0.5], marker="|", ms=6, color=col)
+        ax.axhline(0.5, color="#dddddd", lw=0.8, zorder=0)
+        ax.set_xlim(0, budget / 1000)
+        ax.set_ylim(0, 1.02)
+        ax.set_title(DEC_TITLE[dec], fontsize=7.5)
+        ax.set_xlabel("generated tokens (thousands)", color=TEXT2)
+    axs[0].set_ylabel("share still generating", color=TEXT2)
+    h, lab = axs[0].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, fontsize=6.5, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(pad=0.3, w_pad=1.0, rect=(0, 0, 1, 0.9))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def fig_outcomes(res, path):
+    """확증 6셀의 샘플 비율: 잘림, 루프(잘리지 않음). 나머지는 정상 종료. 수평 누적 막대, 값 라벨."""
+    cd = res.get("confirm_data")
+    if not cd:
+        return None
+    rows = [(f"{COND[c][0]}, {DEC_TITLE[d].split(',')[0]}", S.outcome_shares(cd[f"{c}_{d}"]))
+            for d in ("g", "s") for c in ("bf", "self", "wiki")]
+    if any(r is None for _, r in rows):
+        return None
+    plt = _plt_paper()
+    fig, ax = plt.subplots(figsize=(3.3, 2.0))
+    parts = (("truncated", "truncated", "#f47230"), ("loop_only", "loop, not truncated", "#6a4ce2"))
+    ys = list(range(len(rows)))[::-1]
+    for y, (name, r) in zip(ys, rows):
+        left = 0.0
+        for key, lab, col in parts:
+            w = 100 * r[key]
+            ax.barh(y, w, left=left, color=col, height=0.62, edgecolor="white", linewidth=1,
+                    label=lab if y == ys[0] else None)
+            left += w
+        ax.text(left + 0.6, y, f"{left:.1f}%", va="center", fontsize=6, color="#191919")
+    ax.set_yticks(ys, [n for n, _ in rows])
+    ax.set_xlabel("share of samples (%)", color=TEXT2)
+    ax.set_xlim(0, max(100 * (r["truncated"] + r["loop_only"]) for _, r in rows) * 1.2 + 1)
+    ax.legend(frameon=False, fontsize=6.3, loc="lower right")
+    fig.tight_layout(pad=0.3)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+    return path
+
 
 def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     out_root = Path(out_root or ROOT / "results")
@@ -360,6 +498,9 @@ def run(results_root=None, out_root=None, allow_incomplete=False, texts=True):
     write_markdown(res, out_root / "reports" / "acl_dev1.md", allow_incomplete)
     write_tex(res, out_root / "tables")
     fig_temp(res, out_root / "figures" / "acl_figC_temp.pdf")
+    fig_interaction(res, out_root / "figures" / "acl_figD_interaction.pdf")
+    fig_km(res, out_root / "figures" / "acl_figE_km.pdf")
+    fig_outcomes(res, out_root / "figures" / "acl_figF_outcomes.pdf")
     return res
 
 
