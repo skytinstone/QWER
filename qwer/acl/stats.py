@@ -369,7 +369,10 @@ def loop_decomposition(cond, base, seed=SEED, b=B):
     a = ctir(sub(cond), sub(base), seed=seed, b=b)
     cl = ctir(sub(cond), sub(base), keep=clean, seed=seed, b=b)
     share = None
-    if a["ctir"] is not None and cl["ctir"] is not None and a["ctir"] >= SHARE_MIN_CTIR:
+    # 문제당 샘플이 하나뿐이면 keep 에는 두 조건 모두 깨끗한 문제만 남아 all == clean, 몫이 구조적으로 0 이 된다.
+    # 이때는 몫을 정의하지 않는다(None). 2026-12-19 결정 기록 참고.
+    multi = any(len(cond[p]) > 1 or len(base[p]) > 1 for p in keep)
+    if multi and a["ctir"] is not None and cl["ctir"] is not None and a["ctir"] >= SHARE_MIN_CTIR:
         share = (a["ctir"] - cl["ctir"]) / a["ctir"]   # 1 을 넘으면 깨끗한 샘플만으로는 오히려 짧아졌다는 뜻
     return {"all": a, "clean": cl, "share": share, "n": len(keep)}
 
