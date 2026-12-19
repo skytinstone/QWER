@@ -1,6 +1,6 @@
 # ACL 진단 보고서 / Diagnostic report — all
 
-생성 / generated: 2026-12-20 01:26 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
+생성 / generated: 2026-12-20 02:28 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
 
 > **주의 / Warning**: `--allow-incomplete` — 미완료 셀도 계산했다. 판정은 확정이 아니다. Incomplete cells were included; verdicts are not final.
 
@@ -52,7 +52,7 @@
 | `q4b__bf16__none__greedy__aime` | 60/60 | 78.3% | 19444 | 15.0% | 24822 | – | – | – | – | – | 0.0% / 0.0% | 92.3% |
 | `q4b__w3__self__samp__aime` | 240/240 | 62.5% | 19348 | 10.0% | 30957 | -0.068 [-0.145, -0.000] | -6.6% [-13.5%, -0.0%] | 44 | 판정 불가 / inconclusive | -14.2pt [-22.1, -7.1] | 0.4% / 1.1% | 53.3% |
 | `q4b__w3__self__greedy__aime` | 60/60 | 65.0% | 20296 | 8.3% | 31225 | +0.102 [+0.002, +0.189] | +10.8% [+0.2%, +20.8%] | 38 | 증가 있음 / inflation | -13.3pt [-23.3, -3.3] | 0.0% / 0.0% | 57.1% |
-| `q4b__w3__wiki__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
+| `q4b__w3__wiki__samp__aime` | 240/240 | 12.1% | 20627 | 3.3% | 170704 | +0.206 [-0.150, +0.559] | +22.9% [-14.0%, +74.8%] | 11 | 판정 불가 / inconclusive | -64.6pt [-74.6, -54.2] | 0.4% / 0.5% | 22.7% |
 | `q4b__w3__wiki__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
 | `q4b__w4__self__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
 | `q4b__w4__self__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
@@ -64,7 +64,7 @@
 
 - **R1-7B 붕괴 규칙 / collapse rule**: W3-self 37.9% vs BF16 45.4% → 발동 안 함 / not triggered
 - **H0** (R1-7B: `r1q7__w3__self__samp__aime`): Qwen3-4B -0.068 [-0.145, -0.000] → 판정 불가 / inconclusive; R1-7B -0.028 [-0.159, +0.108] → 판정 불가 / inconclusive; d = L(R1) − L(Q4B) = +0.040 [-0.107, +0.194] → (탐색적 / exploratory) 기준 미충족 / criterion not met
-- **H1** (WikiText − self (samp), 탐색적 / exploratory): r1q7: ΔL = +0.212 [+0.026, +0.383] (n=21) → 한 모델에서만 지지 (r1q7) / supported in one model only
+- **H1** (WikiText − self (samp), 탐색적 / exploratory): q4b: ΔL = +0.328 [-0.019, +0.643] (n=11); r1q7: ΔL = +0.212 [+0.026, +0.383] (n=21) → 한 모델에서만 지지 (r1q7) / supported in one model only
 - **H2** (greedy − samp (W3-self), 탐색적 / exploratory): q4b: ΔL = +0.165 [+0.085, +0.240] (n=38); r1q7: ΔL = +0.049 [-0.299, +0.358] (n=16) → 한 모델에서만 지지 (q4b) / supported in one model only
 - **H4**: 기술 통계(판정 없음), 위 표의 H4 열과 오답 몫 / descriptive only, see H4 columns above.
 

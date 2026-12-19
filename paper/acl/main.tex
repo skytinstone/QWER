@@ -79,13 +79,11 @@
 \maketitle
 
 \begin{abstract}
-Three-bit weight-only quantization is an attractive way to serve reasoning models, whose cost is dominated by long
-chains of thought, but reports disagree on whether it also makes them think longer. For the same checkpoint,
-Qwen3-4B-Thinking-2507 quantized with GPTQ, one study reports a 48.7\% increase in tokens under greedy decoding with
-calibration on the model's own reasoning traces, while \ifanon an earlier report\else our earlier report\fi{} with the same kind of calibration and the recommended
-sampling found no clear change. Studies of the original Qwen3-4B, calibrated on WikiText or on unstated data, report
-large increases under sampling. These reports differ in the decoding rule and in the calibration data. We vary both on
-one checkpoint in a $2\times2$ design on MATH-500 and test the decoding effect, the calibration effect and their
+Does three-bit weight-only quantization make reasoning models think longer? The answer decides whether the memory
+saving survives in serving cost, yet for one model family, Qwen3-4B with three-bit GPTQ, published reports range from
+no clear change to more than double the output length. They differ in the decoding rule and in the calibration data,
+so a practitioner cannot tell which to control. We resolve the disagreement by varying both on one checkpoint,
+Qwen3-4B-Thinking-2507, in a $2\times2$ design on MATH-500, and test the decoding effect, the calibration effect and their
 interaction with three confirmatory tests, fixed before any of the affected outputs were generated and corrected with
 Holm's procedure. Length is compared on problems that both the full-precision and the quantized model solve; the same
 three contrasts on the token ratio over all samples, which also counts failed and truncated outputs, form a second
@@ -508,11 +506,11 @@ $19.0\%$).
 \paragraph{Earlier hypotheses and answer-level risk.} The \rone{} collapse rule is not triggered (AIME accuracy
 $37.9\%$ against $45.4\%$). H0 is not supported: under W3-self and sampling on AIME neither model inflates (\rone{} $-2.8\%$ [$-14.4$, $+11.6$],
 \qwen{} $-6.6\%$ [$-13.5$, $-0.0$]; difference $+0.04$ [$-0.11$, $+0.19$]).
-H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]); \todo{H1 on \qwen{}
-AIME}. H2 (greedy inflates more than sampling under W3-self) holds on \qwen{} ($\Delta\Lm=+0.17$ [$+0.09$, $+0.24$],
-38 problems) but not on \rone{} ($+0.05$ [$-0.30$,
-$+0.36$]) (Table~\ref{tab:hyp}). On AIME, \qwen{} W3-self loses 14 points of accuracy under sampling ($76.7\%$ to
-$62.5\%$), against 1.4 on MATH-500. A correct candidate answer followed by a wrong final answer is rare, at most
+H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]) but not on \qwen{}
+($+0.33$ [$-0.02$, $+0.64$], 11 problems). H2 (greedy inflates more than sampling under W3-self) holds on \qwen{}
+($+0.17$ [$+0.09$, $+0.24$], 38 problems) but not on \rone{} ($+0.05$ [$-0.30$, $+0.36$]) (Table~\ref{tab:hyp}). On
+\qwen{} AIME, accuracy falls from $76.7\%$ to $62.5\%$ with W3-self (1.4 points on MATH-500) and to $12.1\%$ with
+W3-wiki, whose failures end in a wrong answer rather than at the budget (truncation $3.3\%$, BF16 $18.3\%$). A correct candidate answer followed by a wrong final answer is rare, at most
 $2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}; greedy2 text
 agreement} Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self
 pass the $\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); \qwenh{} W3-self passes
