@@ -35,7 +35,7 @@
 \usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 
 % ---------------------------------------------------------------------------
 % Placeholders for results that do not exist yet.
@@ -643,38 +643,71 @@ Figure~\ref{fig:overview} summarises how each cell is produced and how the confi
 
 \begin{figure*}[t]
 \centering\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{stDesign}{HTML}{6B6B6B}
+\definecolor{stPrep}{HTML}{257DE0}
+\definecolor{stInfer}{HTML}{00A884}
+\definecolor{stAna}{HTML}{6A4CE2}
+\definecolor{stDec}{HTML}{E2641E}
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  font=\scriptsize, >={Stealth[length=4pt]},
-  box/.style={draw=black!55, rounded corners=2pt, fill=black!4, align=center, inner sep=3pt, minimum height=1.25cm},
-  hd/.style={font=\scriptsize\bfseries},
-  arr/.style={->, draw=black!60, line width=0.6pt}]
-% --- row 1: pipeline
-\node[box, text width=2.8cm] (cal) {{\bfseries Calibration data}\\[1pt] self traces: BF16 model on 256 OpenR1-Math problems ($T{=}0.6$)\\ or WikiText-2\\ $\to$ 128 windows $\times$ 2,048 tokens};
-\node[box, text width=2.3cm, right=0.35cm of cal] (q) {{\bfseries GPTQ W3}\\[1pt] group size 128, damp 0.01\\ weights rounded, stored in BF16};
-\node[box, text width=2.8cm, right=0.35cm of q] (gen) {{\bfseries vLLM generation}\\[1pt] MATH-500, one sample per problem\\ greedy or sampling ($T{=}0.6$)\\ budget 32,768 tokens};
-\node[box, text width=2.3cm, right=0.35cm of gen] (rec) {{\bfseries Per-sample record}\\[1pt] tokens, correct,\\ truncated, loop\\ (JSONL, one line each)};
-\node[box, text width=2.9cm, right=0.35cm of rec] (met) {{\bfseries Two length scales}\\[1pt] $\Lm$: log ratio of mean tokens on $\Pstar$ (solved by both)\\ CTIR: all samples};
-\draw[arr] (cal) -- (q); \draw[arr] (q) -- (gen); \draw[arr] (gen) -- (rec); \draw[arr] (rec) -- (met);
-% --- row 2: design grid
-\begin{scope}[yshift=-2.35cm]
-\def\cw{1.6} \def\ch{0.5}
-\node[hd, anchor=west] at (0,0.55) {$2\times2$ design, \qwen{} W3};
-\foreach \j/\d in {0/greedy, 1/sampling} \node at ({1.6+(\j+0.5)*\cw}, 0.1) {\d};
-\foreach \i/\c in {0/self traces, 1/WikiText} {
-  \node[anchor=east] at (1.55, {-(\i+0.5)*\ch}) {\c};
-  \foreach \j/\g in {0/g, 1/s} \draw[black!55, fill=black!4] ({1.6+\j*\cw}, {-\i*\ch}) rectangle ++(\cw-0.05, -\ch+0.05)
-    node[midway, font=\tiny] {W3 vs.\ BF16$_\g$};
+  font=\scriptsize, >={Stealth[length=5pt,width=4pt]},
+  box/.style={draw=#1!85!black, fill=#1!10, line width=0.6pt, rounded corners=2pt, align=center,
+              inner sep=3pt, text width=2.45cm, minimum height=1.55cm},
+  arr/.style={->, draw=black!70, line width=0.7pt},
+  lab/.style={font=\tiny, inner sep=1.5pt},
+  stage/.style={draw=#1!60, fill=#1!4, rounded corners=4pt, line width=0.5pt, inner sep=5pt},
+  stagelab/.style={font=\scriptsize\bfseries, text=#1!85!black, inner sep=2pt}]
+% ---------- row 1: how one cell is produced (left to right)
+\node[box=stPrep]  (cal) at (6.25,0)  {{\bfseries Calibration windows}\\[1pt] self traces (256 OpenR1-Math problems, $T{=}0.6$) or WikiText-2\\ 128 $\times$ 2,048 tokens};
+\node[box=stPrep]  (q)   at (9.25,0)  {{\bfseries GPTQ W3}\\[1pt] group size 128, damp 0.01\\ rounded weights stored in BF16};
+\node[box=stInfer] (gen) at (12.25,0) {{\bfseries vLLM generation}\\[1pt] MATH-500, one sample per problem\\ budget 32,768 tokens};
+\node[box=stInfer] (rec) at (15.25,0) {{\bfseries Per-sample record}\\[1pt] tokens, correct, truncated, loop\\ one JSONL line each};
+\node[box=stPrep, minimum height=0.6cm] (bf) at (9.25,1.75) {{\bfseries BF16 checkpoint}};
+% ---------- row 2: analysis (right to left)
+\node[box=stAna] (met) at (15.25,-2.75) {{\bfseries Two length scales}\\[1pt] $\Lm$: mean tokens on $\Pstar$ (solved by both)\\ CTIR scale: all samples};
+\node[box=stAna, text width=2.6cm] (con) at (12.25,-2.75) {{\bfseries Contrasts $D$, $C$, $I$}\\[1pt] paired bootstrap (10,000)\\ Holm within each scale\\ common six-cell and per-contrast sets};
+\node[box=stDec, text width=5.3cm, double, double distance=1pt] (rule) at (7.75,-2.75) {{\bfseries Decision rule (fixed before the outputs)}\\[1pt] claimed on a scale if Holm rejects, $|\text{estimate}|$ exceeds the noise floor and both sets agree\\[1pt] both scales, same sign: \emph{strong};\enspace one scale: \emph{weak};\\ opposite signs: \emph{inconsistent}};
+% ---------- design (left): the 2x2 of W3 cells
+\node[font=\scriptsize\bfseries, text=stDesign!85!black, anchor=north west, align=left] at (-0.25,1.45) {Design\\ $2\times2$ on \qwen{}};
+\foreach \j/\d in {0/greedy, 1/sampling} \node[font=\tiny] at ({0.65+(\j+0.5)*1.1}, 0.6) {\d};
+\foreach \i/\c in {0/self, 1/WikiText} {
+  \node[anchor=east, font=\tiny] at (0.6, {0.15-\i*0.55}) {\c};
+  \foreach \j in {0,1}
+    \draw[stDesign!85!black, fill=white] ({0.65+\j*1.1}, {0.4-\i*0.55}) rectangle ++(1.04, -0.49)
+      node[midway, font=\tiny] {W3};
 }
-\node[anchor=north west, text width=4.3cm, align=left] at (0,-1.1) {references: BF16 greedy, BF16 sampling\\ noise floor: BF16 rerun (samp2, greedy2)};
-\node (grid) [fit={(0,0.7) (4.85,-1.75)}, inner sep=0pt] {};
+\node[anchor=north west, font=\tiny, align=left, text width=3.75cm] at (-0.25,-0.8)
+  {each W3 cell vs.\ BF16 with the same decoding\\ references: BF16 greedy, BF16 sampling\\ noise floor: BF16 reruns (samp2, greedy2)};
+\coordinate (dTL) at (-0.35,1.5); \coordinate (dBR) at (3.55,-2.0);
+% ---------- stage backgrounds and labels
+\begin{scope}[on background layer]
+  \node[stage=stDesign, fit=(dTL)(dBR)] (sD) {};
+  \node[stage=stPrep,  fit=(cal)(q)(bf)] (sP) {};
+  \node[stage=stInfer, fit=(gen)(rec)] (sI) {};
+  \node[stage=stAna,   fit=(met)(con)(rule)] (sA) {};
 \end{scope}
-\node[box, text width=3.6cm, right=0.4cm of grid] (tests) {{\bfseries Confirmatory contrasts}\\[1pt] $D$ decoding, $C$ calibration, $I$ interaction\\ paired bootstrap (10,000), Holm within each scale\\ common six-cell set and per-contrast sets};
-\node[box, text width=4.3cm, right=0.35cm of tests] (rule) {{\bfseries Decision rule (fixed in advance)}\\[1pt] claimed on a scale if Holm rejects, $|\text{estimate}|$ exceeds the noise floor, and both sets agree\\ both scales, same sign: strong; one scale: weak; opposite signs: inconsistent};
-\draw[arr] (grid) -- (tests); \draw[arr] (tests) -- (rule);
-\draw[arr] (met.south) -- ++(0,-0.3) -| (tests.north);
-\end{tikzpicture}
-\caption{Study overview. Top: the pipeline that produces each cell. Bottom: the confirmatory $2\times2$ design and how
-the three contrasts are tested and judged (\S\ref{sec:confirm}). Exploratory cells on other models, temperatures and
+\node[stagelab=stPrep,  anchor=south west] at (sP.north west) {Model preparation};
+\node[stagelab=stInfer, anchor=south east] at (sI.north east) {Inference};
+\node[stagelab=stAna,   anchor=south west] at (sA.north west) {Analysis};
+% ---------- data flow
+\draw[arr] (bf.west) -| (cal.north) node[pos=0.75, lab, left] {self traces};
+\draw[arr] (bf) -- (q) node[midway, lab, right] {weights};
+\draw[arr] (cal) -- (q);
+\draw[arr] (q) -- (gen);
+\draw[arr, dashed] (bf.east) -| ([xshift=-0.45cm]gen.north) node[pos=0.3, lab, above] {BF16 cells};
+\draw[arr] (gen) -- (rec);
+\draw[arr] (rec) -- (met);
+\draw[arr] (met) -- (con);
+\draw[arr] (con) -- (rule);
+% ---------- design selects the calibration source and the decoding rule
+\draw[arr, stDesign!85!black] (sD.east |- cal.west) -- (cal.west) node[midway, lab, above, text=stDesign!85!black] {calibration};
+\draw[arr, stDesign!85!black] (sD.north) -- ++(0,1.55) -| ([xshift=0.45cm]gen.north)
+  node[pos=0.25, lab, above, text=stDesign!85!black] {decoding rule};
+\end{tikzpicture}}
+\caption{Study overview. Grey: the confirmatory $2\times2$ design, which fixes the calibration source and the
+decoding rule of each W3 cell. Blue: model preparation; the BF16 checkpoint generates the self traces and supplies the
+weights that GPTQ rounds, and BF16 cells skip quantization (dashed). Green: inference. Purple and orange: how the three
+contrasts are tested and judged (\S\ref{sec:confirm}). Exploratory cells on other models, temperatures and
 AIME use the same pipeline (\S\ref{sec:explore}).}
 \label{fig:overview}
 \end{figure*}
