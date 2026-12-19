@@ -1,6 +1,6 @@
 # 보조 분석: 답 단위 손실 위험 / Answer-level regression risk (Redline)
 
-생성 / generated: 2026-12-19 22:21 · 기준 / criteria: docs/preregistration_acl.md 5절 (가설·게이트 아님 / auxiliary, not a hypothesis or gate) · 지표 / metric: reference-relative risk (Lee et al., 2026, arXiv:2609.33887)
+생성 / generated: 2026-12-20 01:26 · 기준 / criteria: docs/preregistration_acl.md 5절 (가설·게이트 아님 / auxiliary, not a hypothesis or gate) · 지표 / metric: reference-relative risk (Lee et al., 2026, arXiv:2609.33887)
 
 > **주의 / Warning**: `--allow-incomplete` — 미완료 셀 포함. Incomplete cells included.
 
@@ -81,6 +81,7 @@
 
 | 셀 / cell | 문제 / problems | 손실 mean a_ref·(1−a_cand) [95% CI] | 이득 mean (1−a_ref)·a_cand [95% CI] |
 |---|---|---|---|
+| `q4b__w3__self__samp__aime` | 60 | 17.0% [10.5%, 24.4%] | 2.8% [0.8%, 5.4%] |
 | `r1q7__w3__self__samp__aime` | 60 | 15.7% [10.0%, 21.9%] | 8.2% [4.6%, 12.6%] |
 | `r1q7__w3__numina__samp__aime` | 60 | 14.3% [9.1%, 20.0%] | 6.8% [3.9%, 10.0%] |
 | `r1q7__w3__wiki__samp__aime` | 60 | 20.2% [13.8%, 27.1%] | 3.1% [1.4%, 5.1%] |

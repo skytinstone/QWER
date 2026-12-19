@@ -1,6 +1,6 @@
 # ACL 진단 보고서 / Diagnostic report — all
 
-생성 / generated: 2026-12-19 22:21 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
+생성 / generated: 2026-12-20 01:26 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
 
 > **주의 / Warning**: `--allow-incomplete` — 미완료 셀도 계산했다. 판정은 확정이 아니다. Incomplete cells were included; verdicts are not final.
 
@@ -47,11 +47,11 @@
 | `q3r1__bf16__none__samp__math500` | 500/500 | 85.4% | 11475 | 8.8% | 13437 | – | – | – | – | – | 0.2% / 1.4% | 100.0% |
 | `q3r1__w3__self__samp__math500` | 500/500 | 76.0% | 15413 | 17.8% | 20281 | +0.372 [+0.327, +0.418] | +45.1% [+38.7%, +52.0%] | 370 | 증가 있음 / inflation | -9.4pt [-12.6, -6.4] | 0.2% / 0.8% | 83.3% |
 | `q3r1__bf16__none__greedy__math500` | 500/500 | 85.2% | 11405 | 9.6% | 13386 | – | – | – | – | – | 0.4% / 2.7% | 100.0% |
-| `q3r1__w3__self__greedy__math500` | 0/500 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
+| `q3r1__w3__self__greedy__math500` | 500/500 | 74.8% | 15825 | 19.0% | 21156 | +0.434 [+0.384, +0.486] | +54.3% [+46.9%, +62.5%] | 366 | 증가 있음 / inflation | -10.4pt [-13.4, -7.2] | 0.8% / 3.2% | 79.4% |
 | `q4b__bf16__none__samp__aime` | 240/240 | 76.7% | 20574 | 18.3% | 26836 | – | – | – | – | – | 0.4% / 1.8% | 78.6% |
 | `q4b__bf16__none__greedy__aime` | 60/60 | 78.3% | 19444 | 15.0% | 24822 | – | – | – | – | – | 0.0% / 0.0% | 92.3% |
-| `q4b__w3__self__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
-| `q4b__w3__self__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
+| `q4b__w3__self__samp__aime` | 240/240 | 62.5% | 19348 | 10.0% | 30957 | -0.068 [-0.145, -0.000] | -6.6% [-13.5%, -0.0%] | 44 | 판정 불가 / inconclusive | -14.2pt [-22.1, -7.1] | 0.4% / 1.1% | 53.3% |
+| `q4b__w3__self__greedy__aime` | 60/60 | 65.0% | 20296 | 8.3% | 31225 | +0.102 [+0.002, +0.189] | +10.8% [+0.2%, +20.8%] | 38 | 증가 있음 / inflation | -13.3pt [-23.3, -3.3] | 0.0% / 0.0% | 57.1% |
 | `q4b__w3__wiki__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
 | `q4b__w3__wiki__greedy__aime` | 0/60 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
 | `q4b__w4__self__samp__aime` | 0/240 미완료/incomplete | – | – | – | – | – | – | – | – | – | – | – |
@@ -63,8 +63,8 @@
 > 사전 등록 6절(Deviation 1) 이후 H0–H2 는 탐색적 기술이다. 확증 검정은 `acl_dev1.md`. 판정 열은 6.2 절 규칙(TOST). / Since Deviation 1, H0–H2 are exploratory; confirmatory tests are in acl_dev1.md.
 
 - **R1-7B 붕괴 규칙 / collapse rule**: W3-self 37.9% vs BF16 45.4% → 발동 안 함 / not triggered
-- **H0**: 필요한 셀 미완료 / required cells incomplete
+- **H0** (R1-7B: `r1q7__w3__self__samp__aime`): Qwen3-4B -0.068 [-0.145, -0.000] → 판정 불가 / inconclusive; R1-7B -0.028 [-0.159, +0.108] → 판정 불가 / inconclusive; d = L(R1) − L(Q4B) = +0.040 [-0.107, +0.194] → (탐색적 / exploratory) 기준 미충족 / criterion not met
 - **H1** (WikiText − self (samp), 탐색적 / exploratory): r1q7: ΔL = +0.212 [+0.026, +0.383] (n=21) → 한 모델에서만 지지 (r1q7) / supported in one model only
-- **H2** (greedy − samp (W3-self), 탐색적 / exploratory): r1q7: ΔL = +0.049 [-0.299, +0.358] (n=16) → 판정 보류(한 모델만 있음) / pending
+- **H2** (greedy − samp (W3-self), 탐색적 / exploratory): q4b: ΔL = +0.165 [+0.085, +0.240] (n=38); r1q7: ΔL = +0.049 [-0.299, +0.358] (n=16) → 한 모델에서만 지지 (q4b) / supported in one model only
 - **H4**: 기술 통계(판정 없음), 위 표의 H4 열과 오답 몫 / descriptive only, see H4 columns above.
 
