@@ -350,7 +350,7 @@ Each table carries the noise-floor rows of the same model and benchmark.
 \subsection{Exploratory cells}
 \label{sec:explore}
 
-Table~\ref{tab:cells} lists all cells by priority tier. Outside the three tests of \S\ref{sec:confirm}, every analysis
+Table~\ref{tab:cells} (Appendix~\ref{app:more}) lists all cells by priority tier. Outside the three tests of \S\ref{sec:confirm}, every analysis
 is exploratory.
 
 \paragraph{Models.} Besides \qwen{}: DeepSeek-R1-Distill-Qwen-7B~\citep{deepseek2025r1} (\rone); the original hybrid
@@ -360,16 +360,9 @@ DeepSeek-R1-Distill-Qwen-1.5B~\citep{deepseek2025r1} (R1-1.5B) with NuminaMath c
 exploration; and DeepSeek-R1-0528-Qwen3-8B~\citep{deepseek2025r10528qwen3} (R1-8B), run only if the compute budget
 allows.
 
-\paragraph{Earlier hypotheses.} The original preregistration stated a model hypothesis (inflation in \rone{} but not
-in \qwen{}), calibration and decoding hypotheses in both models on AIME, and a descriptive hypothesis on where errors
-go (\S\ref{sec:prereg}). They are retained as descriptions: model differences are reported as heterogeneity across
-models without a verdict; the calibration and decoding comparisons on AIME and on \rone{} are exploratory; and the
-error description is compared with the rate at which \citet{lotfi2026quantizedthinklonger} observe a correct
-intermediate answer followed by a wrong final one. We measure the fraction of samples that state a correct candidate
-answer inside the reasoning span (a boxed expression or ``the answer is \ldots'') but end with a wrong final answer,
-and the share of all errors that falls on the 20\% of problems with the most errors. We do not interpret differences
-between models in terms of their training recipes. The original tests of these hypotheses are reported as exploratory
-results in Appendix~\ref{app:more}.
+\paragraph{Earlier hypotheses and answer-level risk.} The hypotheses of the original preregistration
+(\S\ref{sec:prereg}) are reported as exploratory descriptions, and an answer-level risk analysis
+following \citet{lee2026redline} is reported for each model; both are defined in Appendix~\ref{app:more}.
 
 \paragraph{Temperature sweep.} \qwen{} BF16 and W3-self on MATH-500 at temperatures 0.3 and 1.0 (top-$p$ 0.95,
 top-$k$ 20, one sample), which with the sampling cells at 0.6 give $\Lm$, CTIR and the loop rate as functions of
@@ -383,54 +376,6 @@ enter the decision rule.
 contribution to the Hessian is weighted by $1+\mathrm{KL}_t/\overline{\mathrm{KL}}$, where $\mathrm{KL}_t$ is the
 token-level KL divergence between the BF16 model and a W3 GPTQ model, on 128 windows that are half BF16 traces and half
 traces of that W3 model. It differs from W3-self in calibration data as well as weighting.
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
-\toprule
-Tier & Model & Quantization & Decoding / bench. \\
-\midrule
-P0 & \qwen & BF16, W3-self, W3-wiki & samp, greedy / MATH \\
-P0 & \qwen & BF16 (noise) & samp2, greedy2 / MATH \\
-P0 & \qwen & W3-\textsc{cl}, W4-self & samp / MATH \\
-P0 & \rone & BF16, W3-self & samp, greedy / MATH \\
-P0 & \rone & W3-numina, W4-self & samp / MATH \\
-P0 & \rone & BF16 (noise) & samp2, greedy2 / MATH \\
-\midrule
-P1 & \rone & BF16, W3-self, W3-wiki & samp, greedy / AIME \\
-P1 & \rone & W3-numina & samp / AIME \\
-P1 & \qwenh & BF16, W3-wiki, W3-self & samp / MATH \\
-P1 & \qwen & BF16, W3-self & $T$ 0.3, 1.0 / MATH \\
-P1 & \qwen & W3-self, W3-wiki (seed 1) & samp / MATH \\
-P1 & R1-1.5B & BF16, W3-numina & samp / MATH \\
-P1 & R1-8B$^\dagger$ & BF16, W3-self & samp, greedy / MATH \\
-\midrule
-P2 & \qwen & BF16, W3-self, W3-wiki & samp, greedy / AIME \\
-P2 & \qwen & W4-self & samp, greedy / AIME \\
-P2 & \qwen & W3-\textsc{cl} & samp / AIME \\
-\bottomrule
-\end{tabular}}
-\caption{Cells: P0 18, P1 22, P2 9. The first row is the confirmatory $2\times2$ design; all other cells are
-exploratory. MATH = MATH-500 (one sample); AIME = AIME 2024 + 2025 (60 problems; four samples under sampling, one under
-greedy). $^\dagger$Only if budget allows. Cells run in a fixed priority order; if the budget runs out, cells are dropped
-in a preregistered order (R1-8B, \qwen{} AIME W4 and \textsc{cl}, \rone{} AIME W3-wiki, R1-1.5B, $T=0.3$, calibration
-replicates, $T=1.0$), and dropped cells are listed in Appendix~\ref{app:prereg}. A further tier (eight-sample AIME
-repeats and W3 round-to-nearest) was planned but is not run.}
-\label{tab:cells}
-\end{table}
-
-\paragraph{Answer-level risk.} Following \citet{lee2026redline}, the \emph{loss} on a problem is the event that the BF16
-reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration is the fraction of
-problems with a loss. On MATH-500 (sampling, $n=500$), for each quantized configuration of \qwen{} (W3-self, W3-wiki,
-W3-\textsc{cl}, W4-self; the calibration replicates are repeats and are excluded) and \rone{} (W3-self, W3-numina,
-W4-self), with $V$ losses, we report $V/n$, the one-sided 95\%
-Clopper--Pearson upper bound~\citep{clopper1934}, and for $\alpha\in\{0.05,0.10\}$ the exact binomial $p$-value
-$P[\mathrm{Bin}(n,\alpha)\le V]$ for the null hypothesis that the risk is at least $\alpha$, corrected across the
-configurations of a model with Holm's procedure at $\delta=0.10$. A split-half check (1,000 random halves) records how
-often the lowest-bit configuration that passes on one half exceeds $\alpha$ on the other. On AIME we report only the mean
-per-problem loss and the opposite gain, with bootstrap intervals.
 
 \subsection{Preregistration and deviations}
 \label{sec:prereg}
@@ -554,9 +499,30 @@ On \rone{} the greedy2 row alone is $+6.1\%$ [$+0.6$, $+11.6$], as large as its 
 \label{sec:resexplore}
 
 
-\todo{temperature sweep (Figure~\ref{fig:temp}); calibration replicates against W3-self and W3-wiki; greedy2 text agreement; heterogeneity across \rone, \qwenh, R1-1.5B and R1-8B; AIME cells of
-\qwen{} and \rone{} (the two earlier \qwen{} BF16 AIME cells have no loop metrics); correct-intermediate-answer rate
-compared with \citet{lotfi2026quantizedthinklonger}; answer-level risk (Appendix~\ref{app:more})}
+All exploratory cells are in Table~\ref{tab:metrics} (Appendix~\ref{app:more}); none enters the decision rule.
+
+\paragraph{Calibration replicates and temperature.} A second calibration draw moved W3-self from $-8.2\%$ to $+12.5\%$
+[$+8.0$, $+17.0$] and W3-wiki from $+70.9\%$ to $+86.5\%$ [$+74.3$, $+99.7$]. The gap between the two calibrations is
+large relative to this spread; the sign of the W3-self change is not stable. At $T=0.3$ and $1.0$ W3-self is $-8.8\%$
+and $-6.1\%$, close to its value at $0.6$ (Figure~\ref{fig:temp}).
+
+\paragraph{Other models.} The calibration pattern recurs. On \qwenh{}, W3-wiki is $+150.5\%$ [$+131.5$, $+170.5$] with
+$16.8\%$ truncation and W3-self is $+3.0\%$ (no inflation). On \rone{} AIME, W3-wiki is $+26.1\%$ (sampling) and
+$+28.8\%$ (greedy) while W3-self is $-2.8\%$ and $-4.2\%$; on \rone{} MATH-500, NuminaMath calibration gives $+15.5\%$
+and W3-self and W4-self show no inflation. \rone{} greedy effects are not interpreted, since its greedy2 noise row alone
+is $+6.1\%$. R1-1.5B with NuminaMath calibration shows why both scales are needed: solved problems change little
+($+7.1\%$, inconclusive), but the all-sample ratio rises by $40.8\%$, with 6.2 points more truncation and 9.2 points more
+loops, and accuracy falls by 14 points. R1-8B is the exception: W3-self inflates by $45.1\%$ [$+38.7$, $+52.0$] under
+sampling, and truncation at the 32k budget rises from $8.8\%$ to $17.8\%$. \todo{R1-8B greedy pair}
+
+\paragraph{Earlier hypotheses and answer-level risk.} The \rone{} collapse rule is not triggered (AIME accuracy
+$37.9\%$ against $45.4\%$). H0 is not supported: \rone{} W3-self under sampling on AIME is $-2.8\%$ [$-14.4$, $+11.6$].
+H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]); \todo{H1 and H2 on
+\qwen{} AIME} (Table~\ref{tab:hyp}). A correct candidate answer followed by a wrong final answer is rare, at most
+$2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}; greedy2 text
+agreement} Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self
+pass the $\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); \qwenh{} W3-self passes
+($2.4\%$) and W3-wiki does not ($27.2\%$); R1-8B W3-self fails ($11.4\%$) (Table~\ref{tab:risk}).
 
 % ===========================================================================
 \section{Discussion}
@@ -780,6 +746,28 @@ the run stops if they differ.
 \section{Additional Exploratory Results}
 \label{app:more}
 
+\paragraph{Earlier hypotheses (definition).} The original preregistration stated a model hypothesis (inflation in \rone{} but not
+in \qwen{}), calibration and decoding hypotheses in both models on AIME, and a descriptive hypothesis on where errors
+go (\S\ref{sec:prereg}). They are retained as descriptions: model differences are reported as heterogeneity across
+models without a verdict; the calibration and decoding comparisons on AIME and on \rone{} are exploratory; and the
+error description is compared with the rate at which \citet{lotfi2026quantizedthinklonger} observe a correct
+intermediate answer followed by a wrong final one. We measure the fraction of samples that state a correct candidate
+answer inside the reasoning span (a boxed expression or ``the answer is \ldots'') but end with a wrong final answer,
+and the share of all errors that falls on the 20\% of problems with the most errors. We do not interpret differences
+between models in terms of their training recipes. The original tests of these hypotheses are in Table~\ref{tab:hyp}.
+
+\paragraph{Answer-level risk (definition).} Following \citet{lee2026redline}, the \emph{loss} on a problem is the event that the BF16
+reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration is the fraction of
+problems with a loss. On MATH-500 (sampling, $n=500$), for each quantized configuration of \qwen{} (W3-self, W3-wiki,
+W3-\textsc{cl}, W4-self; the calibration replicates are repeats and are excluded) and \rone{} (W3-self, W3-numina,
+W4-self), with $V$ losses, we report $V/n$, the one-sided 95\%
+Clopper--Pearson upper bound~\citep{clopper1934}, and for $\alpha\in\{0.05,0.10\}$ the exact binomial $p$-value
+$P[\mathrm{Bin}(n,\alpha)\le V]$ for the null hypothesis that the risk is at least $\alpha$, corrected across the
+configurations of a model with Holm's procedure at $\delta=0.10$. A split-half check (1,000 random halves) records how
+often the lowest-bit configuration that passes on one half exceeds $\alpha$ on the other. On AIME we report only the mean
+per-problem loss and the opposite gain, with bootstrap intervals.
+
+
 \begin{figure*}[t]
 \centering
 \resfig{acl_figE_km.pdf}{Kaplan-Meier curves of output length for the six confirmatory cells}
@@ -826,6 +814,43 @@ temperature. Left: $\exp(\Lm)-1$ and CTIR with 95\% intervals. Right: loop rate 
 \label{fig:temp}
 \end{figure*}
 
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Tier & Model & Quantization & Decoding / bench. \\
+\midrule
+P0 & \qwen & BF16, W3-self, W3-wiki & samp, greedy / MATH \\
+P0 & \qwen & BF16 (noise) & samp2, greedy2 / MATH \\
+P0 & \qwen & W3-\textsc{cl}, W4-self & samp / MATH \\
+P0 & \rone & BF16, W3-self & samp, greedy / MATH \\
+P0 & \rone & W3-numina, W4-self & samp / MATH \\
+P0 & \rone & BF16 (noise) & samp2, greedy2 / MATH \\
+\midrule
+P1 & \rone & BF16, W3-self, W3-wiki & samp, greedy / AIME \\
+P1 & \rone & W3-numina & samp / AIME \\
+P1 & \qwenh & BF16, W3-wiki, W3-self & samp / MATH \\
+P1 & \qwen & BF16, W3-self & $T$ 0.3, 1.0 / MATH \\
+P1 & \qwen & W3-self, W3-wiki (seed 1) & samp / MATH \\
+P1 & R1-1.5B & BF16, W3-numina & samp / MATH \\
+P1 & R1-8B$^\dagger$ & BF16, W3-self & samp, greedy / MATH \\
+\midrule
+P2 & \qwen & BF16, W3-self, W3-wiki & samp, greedy / AIME \\
+P2 & \qwen & W4-self & samp, greedy / AIME \\
+P2 & \qwen & W3-\textsc{cl} & samp / AIME \\
+\bottomrule
+\end{tabular}}
+\caption{Cells: P0 18, P1 22, P2 9. The first row is the confirmatory $2\times2$ design; all other cells are
+exploratory. MATH = MATH-500 (one sample); AIME = AIME 2024 + 2025 (60 problems; four samples under sampling, one under
+greedy). $^\dagger$Only if budget allows. Cells run in a fixed priority order; if the budget runs out, cells are dropped
+in a preregistered order (R1-8B, \qwen{} AIME W4 and \textsc{cl}, \rone{} AIME W3-wiki, R1-1.5B, $T=0.3$, calibration
+replicates, $T=1.0$), and dropped cells are listed in Appendix~\ref{app:prereg}. A further tier (eight-sample AIME
+repeats and W3 round-to-nearest) was planned but is not run.}
+\label{tab:cells}
+\end{table}
 
 \begin{table*}[h]
 \centering\small
