@@ -95,3 +95,12 @@ cut_order:
 conditional:
   P1_fallback:
     - r1q7__w4__self__samp__aime
+  # 사후 탐색(2026-12-19, 맹검 해제 후, docs/decision_log.md): calibration 표본 시드 2–4. 확증 판정에 쓰지 않음.
+  # 시드마다 self → wiki 순서라 중간에 멈춰도 짝이 남는다. Pod A: bash runpod/chain.sh q4h,q4b P4
+  P4:
+    - q4b__w3__self_s2__samp__math500
+    - q4b__w3__wiki_s2__samp__math500
+    - q4b__w3__self_s3__samp__math500
+    - q4b__w3__wiki_s3__samp__math500
+    - q4b__w3__self_s4__samp__math500
+    - q4b__w3__wiki_s4__samp__math500
