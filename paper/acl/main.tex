@@ -104,13 +104,17 @@ the pattern extends.
 \section{Introduction}
 \label{sec:intro}
 
-Reasoning models produce thousands of tokens before they produce an answer, so the cost of serving them is dominated by
-autoregressive decoding~\citep{deepseek2025r1,yang2025qwen3}. Weight-only quantization lowers the memory traffic of each
-decoding step~\citep{frantar2023gptq,frantar2025marlin}, and three-bit weights would make a large saving. Three-bit
-models lose much of their accuracy on hard problems~\citep{liu2025quantizationhurts,li2025quantizationmeetsreasoning};
-whether they also write longer chains of thought, which would cancel part of the saving per token, is disputed.
-\citet{liu2025quantizationhurts} find that quantized models do not produce longer outputs, whereas later studies report
-longer outputs~\citep{lotfi2026quantizedthinklonger,lian2026quantizationinflates,bao2026ratio,athmaram2026tempquant}.
+Does a three-bit reasoning model think longer? For one model family, Qwen3-4B quantized with three-bit GPTQ, the
+published answers range from no detectable change~\citep{shin2026qwer} through a $48.7\%$ increase in
+tokens~\citep{lian2026quantizationinflates} to more than double the mean length~\citep{bao2026ratio} and $84\%$ of
+responses at the length limit~\citep{athmaram2026tempquant} (Table~\ref{tab:prior}). Across models the picture is the
+same: \citet{liu2025quantizationhurts} find no longer outputs, while later studies do~\citep{lotfi2026quantizedthinklonger}.
+The disagreement matters for serving. Reasoning models emit thousands of tokens per answer, so decoding dominates their
+cost~\citep{deepseek2025r1,yang2025qwen3}; weight-only quantization cuts the memory traffic of each decoding
+step~\citep{frantar2023gptq,frantar2025marlin}, but longer chains of thought would give back part of that saving, on
+top of the accuracy that three-bit models already lose on hard
+problems~\citep{liu2025quantizationhurts,li2025quantizationmeetsreasoning}. A practitioner cannot tell from these
+reports whether to expect inflation, or what to change to avoid it.
 
 \begin{table*}[t]
 \centering\small
@@ -138,8 +142,8 @@ Table~1. The metrics differ between rows and are not directly comparable.}
 
 These reports are hard to reconcile because they vary several factors at once (Table~\ref{tab:prior}).
 \citet{lian2026quantizationinflates} quantize Qwen3-4B-Thinking-2507 with GPTQ at three bits (group size 128),
-calibrate on traces that the target BF16 model generated for OpenR1-Math-220k problems, and decode greedily; they report
-a 48.7\% increase in tokens averaged over benchmarks and 19.2\% on AIME25. \Pilot{} used the same model and the same
+calibrate on traces that the target BF16 model generated for OpenR1-Math-220k problems, and decode greedily (AIME25:
+$+19.2\%$). \Pilot{} used the same model and the same
 kind of calibration but sampled at temperature 0.6, and found $+3.1\%$ mean tokens on AIME 2025 with a 95\% interval
 that contains zero. The two settings differ mainly in the decoding rule. RATIO~\citep{bao2026ratio} and
 TempQuant~\citep{athmaram2026tempquant} sample at temperature 0.6 from the original, hybrid Qwen3-4B in thinking mode,
@@ -148,8 +152,8 @@ increases. These settings differ from that of \pilot{} in the calibration data a
 adds a further confound: a model that fails more often also gives up later or runs into the token budget, so a drop in
 accuracy can look like inflation.
 
-We therefore ask a narrower question than earlier work: \emph{on a single checkpoint, does three-bit token inflation
-depend on the decoding rule, on the calibration data, or on their combination?} Our contributions are:
+We resolve the disagreement by asking a narrower question: \emph{on a single checkpoint, does three-bit token
+inflation depend on the decoding rule, on the calibration data, or on their combination?} Our contributions are:
 \begin{itemize}
 \item \textbf{A confirmatory $2\times2$ test on one checkpoint.} On Qwen3-4B-Thinking-2507 and MATH-500 we cross greedy
 decoding and recommended sampling with self-trace and WikiText calibration, and test the decoding effect, the
