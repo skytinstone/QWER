@@ -9,7 +9,7 @@
 | `arxiv.tex` | 실명판 래퍼 (`\def\ARXIV{1}\input{main}`) → `paper/arXiv.pdf` |
 | `references.bib` | 검증된 bib. Lian et al. 은 EMNLP 2026 판, TempQuant 추가 |
 | `acl.sty`, `acl_natbib.bst` | acl-style-files commit d5adc82 (2026-06-29). `preprint` 옵션 지원 |
-| `review_round1.md`, `revision_analysis.md` | 이전 검토 기록 (Deviation 1 이전 원고 기준) |
+| (이동) | 내부 검토 기록은 `docs/reviews/` 로 옮김 |
 
 두 판의 차이 (모두 `\ifanon` 안):
 - 저자: "Anonymous ACL submission" / Minseok Shin, Horcrux Technologies (arxiv-v1 의 저자 블록).
@@ -43,6 +43,8 @@ cp arxiv.pdf ../arXiv.pdf        # 실명판 (arXiv)
   ("github" 는 참고문헌의 Hugging Face 저장소 URL 에서만 나온다). 코드 링크는 익명 저장소(예: anonymous.4open.science)로.
 - OpenReview: Responsible NLP checklist(E1 AI 보조 사용 공개), 저자 전원 프로필, 심사 봉사자(reviewer) 지정.
 
-## arXiv 업로드 시점
-**ARR 제출(2027-01-04) 이후에만** 올린다. 그 전에는 `arXiv.pdf` 를 빌드만 한다. 이전 preprint(arXiv:2612.01177)는
-`shin2026qwer` 로 인용한다(익명판은 3인칭 "Shin (2026)", 실명판은 "our earlier report").
+## arXiv 업로드
+`bash tools/make_arxiv_bundle.sh` → `dist/arxiv/arxiv_source.tar.gz`(업로드용 소스) + `arxiv_check.pdf`(같은 소스로 빌드한 확인용).
+묶음은 `arxiv.tex` 를 펼친 `main.tex` 하나, `main.bbl`, 스타일 파일, 실제로 읽힌 표·그림만 담는다.
+이전 preprint 는 `shin2026qwer` = arXiv:2612.01177**v1** 로 고정 인용한다(같은 번호에 새 판을 올려도 인용이 가리키는 판이 바뀌지 않게).
+업로드 시점과 방식(새 제출 대 v2 교체)은 ARR 의 preprint 선택과 함께 결정한다(docs/decision_log.md 2026-12-20).
