@@ -168,3 +168,11 @@ def test_reused_files_exist():
     ax = cells.axes()
     for p in list(ax["reuse_windows"].values()) + [ax["quant"]["w3/cl"]["windows"], ax["quant"]["w3/cl"]["weights"]]:
         assert (ROOT / p).exists(), p
+
+
+def test_cell_label_readable():
+    from qwer.acl.cells import cell_label, config_label
+    assert cell_label("q4b__w3__self_s1__samp__math500") == "Qwen3-4B-T W3-self, draw 1 (samp., MATH)"
+    assert cell_label("r1q7__bf16__none__greedy2__aime") == "R1-7B BF16 (greedy rep., AIME)"
+    assert config_label("w3_cl") == r"W3-\textsc{cl}"
+    assert "_" not in cell_label("q4h__w3__wiki__samp__math500")

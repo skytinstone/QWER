@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import acl_report as R  # noqa: E402
 from qwer.acl import stats as S  # noqa: E402
-from qwer.acl.cells import tier_cells  # noqa: E402
+from qwer.acl.cells import MODEL_NAME, config_label, tier_cells  # noqa: E402
 
 ALPHAS = (0.05, 0.10)
 DELTA = 0.10
@@ -223,7 +223,7 @@ def write_tex(res, tdir):
          + " & ".join(f"$p_{{{a:.2f}}}$ & Holm" for a in ALPHAS) + r" \\", r"\midrule"]
     for m, r in res["math500"].items():
         for i, lab in enumerate(r["labels"]):
-            t.append(f"{m} & {_tex(lab)} & {r['bits'][i]} & {r['V'][i]} & {100 * r['V'][i] / r['n']:.1f} & "
+            t.append(f"{MODEL_NAME.get(m, m)} & {config_label(lab)} & {r['bits'][i]} & {r['V'][i]} & {100 * r['V'][i] / r['n']:.1f} & "
                      f"{100 * r['cp_upper'][i]:.1f} & "
                      + " & ".join(f"{r['alpha'][a]['p'][i]:.2g} & {'pass' if r['alpha'][a]['passed'][i] else 'fail'}"
                                   for a in ALPHAS) + r" \\")
@@ -236,14 +236,14 @@ def write_tex(res, tdir):
             x = r["alpha"][a]["split"]
             rate = "--" if x["rate_selected"] is None else f"{100 * x['rate_selected']:.1f}"
             mr = "--" if x["mean_val_risk"] is None else f"{100 * x['mean_val_risk']:.1f}"
-            s.append(f"{m} & {a:.2f} & {x['n_selected']}/{x['reps']} & {rate} & {mr} \\\\")
+            s.append(f"{MODEL_NAME.get(m, m)} & {a:.2f} & {x['n_selected']}/{x['reps']} & {rate} & {mr} \\\\")
     s += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "risk_split.tex").write_text("\n".join(s) + "\n", encoding="utf-8")
     a = [r"\begin{tabular}{llrl}", r"\toprule", r"Model & Config & Loss (\%) [95\% CI] & Gain (\%) [95\% CI] \\",
          r"\midrule"]
     for cid, r in res["aime"].items():
         L_, G = r["loss"], r["gain"]
-        a.append(f"{cid.split('__')[0]} & {_tex(r['label'])} & {100 * L_['mean']:.1f} [{100 * L_['lo']:.1f}, {100 * L_['hi']:.1f}] & "
+        a.append(f"{MODEL_NAME.get(cid.split('__')[0])} & {config_label(r['label'])} & {100 * L_['mean']:.1f} [{100 * L_['lo']:.1f}, {100 * L_['hi']:.1f}] & "
                  f"{100 * G['mean']:.1f} [{100 * G['lo']:.1f}, {100 * G['hi']:.1f}] \\\\")
     a += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "risk_aime.tex").write_text("\n".join(a) + "\n", encoding="utf-8")

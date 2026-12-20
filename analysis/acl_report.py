@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from qwer.acl import stats as S  # noqa: E402
 from qwer.acl import store  # noqa: E402
-from qwer.acl.cells import Cell, axes, parse, tier_cells  # noqa: E402
+from qwer.acl.cells import MODEL_NAME, Cell, axes, parse, tier_cells  # noqa: E402
 from qwer.acl.data import EXPECTED  # noqa: E402
 
 V_EN = S.VERDICT_EN
@@ -217,7 +217,7 @@ def write_tables(stage, rows, hyp, tdir):
         for m, r in hyp.get(k, {}).items():
             if m == "status" or r["dL"] is None:
                 continue
-            h.append(f"{k} ({m}, expl.) & $\\Delta L={r['dL']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & "
+            h.append(f"{k} ({MODEL_NAME.get(m, m)}, expl.) & $\\Delta L={r['dL']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & "
                      f"{'criterion met' if r['supported'] else 'criterion not met'} \\\\")
     h += [r"\bottomrule", r"\end{tabular}"]
     (tdir / f"acl_{stage}_hypotheses.tex").write_text("\n".join(h) + "\n", encoding="utf-8")

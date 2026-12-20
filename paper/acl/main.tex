@@ -530,7 +530,7 @@ the mean number of segments, both averaged over the correct samples of $\Pstar$,
 which holds exactly: length is the number of segments times their mean length. Every inflated cell has more segments
 and shorter ones (Figure~\ref{fig:decomp}). \qwen{} W3-wiki writes 2.2 times as many segments, each $22\%$ shorter, and
 uses 3.02 reflection markers per 1,000 characters against 2.35 in BF16; \qwenh{} W3-wiki shows the same pattern more
-strongly. The quantized model does not take longer steps; it reconsiders more often. A weaker stop signal is not the
+strongly. The quantized model does not take longer steps; it reconsiders more often (Figure~\ref{fig:example}). A weaker stop signal is not the
 general cause: the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \qwenh{} W3-wiki,
 the most inflated cell. \rone{} W3-wiki, from the second
 study, shows the same split (Table~\ref{tab:study2}). R1-8B is excluded: its reasoning
@@ -826,6 +826,17 @@ answers, while they classify failures with an LLM judge, so our rate is closer t
 \section{Additional Exploratory Results}
 \label{app:more}
 
+\begin{figure*}[!t]
+\centering
+\restable{examples.tex}{example reasoning texts: BF16 and W3-wiki on one problem, middle segments}
+\caption{Post hoc: one MATH-500 problem per model, solved by both BF16 and W3-wiki under sampling. The problem is
+chosen by a rule fixed before any text was read: among problems that the first sample solves in both cells with a
+closed reasoning span, the one with the median ratio of reasoning lengths. Shown are the first characters of the five
+reflection segments around the middle of each reasoning span. On \qwen{}, W3-wiki keeps rereading the problem
+statement; on \qwenh{}, it keeps proposing alternative readings of an unambiguous question.}
+\label{fig:example}
+\end{figure*}
+
 \paragraph{Answer-level risk (definition).} Following \citet{lee2026redline}, the \emph{loss} on a problem is the event that the BF16
 reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration is the fraction of
 problems with a loss. On MATH-500 (sampling, $n=500$), for each quantized configuration of \qwen{} (W3-self, W3-wiki,
@@ -864,14 +875,15 @@ the all-sample scale.}
 \caption{All quantized cells against their BF16 reference. $\exp(\Lm)-1$ in percent with a 95\% paired bootstrap
 interval; CTIR is the all-sample ratio (\S\ref{sec:aux}); truncation and accuracy differences in percentage points;
 verdicts by the rule of \S\ref{sec:metric}. Only the six confirmatory cells enter Table~\ref{tab:confirm}; all other rows
-are exploratory.}
+are exploratory. Qwen3-4B-T and -H are \qwen{} and the original Qwen3-4B; MATH is MATH-500; ``draw'' is the calibration
+draw.}
 \label{tab:metrics}
 \end{table*}
 
 \begin{table*}[t]
 \centering\small
 \restable{dev1_noise.tex}{noise floor: BF16 rep2 (samp2, greedy2) against BF16, same columns as the metrics table}
-\caption{Noise floor: a repeated BF16 run (samp2: new seeds; greedy2: 16 instead of 256 concurrent sequences) against the original
+\caption{Noise floor: a repeated BF16 run (sampling rep.: new seeds; greedy rep.: 16 instead of 256 concurrent sequences) against the original
 BF16 run, with the same columns as Table~\ref{tab:metrics}. A quantized effect of the size shown here is not
 distinguishable from run-to-run variation.}
 \label{tab:noise}
