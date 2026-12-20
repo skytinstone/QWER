@@ -1,6 +1,6 @@
 # Deviation 1 보고서 / Deviation 1 report
 
-생성 / generated: 2026-12-20 22:50 · 기준: docs/preregistration_acl.md 6절 · 원자료: results/acl/*/*.jsonl
+생성 / generated: 2026-12-21 01:02 · 기준: docs/preregistration_acl.md 6절 · 원자료: results/acl/*/*.jsonl
 
 ## 확증 검정 / Confirmatory tests (q4b, MATH-500)
 

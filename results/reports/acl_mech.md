@@ -1,5 +1,5 @@
 # 사후 메커니즘 분석 / post hoc mechanism analysis
-생성 / generated: 2026-12-20 22:49 · 기준: docs/decision_log.md 2026-12-20 (측정 전 고정) · 모두 사후 탐색
+생성 / generated: 2026-12-21 01:03 · 기준: docs/decision_log.md 2026-12-20 (측정 전 고정) · 모두 사후 탐색
 
 ## (M) 설정별 예측 변수와 결과
 
