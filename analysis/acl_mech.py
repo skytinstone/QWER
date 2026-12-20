@@ -190,6 +190,8 @@ def wrong_finished(cond, base):
 def text_rows():
     rows = []
     for f in sorted(TEXT.glob("*/*.jsonl")):
+        if f.stem.count("__") != 4:   # 스모크 등 셀이 아닌 파일
+            continue
         cell = parse(f.stem)
         if cell.is_bf16:
             continue
