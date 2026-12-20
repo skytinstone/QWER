@@ -93,10 +93,10 @@ model's own reasoning traces with WikiText roughly doubles the length of solved 
 while no decoding effect is detected; greedy decoding enlarges the WikiText penalty only on the all-sample scale,
 through loops and truncation. Over five calibration draws, self-trace calibration changed length by $-8\%$ to $+12\%$ and
 WikiText calibration by $+56\%$ to $+87\%$. A second confirmatory study, whose outputs did not exist when it was
-fixed, reproduces the calibration effect on DeepSeek-R1-Distill-Qwen-7B ($+0.22$) and confirms that length rises with the
-share of WikiText in the calibration set; descriptively, a quarter of self traces is enough to keep length within
-$8\%$ of full precision. Post hoc, inflated models write more reflection segments rather than longer ones, and their
-divergence from the full-precision model on its own traces tracks inflation (Spearman $\rho=+0.69$, twelve
+fixed, reproduces the calibration effect on DeepSeek-R1-Distill-Qwen-7B ($+0.22$), confirms that length rises with the
+share of WikiText in the calibration set, and confirms that inflated models write more reflection segments rather than
+longer ones; descriptively, a quarter of self traces is enough to keep length within $8\%$ of full precision. Post hoc,
+the divergence of a quantized model from full precision on its own traces tracks inflation (Spearman $\rho=+0.69$, twelve
 configurations), whereas WikiText perplexity ranks the same models in reverse.
 \end{abstract}
 
@@ -813,7 +813,10 @@ H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.0
 ($+0.17$ [$+0.09$, $+0.24$], 38 problems) but not on \rone{} ($+0.05$ [$-0.30$, $+0.36$]) (Table~\ref{tab:hyp}). On
 \qwen{} AIME, W3-wiki fails mostly with a finished wrong answer: truncation is $3.3\%$ against $18.3\%$ in BF16. A
 correct candidate answer followed by a wrong final answer is rare, at most
-$2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}} On \qwenh{}, W3-self passes the answer-level risk certification ($2.4\%$) and W3-wiki does not
+$3.4\%$ of the samples of any cell. In the setting closest to \citet{lotfi2026quantizedthinklonger}, R1-1.5B with
+three-bit GPTQ on MATH-500 under sampling (our calibration: NuminaMath), it accounts for $11.9\%$ of errors (BF16:
+$4.1\%$), against their $26\%$ in BF16 and up to $52\%$ under three-bit AWQ. Our rule counts only stated candidate
+answers, while they classify failures with an LLM judge, so our rate is closer to a lower bound. On \qwenh{}, W3-self passes the answer-level risk certification ($2.4\%$) and W3-wiki does not
 ($27.2\%$) (Table~\ref{tab:risk}).
 
 \section{Additional Exploratory Results}
