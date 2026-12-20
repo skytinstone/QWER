@@ -152,6 +152,9 @@ def main(argv=None):
         from qwer.acl import textfeat
 
         print(f"[textfeat] {textfeat.run(a.models or None)} 셀 처리")
+        from qwer.acl import examples   # 본문 예시 (선택 규칙은 qwer/acl/examples.py 머리말)
+
+        print(f"[examples] {examples.run()} 셀")
         return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))

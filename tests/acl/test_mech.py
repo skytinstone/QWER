@@ -79,3 +79,19 @@ def test_decompose_adds_up():
     assert abs(d["L_seglen"][0]) < 1e-12
     assert d["L_chars"][0] == pytest.approx(d["L_seg"][0] + d["L_seglen"][0])
     assert np.isfinite(d["reflect_per_1k"][0])
+
+
+def test_examples_select_median_and_segments():
+    from qwer.acl import examples
+    from qwer.acl.textfeat import features
+
+    t = "Start.\nWait, check. Hmm, again.\nOkay, wait no.</think>ans"
+    segs = examples.segments(examples.think(t))
+    assert len(segs) == features(t)["n_seg"]
+    assert "".join(segs) == examples.think(t)
+    recs = lambda ids: [{"problem_id": p, "sample_idx": 0, "correct": True} for p in ids]  # noqa: E731
+    base = {(p, 0): "x" * 10 + "</think>" for p in "abcd"}
+    cond = {("a", 0): "x" * 5 + "</think>", ("b", 0): "x" * 20 + "</think>", ("c", 0): "x" * 40 + "</think>",
+            ("d", 0): "x" * 30}   # d 는 </think> 없음 → 제외
+    p, r, n = examples.select(recs("abcd"), recs("abcd"), cond, base)
+    assert (p, n) == ("b", 3)
