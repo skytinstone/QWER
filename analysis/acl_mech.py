@@ -113,9 +113,18 @@ def load_probe():
     return rows
 
 
+# Deviation 3 (2026-12-20) 셀(혼합 보정, RTN)은 M1 을 정한 뒤 생긴 설정이라 M1·M2·M3 에 넣지 않는다(기술 범위 "all+" 에만).
+DEV3_CALIB = ("mix25", "mix50", "mix75", "rtn")
+
+
+def is_dev3(prefix):
+    return prefix.split("__")[2] in DEV3_CALIB
+
+
 def predict(rows):
     out = {}
-    for scope, sel in (("q4b", [r for r in rows if r["model"] == "q4b"]), ("all", rows)):
+    base = [r for r in rows if not is_dev3(r["prefix"])]
+    for scope, sel in (("q4b", [r for r in base if r["model"] == "q4b"]), ("all", base), ("all+", rows)):
         res = {"n": len(sel)}
         if len(sel) >= 4:
             for pk, _ in PREDICTORS:
@@ -219,7 +228,8 @@ def report(rows, pred, trows):
         L.append(f"| `{r['prefix']}` | {_f(r['kl'], 4, False)} | {_f(r['dnll'])} | {_f(r['top1_disagree'], 3, False)} | "
                  f"{_f(r['wiki'])} | {_f(r['d_lp_end'], 2)} | {_f(r['L'])} | {_f(r['ctir'])} | {_f(r['dacc'])} | "
                  f"{'예' if r['requantized'] else '아니오'} | {r['cholesky_match'] if r['requantized'] else '–'} |")
-    for scope, title in (("q4b", "q4b 설정 안 (M1 주 분석)"), ("all", "모델 통합 (M3, 기술)")):
+    for scope, title in (("q4b", "q4b 설정 안 (M1 주 분석)"), ("all", "모델 통합 (M3, 기술)"),
+                         ("all+", "Deviation 3 설정 포함 (기술)")):
         res = pred.get(scope, {})
         L += ["", f"### Spearman ρ — {title}, 설정 n = {res.get('n', 0)}", "",
               "| 예측 변수 | " + " | ".join(n for _, n in OUTCOMES) + " |", "|---|" + "---|" * len(OUTCOMES)]
@@ -353,8 +363,9 @@ def figure(rows, path):
         if pk == "kl":
             ax.set_xscale("log")
         ax.set_xlabel(xl, color=TEXT2)
-        q = [r for r in pts if r["model"] == "q4b"]
-        rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts], [r["L"] for r in pts])
+        q = [r for r in pts if r["model"] == "q4b" and not is_dev3(r["prefix"])]
+        rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts if not is_dev3(r["prefix"])],
+                                                                      [r["L"] for r in pts if not is_dev3(r["prefix"])])
         ax.text(0.03 if pk == "kl" else 0.97, 0.98, f"\u03c1 q4b {_signed(rq)} (n={len(q)})\n\u03c1 all {_signed(ra)} (n={len(pts)})",
                 transform=ax.transAxes, va="top", ha="left" if pk == "kl" else "right", fontsize=5.4, color="#191919")
     axs[0].set_ylim(lo, hi)
