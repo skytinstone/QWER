@@ -388,9 +388,8 @@ Generation uses vLLM 0.33.0~\citep{kwon2023vllm} with Transformers 5.20.2~\citep
 as token IDs rendered with each model's official chat template (Appendix~\ref{app:prompts}), one request per sample,
 and a maximum context of 34,816 tokens. Generated text and token IDs are stored for every sample. Quantization uses our
 implementation of GPTQ in PyTorch; no custom kernels are used. Each run uses a single NVIDIA A100 80\,GB GPU, recorded
-with every sample. \todo{GPU-hours per model, from the per-cell timing log}
-\ifanon Code, cell definitions, the preregistration with its deviations and decision log, and per-sample outputs are
-available at \anonrepo.\else Code, cell definitions, the preregistration and its deviations are
+with every sample. The study used about 92 A100 GPU-hours (Appendix~\ref{app:prereg}).
+\ifanon Code, preregistration, decision log and per-sample outputs: \anonrepo.\else Code, cell definitions, the preregistration and its deviations are
 available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will be released.\fi
 
 % ===========================================================================
@@ -717,7 +716,10 @@ the per-contrast Holm decision for $I$ could overwrite the common-set decision.
 \paragraph{During the runs.} The first \rone{} W3-self quantization stopped when a single-precision Cholesky
 factorization failed; the double-precision fallback of \S\ref{sec:confirmdesign} was added before any quantized output
 of \rone{} was generated, and it leaves every layer that does not fail unchanged.
-No planned cell was dropped; every cell of Table~\ref{tab:cells} completed.
+No planned cell was dropped; every cell of Table~\ref{tab:cells} completed. From the step timestamps of the run logs,
+the study used about 92 A100 GPU-hours: 44 for the two Qwen3-4B checkpoints, 27 for the three R1 models, 7 for the
+second confirmatory study, 11 for the post hoc probes and 4 for runs stopped before the first deviation (setup and idle
+time excluded).
 \paragraph{After unblinding.} The confirmatory analysis was run once all confirmatory and noise cells had finished;
 its decisions were not changed afterwards. Later additions are exploratory or post hoc and are labelled as such:
 calibration draws 2--4 of \qwen{} W3-self and W3-wiki under sampling; the analyses of \S\ref{sec:mech}, whose
