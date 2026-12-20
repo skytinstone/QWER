@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# ACL 심사용 익명 스냅샷 브랜치(acl2027-anon)를 만든다. 작업 트리는 건드리지 않는다(git plumbing 만 사용).
+#   bash tools/make_anon_snapshot.sh            # acl2027 → acl2027-anon (새 커밋 하나, 작성자 Anonymous)
+#   git push origin acl2027-anon                # 그 다음 anonymous.4open.science 에서 이 브랜치를 익명화
+# 넣는 것: ACL 연구 코드·설정·사전등록·결정 기록·테스트·RunPod 스크립트·결과(jsonl, 표, 보고서, acl 그림).
+# 빼는 것: paper/(실명 PDF·이전 원고), 이전 프로젝트 결과·설정·문서, 노트북, tools/.
+# runpod/ 의 저장소 주소·git 사용자 이름·이메일은 자리표시자로 바꾼다(익명화 사이트의 용어 치환은 PDF 에 적용되지 않으므로
+# 바이너리는 acl 그림만 넣는다).
+set -euo pipefail
+SRC=${1:-acl2027}
+DST=acl2027-anon
+cd "$(git rev-parse --show-toplevel)"
+
+INCLUDE=(qwer analysis configs/acl tests/acl runpod scripts/run_acl.py scripts/check_overlap.py
+         docs/preregistration_acl.md docs/decision_log.md docs/acl_assumptions.md docs/overlap_report.md
+         docs/runpod_timing.md requirements-acl.txt requirements.txt .gitignore
+         results/acl results/tables results/reports)
+
+IDX=$(mktemp); trap 'rm -f "$IDX"' EXIT
+export GIT_INDEX_FILE="$IDX"
+git read-tree --empty
+for p in "${INCLUDE[@]}"; do
+  git ls-tree -r --full-tree "$SRC" -- "$p" | grep -v '/__pycache__/' | git update-index --index-info
+done
+git ls-tree -r --full-tree "$SRC" -- results/figures | grep -E 'results/figures/acl_fig' | git update-index --index-info
+git update-index --force-remove runpod/monitor.ipynb 2>/dev/null || true
+
+# runpod/ 텍스트의 신원 정보를 자리표시자로
+while read -r mode sha _ path; do
+  new=$(git cat-file blob "$sha" | sed -e 's#skytinstone/QWER#ANONYMOUS/REPO#g' \
+        -e "s#SHiBA's MASTER#anonymous#g" -e 's#110448207+skytinstone@users.noreply.github.com#anonymous@example.com#g' \
+        -e 's#skytinstone#ANONYMOUS#g' | git hash-object -w --stdin)
+  git update-index --cacheinfo "$mode,$new,$path"
+done < <(git ls-files -s -- runpod)
+
+README=$(cat <<'EOF'
+# Calibration data, not decoding, drives token inflation in 3-bit reasoning models — code and data
+
+Anonymous snapshot for review.
+
+- `docs/preregistration_acl.md` — preregistration and its deviations (sections 6–8); `docs/decision_log.md` — every
+  later decision with its date and whether it was made before or after results were seen.
+- `configs/acl/` — cell definitions (`axes.yaml`) and run tiers (`plan.yaml`).
+- `qwer/acl/` — calibration windows, GPTQ quantization, generation, scoring, statistics, text features.
+- `scripts/run_acl.py` — entry point (`calib`, `quant`, `eval`, `probe`, `textfeat`); `runpod/` — the run scripts.
+- `analysis/acl_dev1.py` (confirmatory tests), `acl_study2.py` (second confirmatory study), `acl_mech.py` (post hoc),
+  `acl_report.py`, `acl_risk.py`, `acl_figures.py` — every number and table of the paper is computed from
+  `results/acl/**.jsonl` by these scripts.
+- `results/` — per-sample outputs (`results/acl/`), generated tables, reports and figures.
+- `tests/acl/` — CPU tests (`pytest -q tests/acl`).
+
+Install: `pip install -r requirements-acl.txt`.
+EOF
+)
+h=$(printf '%s\n' "$README" | git hash-object -w --stdin)
+git update-index --add --cacheinfo "100644,$h,README.md"
+
+TREE=$(git write-tree)
+PARENT=()
+git rev-parse -q --verify "refs/heads/$DST" >/dev/null && PARENT=(-p "$DST")
+SRC_SHA=$(git rev-parse --short "$SRC")
+C=$(GIT_AUTHOR_NAME=Anonymous GIT_AUTHOR_EMAIL=anonymous@example.com \
+    GIT_COMMITTER_NAME=Anonymous GIT_COMMITTER_EMAIL=anonymous@example.com \
+    git commit-tree "$TREE" ${PARENT[@]+"${PARENT[@]}"} -m "anonymous snapshot")
+git update-ref "refs/heads/$DST" "$C"
+echo "$DST → $C (원본 $SRC_SHA), 파일 $(git ls-tree -r "$C" | wc -l | tr -d ' ')개"

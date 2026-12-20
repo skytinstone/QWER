@@ -40,6 +40,8 @@
 % ---------------------------------------------------------------------------
 % Placeholders for results that do not exist yet.
 \newcommand{\todo}[1]{\textcolor{red}{[TBD: #1]}}
+% Anonymous review repository (anonymous.4open.science, branch acl2027-anon built by tools/make_anon_snapshot.sh)
+\newcommand{\anonrepo}{\todo{anonymous.4open.science URL}}
 \newcommand{\resultsdir}{../../results}
 % \restable{file}{description}: \input the generated table if it exists,
 % otherwise print a placeholder box naming the file it waits for.
@@ -387,8 +389,8 @@ as token IDs rendered with each model's official chat template (Appendix~\ref{ap
 and a maximum context of 34,816 tokens. Generated text and token IDs are stored for every sample. Quantization uses our
 implementation of GPTQ in PyTorch; no custom kernels are used. Each run uses a single NVIDIA A100 80\,GB GPU, recorded
 with every sample. \todo{GPU-hours per model, from the per-cell timing log}
-\ifanon Code, cell definitions, the preregistration and per-sample outputs will be released.
-\todo{anonymous repository link for review}\else Code, cell definitions, the preregistration and its deviations are
+\ifanon Code, cell definitions, the preregistration with its deviations and decision log, and per-sample outputs are
+available at \anonrepo.\else Code, cell definitions, the preregistration and its deviations are
 available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will be released.\fi
 
 % ===========================================================================
