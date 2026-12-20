@@ -10,29 +10,32 @@
 % results/tables/*.tex, which analysis/acl_dev1.py, analysis/acl_report.py and analysis/acl_risk.py compute from
 % results/acl/<model>/<cell>.jsonl. Until a table exists, a red placeholder box is printed instead. Text marked
 % \todo{...} must be written after the analysis has run. Numbers in the Introduction are from the cited papers.
-\documentclass[11pt]{article}
-
-% ---------------------------------------------------------------------------
 % Build switch. arxiv.tex defines \ARXIV before \input{main}.
 \newif\ifanon
 \ifdefined\ARXIV\anonfalse\else\anontrue\fi
 \ifanon
+  \documentclass[11pt]{article}
   \usepackage[review]{acl}
+  \usepackage{times}
+  \usepackage{latexsym}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{microtype}
+  \usepackage{amsmath}
+  \usepackage{amssymb}
 \else
-  \usepackage[preprint]{acl}
+  % Named preprint: the layout of the earlier report (paper/qwer.sty: title between a 4pt and a 1pt rule,
+  % full-width abstract, two-column body, numeric citations). The appendix is set in one column (see \appendix).
+  \documentclass[10pt]{article}
+  \usepackage{qwer}
+  % run-in paragraph heads in this paper already end with a full stop
+  \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}
+  \usepackage[utf8]{inputenc}
 \fi
-
-\usepackage{times}
-\usepackage{latexsym}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{amsmath}
-\usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
@@ -71,20 +74,23 @@
 \newcommand{\qwenh}{Qwen3-4B-H}
 \newcommand{\rone}{R1-7B}
 
+\ifanon
 \title{Does Three-Bit Quantization Make Reasoning Models Think Longer?\\ It Depends on the Calibration Data}
+\else
+\title{Does Three-Bit Quantization Make Reasoning Models\\ Think Longer? It Depends on the Calibration Data}
+\fi
 
 \ifanon
 \author{Anonymous ACL submission}
 \else
-\author{Minseok Shin \\
-  Horcrux Technologies, Seoul, Republic of Korea \\
-  \texttt{minseokshin@horcruxtechnologies.com} \quad \texttt{stevenshin16@korea.ac.kr}}
+\author{Minseok Shin}
+\affiliation{Horcrux Technologies, Seoul, Republic of Korea}
+\contact{https://www.horcruxtechnologies.com\\minseokshin@horcruxtechnologies.com\quad stevenshin16@korea.ac.kr}
+\keywords{reasoning models; weight-only quantization; GPTQ; calibration data; chain-of-thought length; token
+inflation; preregistration.}
 \fi
 
-\begin{document}
-\maketitle
-
-\begin{abstract}
+\newcommand{\abstracttext}{%
 Does three-bit weight-only quantization make reasoning models think longer? For Qwen3-4B with three-bit GPTQ, published
 reports range from no clear change to more than double the output length, and they differ in both the decoding rule and
 the calibration data. We test which of the two explains the difference on one checkpoint, Qwen3-4B-Thinking-2507, in a
@@ -99,8 +105,17 @@ penalty only on the all-sample scale, through loops and truncation. A second con
 cells were generated, finds the calibration effect on DeepSeek-R1-Distill-Qwen-7B at a third of the size ($+0.22$), and
 a quarter of self traces in the calibration set keeps length within $8\%$ of full precision. Post hoc, inflated models
 write more reflection segments rather than longer ones; divergence from full precision on the model's own traces
-separates the two calibration sources, whereas WikiText perplexity ranks the WikiText-calibrated models best.
+separates the two calibration sources, whereas WikiText perplexity ranks the WikiText-calibrated models best.}
+
+\begin{document}
+\ifanon
+\maketitle
+\begin{abstract}
+\abstracttext
 \end{abstract}
+\else
+\qwerfront{\abstracttext}
+\fi
 
 % ===========================================================================
 \section{Introduction}
@@ -663,10 +678,29 @@ The Qwen3 models and OpenR1-Math and NuminaMath-1.5 are released under Apache-2.
 under MIT and WikiText under CC BY-SA 3.0; the dataset cards of MATH-500 and of the AIME sets we use state no license.
 We use all of them for non-commercial research, consistent with their intended use.
 
+\ifanon\else\bibliographystyle{plainnat}\fi
 \bibliography{references}
 
 % ===========================================================================
 \appendix
+\ifanon\else
+% Named build: appendix in one column, with every float set where it appears, so no page is left half empty.
+\clearpage\onecolumn
+\makeatletter
+% Real floats placed "here" when possible (!htbp), so text fills the space around them; column-width floats keep
+% about their two-column size, page-width floats use the full width.
+\let\apporigfigure\figure \let\endapporigfigure\endfigure
+\let\apporigtable\table \let\endapporigtable\endtable
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{4}\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt plus 2pt}\setlength{\@fpbot}{0pt plus 1fil}
+\renewenvironment{figure}[1][]{\apporigfigure[!htbp]\centering\begin{minipage}{0.62\linewidth}\small}{\end{minipage}\endapporigfigure}
+\renewenvironment{table}[1][]{\apporigtable[!htbp]\centering\begin{minipage}{0.8\linewidth}\small}{\end{minipage}\endapporigtable}
+\renewenvironment{figure*}[1][]{\apporigfigure[!htbp]\small}{\endapporigfigure}
+\renewenvironment{table*}[1][]{\apporigtable[!htbp]\small}{\endapporigtable}
+\makeatother
+\fi
 
 \section{Preregistration, Deviation and Decision Log}
 \label{app:prereg}
