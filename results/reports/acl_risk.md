@@ -1,6 +1,6 @@
 # 보조 분석: 답 단위 손실 위험 / Answer-level regression risk (Redline)
 
-생성 / generated: 2026-12-20 18:35 · 기준 / criteria: docs/preregistration_acl.md 5절 (가설·게이트 아님 / auxiliary, not a hypothesis or gate) · 지표 / metric: reference-relative risk (Lee et al., 2026, arXiv:2609.33887)
+생성 / generated: 2026-12-20 22:21 · 기준 / criteria: docs/preregistration_acl.md 5절 (가설·게이트 아님 / auxiliary, not a hypothesis or gate) · 지표 / metric: reference-relative risk (Lee et al., 2026, arXiv:2609.33887)
 
 > **주의 / Warning**: `--allow-incomplete` — 미완료 셀 포함. Incomplete cells included.
 
