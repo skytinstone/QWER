@@ -334,7 +334,8 @@ def figure(rows, path):
     """사후 (M): 설정별 L 대 두 예측 변수. 왼쪽 teacher-forced KL(BF16‖Q)(로그축), 오른쪽 WikiText log PPL 비.
     색 = 모델(q4b 파랑, q4h 주황, R1 계열 회색 + 직접 라벨), 모양 = 보정 데이터, 속 빈 기호 = 보정 시드 ≥ 1.
     같은 모델·시드의 self→wiki 를 가는 선으로 잇는다. 모서리에 Spearman ρ (q4b 안; 전체)."""
-    pts = [r for r in rows if r["kl"] is not None and r["L"] is not None and r["wiki"] is not None]
+    pts = [r for r in rows if r["kl"] is not None and r["L"] is not None and r["wiki"] is not None
+           and not is_dev3(r["prefix"])]  # Deviation 3 설정은 M 분석 밖 (2차 확증 표에서 따로 보고)
     if len(pts) < 3:
         return False
     plt = _plt()
@@ -364,8 +365,7 @@ def figure(rows, path):
             ax.set_xscale("log")
         ax.set_xlabel(xl, color=TEXT2)
         q = [r for r in pts if r["model"] == "q4b" and not is_dev3(r["prefix"])]
-        rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts if not is_dev3(r["prefix"])],
-                                                                      [r["L"] for r in pts if not is_dev3(r["prefix"])])
+        rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts], [r["L"] for r in pts])
         ax.text(0.03 if pk == "kl" else 0.97, 0.98, f"\u03c1 q4b {_signed(rq)} (n={len(q)})\n\u03c1 all {_signed(ra)} (n={len(pts)})",
                 transform=ax.transAxes, va="top", ha="left" if pk == "kl" else "right", fontsize=5.4, color="#191919")
     axs[0].set_ylim(lo, hi)
@@ -378,7 +378,7 @@ def figure(rows, path):
     h += [Line2D([], [], ls="", marker=CALIB_MARKER[c], ms=3.5, mfc="#4d4d4d", mec="#4d4d4d") for c in CALIB_MARKER]
     lab += [CALIB_LABEL[c] for c in CALIB_MARKER]
     h += [Line2D([], [], ls="", marker="o", ms=3.5, mfc="white", mec="#4d4d4d")]
-    lab += ["calibration draw 1"]
+    lab += ["calibration draw \u2265 1"]
     fig.legend(h, lab, frameon=False, fontsize=5.2, loc="upper center", ncol=3, handletextpad=0.2,
                columnspacing=0.8, bbox_to_anchor=(0.5, 1.01))
     fig.tight_layout(pad=0.3, w_pad=0.5, rect=(0, 0, 1, 0.80))
@@ -400,6 +400,7 @@ DECOMP_ROWS = [  # (셀, 표시 이름). R1-8B 는 재검토 표지가 없어 �
     ("q4h__w3__wiki__samp__math500", "W3-wiki"),
     ("r1q7__w3__self__samp__math500", "R1-7B  W3-self"),
     ("r1q7__w3__numina__samp__math500", "W3-numina"),
+    ("r1q7__w3__wiki__samp__math500", "W3-wiki"),
     ("r1q1__w3__numina__samp__math500", "R1-1.5B  W3-numina"),
 ]
 
@@ -414,7 +415,7 @@ def figure_decomp(trows, path):
     if len(rows) < 3:
         return False
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(3.3, 2.75))
+    fig, ax = plt.subplots(figsize=(3.3, 2.7))
     ys = list(range(len(rows)))[::-1]
     gap = {}
     for y, (c, n, d) in zip(ys, rows):
@@ -437,7 +438,7 @@ def figure_decomp(trows, path):
     ax.set_xticks([math.log(t) for t in keep], [f"\u00d7{t:g}" for t in keep])
     ax.set_xlim(lo, hi)
     ax.set_xlabel("ratio vs BF16 on solved problems (log scale)", color=TEXT2)
-    ax.legend(frameon=False, fontsize=5.4, loc="lower right", handlelength=1.2)
+    ax.legend(frameon=False, fontsize=5.4, loc="upper right", handlelength=1.2)
     fig.tight_layout(pad=0.3)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)

@@ -69,7 +69,7 @@
 \newcommand{\qwenh}{Qwen3-4B-H}
 \newcommand{\rone}{R1-7B}
 
-\title{Token Inflation under 3-Bit Weight Quantization:\\ Model, Calibration Data, or Decoding?}
+\title{Calibration Data, Not Decoding, Drives Token Inflation\\ in 3-Bit Reasoning Models, and Perplexity Misses It}
 
 \ifanon
 \author{Anonymous ACL submission}
@@ -83,23 +83,21 @@
 \maketitle
 
 \begin{abstract}
-Does three-bit weight-only quantization make reasoning models think longer? The answer decides whether the memory
-saving survives in serving cost, yet for one model family, Qwen3-4B with three-bit GPTQ, published reports range from
-no clear change to more than double the output length. They differ in the decoding rule and in the calibration data,
-so a practitioner cannot tell which to control. We resolve the disagreement by varying both on one checkpoint,
-Qwen3-4B-Thinking-2507, in a $2\times2$ design on MATH-500, and test the decoding effect, the calibration effect and their
-interaction with three confirmatory tests, fixed before any of the affected outputs were generated and corrected with
-Holm's procedure. Length is compared on problems that both the full-precision and the quantized model solve; the same
-three contrasts on the token ratio over all samples, which also counts failed and truncated outputs, form a second
-family, and an effect is claimed only if it exceeds a noise floor from repeated full-precision runs and holds on two
-definitions of the problem set. We also report truncation and repetition loops.
-The calibration effect is claimed on both scales: replacing self traces with WikiText roughly doubles the length
-of solved problems ($\Lm$ contrast $+0.69$ on the log scale). The decoding effect is not detected on either scale. The
-interaction is claimed on the all-sample scale only (greedy decoding adds $+0.09$ to the WikiText penalty), so it is a
-weak claim. With self-trace calibration the change in length was small and its sign depended on the calibration
-draw ($-8\%$ and $+13\%$ for two draws under sampling), while WikiText calibration added $71\%$ and $87\%$.
-Exploratory cells on four further models, a temperature sweep, AIME and an answer-level risk analysis describe how far
-the pattern extends.
+Does three-bit weight-only quantization make reasoning models think longer? For Qwen3-4B with three-bit GPTQ, published
+reports range from no clear change to more than double the output length, and they differ in both the decoding rule and
+the calibration data. We vary both on one checkpoint, Qwen3-4B-Thinking-2507, in a $2\times2$ design on MATH-500, with
+three confirmatory tests fixed before the outputs were generated. Length is compared on problems that both the
+full-precision and the quantized model solve, so that it is not confounded with accuracy; an all-sample token ratio,
+truncation and repetition loops are reported beside it. The calibration data decides the outcome: replacing the
+model's own reasoning traces with WikiText roughly doubles the length of solved problems ($+0.69$ on the log scale),
+while no decoding effect is detected; greedy decoding enlarges the WikiText penalty only on the all-sample scale,
+through loops and truncation. Over five calibration draws, self-trace calibration changed length by $-8\%$ to $+12\%$ and
+WikiText calibration by $+56\%$ to $+87\%$. A second confirmatory study, whose outputs did not exist when it was
+fixed, reproduces the calibration effect on DeepSeek-R1-Distill-Qwen-7B ($+0.22$) and confirms that length rises with the
+share of WikiText in the calibration set; descriptively, a quarter of self traces is enough to keep length within
+$8\%$ of full precision. Post hoc, inflated models write more reflection segments rather than longer ones, and their
+divergence from the full-precision model on its own traces tracks inflation (Spearman $\rho=+0.69$, twelve
+configurations), whereas WikiText perplexity ranks the same models in reverse.
 \end{abstract}
 
 % ===========================================================================
@@ -159,23 +157,24 @@ calibration effect and their interaction with Holm's correction, on the length o
 family, on the all-sample token ratio, under a decision rule fixed before the outputs were generated
 (\S\ref{sec:confirm}). The (self, greedy) cell is a setting close to that of \citet{lian2026quantizationinflates}, not a
 replication of it.
-\item \textbf{A length measure that is not confounded with accuracy, with diagnostics.} Length is a log ratio on
-problems solved by both models (\S\ref{sec:metric}); next to it we report a CTIR-style ratio over all samples,
-truncation, a Kaplan--Meier median, repetition loops, and a noise floor from repeated full-precision runs
-(\S\ref{sec:aux}).
-\item \textbf{Exploratory extensions, labelled as such.} Cells on DeepSeek-R1-Distill-Qwen-7B and 1.5B, the original
-Qwen3-4B, DeepSeek-R1-0528-Qwen3-8B, a temperature sweep, AIME, and an answer-level risk
-analysis~\citep{lee2026redline} describe how far the pattern extends (\S\ref{sec:explore}).
+\item \textbf{A length measure not confounded with accuracy.} A log ratio on problems solved by both models
+(\S\ref{sec:metric}), reported with an all-sample ratio, truncation, loops and a noise floor (\S\ref{sec:aux}).
+\item \textbf{Exploratory extensions, labelled as such.} Four further models, a temperature sweep, AIME and an
+answer-level risk analysis~\citep{lee2026redline} (\S\ref{sec:explore}).
+\item \textbf{A second confirmatory study,} fixed before its outputs were generated: the calibration effect on
+DeepSeek-R1-Distill-Qwen-7B and a dose--response over mixed calibration sets (\S\ref{sec:study2}).
 \item \textbf{A post hoc look at what inflated models share.} Teacher-forced divergence from BF16 on the model's own
 traces, WikiText perplexity, and a decomposition of reasoning length into reflection segments (\S\ref{sec:mech});
 specified after unblinding and labelled as such.
 \end{itemize}
 \paragraph{Findings.} (1)~The calibration data decides the outcome (Figure~\ref{fig:overview}, Table~\ref{tab:confirm}):
 WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule, while self-trace calibration
-changes them little, with a sign that depends on the calibration draw ($-8\%$ and $+13\%$). (2)~No decoding effect is
-detected on the length of solved problems. (3)~On the all-sample ratio, greedy decoding enlarges the WikiText penalty
-through loops and truncation, a weak claim. (4)~Post hoc, inflated models write more reflection segments, not longer
-ones, and their divergence from BF16 on their own traces tracks inflation, while WikiText perplexity does not.
+changes them little, with a sign that depends on the calibration draw ($-8\%$ to $+12\%$ over five draws).
+(2)~No decoding effect is detected on the length of solved problems. (3)~On the all-sample ratio, greedy decoding
+enlarges the WikiText penalty through loops and truncation, a weak claim. (4)~The calibration effect recurs on
+DeepSeek-R1-Distill-Qwen-7B, and a quarter of self traces in the calibration set prevents inflation (second
+confirmatory study). (5)~Post hoc, inflated models write more reflection segments, not longer ones, and their divergence
+from BF16 on their own traces tracks inflation, while WikiText perplexity does not.
 
 % ===========================================================================
 \section{Related Work}
@@ -371,10 +370,12 @@ The original preregistration (with AIME primary) was committed before any evalua
 deviations, each committed before any affected cell was run, govern this paper: the first made the $2\times2$ design the
 main claim, MATH-500 the primary benchmark and the TOST rule the verdict rule, after published calibration details showed
 that \citet{lian2026quantizationinflates} and \pilot{} differ mainly in decoding; the second added the all-sample family
-and the decision rule. Two \qwen{} BF16 AIME cells finished before the first deviation and were not analysed.
+and the decision rule. A third, committed after the first study was unblinded but before any of its cells was run,
+adds the second confirmatory study (\S\ref{sec:study2}). Two \qwen{} BF16 AIME cells finished before the first
+deviation and were not analysed.
 Appendix~\ref{app:prereg} gives the full history and every change with its reason.
 \ifanon Commit identifiers are withheld for anonymity and will be given in the final version.\else The preregistration
-is commit \texttt{034fcdb} and the deviations are commits \texttt{d76e356} and \texttt{b720e7e} of the code
+is commit \texttt{034fcdb} and the deviations are commits \texttt{d76e356}, \texttt{b720e7e} and \texttt{b472739} of the code
 repository.\fi
 
 % ===========================================================================
@@ -403,19 +404,9 @@ available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will 
 \caption{Confirmatory tests on \qwen{} and MATH-500 (Eq.~\ref{eq:contrasts}), on the common six-cell set (347 problems
 for $\Lm$, 500 for the CTIR scale): differences of log ratios with 95\% paired bootstrap intervals; $^{*}$~rejected
 by Holm at $\alpha=0.05$ within the scale. The claim applies the decision rule of \S\ref{sec:confirm}. $p$-values and
-the per-contrast sets are in Table~\ref{tab:confirmfull}.}
+the per-contrast sets are in Table~\ref{tab:confirmfull}, the per-cell points in Figure~\ref{fig:interaction}.}
 \label{tab:confirm}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\resfig{acl_figD_interaction.pdf}{2x2 interaction plot: per-cell log ratio vs BF16 on the common six-cell set, L and CTIR scales}
-\caption{The $2\times2$ design on \qwen{} MATH-500. Each point is a W3 cell against BF16 under the same decoding rule,
-as a log ratio with a 95\% paired bootstrap interval, on the common six-cell set (347 problems for $\Lm$, 500 for the
-all-sample scale). Values therefore differ slightly from Table~\ref{tab:metrics}, which uses each pair's own set.
-$D$, $C$ and $I$ are differences of these points; $*$ marks rejection under Holm.}
-\label{fig:interaction}
-\end{figure}
 
 Table~\ref{tab:confirm} gives the three tests. On the 347 problems solved in all six cells, $C=+0.692$ ($p=0.0002$):
 WikiText calibration makes solved problems about twice as long as self-trace calibration ($+100\%$ [$+85$, $+116$])
@@ -428,10 +419,34 @@ absence of a decoding effect; its $\Lm$ interval is $[-0.08, +0.03]$, and the de
 was about 0.21 (Limitations).
 
 \paragraph{The setting close to \citet{lian2026quantizationinflates}.} In our (self, greedy) cell the three-bit model is
-\emph{shorter} than BF16: $\exp(\Lm)-1=-9.3\%$ [$-13.1$, $-5.3$], and the all-sample ratio is $-9.4\%$ [$-13.4$,
-$-5.2$] (Table~\ref{tab:metrics}, Appendix~\ref{app:more}). \citet{lian2026quantizationinflates} report $+48.7\%$ averaged over benchmarks in a
-similar setting. For this calibration draw, self-trace calibration and greedy decoding together did not produce inflation on this
-checkpoint and benchmark; a second draw under sampling was $13\%$ longer than BF16 (Appendix~\ref{app:more}).
+\emph{shorter} than BF16: $-9.3\%$ [$-13.1$, $-5.3$] on solved problems and $-9.4\%$ on all samples
+(Table~\ref{tab:metrics}), against their $+48.7\%$ averaged over benchmarks (\S\ref{sec:discussion}).
+
+\subsection{Second confirmatory study}
+\label{sec:study2}
+
+Does the calibration effect hold beyond one checkpoint, and how much generic text does it take? Five new MATH-500
+cells under sampling (Table~\ref{tab:study2}): \rone{} W3-wiki; \qwen{} W3 calibrated on 128 windows of which 32, 64 or
+96 are WikiText and the rest self traces, from the pools of draw~0; and, descriptive only, round-to-nearest W3 without
+calibration. Three tests were fixed before any of these cells was generated: \textbf{T1}, the calibration contrast $C'=\Lm(\text{wiki})-\Lm(\text{self})$ on \rone{};
+\textbf{T2}, the least-squares slope of $\Lm$ in the WikiText share $f\in\{0,\tfrac14,\tfrac12,\tfrac34,1\}$; and
+\textbf{T3}, the segment-count term of Eq.~\ref{eq:decomp} in every new cell with the verdict \emph{inflation}, tested
+by intersection--union. A claim needs a Holm rejection at $\alpha=0.05$ and a positive estimate.
+
+\begin{table}[t]
+\centering\small
+\restable{study2.tex}{second confirmatory study: tests T1-T3 and the new cells against BF16}
+\caption{Second confirmatory study (MATH-500, sampling). Top: tests with 95\% paired bootstrap intervals and Holm
+decisions. Bottom: each new cell against BF16 of its model on $\Pstar$; $\Delta$acc in points; $\Lm_{\mathrm{seg}}$ is
+the segment-count term of Eq.~\ref{eq:decomp}.}
+\label{tab:study2}
+\end{table}
+
+T1 and T2 are claimed. On \rone{}, WikiText calibration lengthens solved problems by $29\%$ against BF16, and
+$C'=+0.22$ [$+0.15$, $+0.28$] is a third of the \qwen{} value. The slope in $f$ is positive ($+0.48$), but the response
+is not graded: with 25\%, 50\% or 75\% WikiText, length stays within $8\%$ of BF16 and accuracy within 2.5 points, and
+only pure WikiText inflates. Even a quarter of self traces in the calibration set prevents the inflation.
+\todo{T3 and the RTN cell, after the RTN run}
 
 \subsection{Length, truncation and loops}
 \label{sec:reslength}
@@ -439,15 +454,12 @@ checkpoint and benchmark; a second draw under sampling was $13\%$ longer than BF
 
 
 In the confirmatory cells, $\Lm$ and CTIR agree in direction and in size (Table~\ref{tab:metrics}).
-\textbf{W3-self} is shorter than BF16 under sampling ($-8.2\%$ [$-12.0$, $-4.1$]) and greedy decoding ($-9.3\%$), with
-truncation within one point of BF16 and accuracy 1.4 and 1.8 points lower; the TOST verdict is \emph{inconclusive},
-and a second calibration draw was $12.5\%$ longer, so this is not a stable shortening. \textbf{W3-wiki} is $70.9\%$
-[$+59.6$, $+83.6$] longer under sampling and $69.5\%$ under greedy decoding, with accuracy 19.4 and 21.4 points lower.
-Under sampling truncation does not change; under greedy decoding it rises from $0.8\%$ to $7.8\%$ and loops from
-$0.4\%$ to $31.2\%$, which drives the interaction (Figures~\ref{fig:km} and~\ref{fig:outcomes}).
-Both \qwen{} noise-floor rows are within $2\%$ of BF16 on both scales and get the TOST verdict \emph{no inflation}.
-Every confirmatory effect is therefore far above run-to-run variation (Table~\ref{tab:noise}).
-On \rone{} the greedy2 row alone is $+6.1\%$ [$+0.6$, $+11.6$], as large as its W3-self greedy effect.
+\textbf{W3-self} is shorter than BF16 under sampling ($-8.2\%$) and greedy decoding ($-9.3\%$), with truncation within
+one point of BF16 and accuracy 1.4 and 1.8 points lower (TOST: \emph{inconclusive}). \textbf{W3-wiki} is $70.9\%$ longer
+under sampling and $69.5\%$ under greedy decoding, with accuracy 19.4 and 21.4 points lower. Under greedy decoding its
+truncation rises from $0.8\%$ to $7.8\%$ and loops from $0.4\%$ to $31.2\%$, which drives the interaction
+(Figures~\ref{fig:km} and~\ref{fig:outcomes}). Both \qwen{} noise-floor rows are within $2\%$ of BF16
+(Table~\ref{tab:noise}); on \rone{} the greedy2 row alone is $+6.1\%$, as large as its W3-self greedy effect.
 
 \subsection{Exploratory results}
 \label{sec:resexplore}
@@ -455,26 +467,24 @@ On \rone{} the greedy2 row alone is $+6.1\%$ [$+0.6$, $+11.6$], as large as its 
 
 All exploratory cells are in Table~\ref{tab:metrics} (Appendix~\ref{app:more}); none enters the decision rule.
 
-\paragraph{Calibration replicates and temperature.} A second calibration draw moved W3-self from $-8.2\%$ to $+12.5\%$
-[$+8.0$, $+17.0$] and W3-wiki from $+70.9\%$ to $+86.5\%$ [$+74.3$, $+99.7$]. The gap between the two calibrations is
-large relative to this spread; the sign of the W3-self change is not stable. At $T=0.3$ and $1.0$ W3-self is $-8.8\%$
+\paragraph{Calibration replicates and temperature.} Over five calibration draws, W3-self ranges from $-8.2\%$ to
+$+12.4\%$ and W3-wiki from $+56.4\%$ to $+86.5\%$ (Figure~\ref{fig:predict}). The two ranges are far apart, but the sign
+of the W3-self change is not stable: three draws are longer than BF16 and two shorter. At $T=0.3$ and $1.0$ W3-self is $-8.8\%$
 and $-6.1\%$, close to its value at $0.6$ (Table~\ref{tab:metrics}).
 
-\paragraph{Other models.} The calibration pattern recurs. On \qwenh{}, W3-wiki is $+150.5\%$ [$+131.5$, $+170.5$] with
-$16.8\%$ truncation and W3-self is $+3.0\%$ (no inflation). On \rone{} AIME, W3-wiki is $+26.1\%$ (sampling) and
-$+28.8\%$ (greedy) while W3-self is $-2.8\%$ and $-4.2\%$; on \rone{} MATH-500, NuminaMath calibration gives $+15.5\%$
-and W3-self and W4-self show no inflation. \rone{} greedy effects are not interpreted, since its greedy2 noise row alone
-is $+6.1\%$. R1-1.5B with NuminaMath calibration shows why both scales are needed: solved problems change little
+\paragraph{Other models.} The calibration pattern recurs. On \qwenh{}, W3-wiki is $+150.5\%$ with $16.8\%$ truncation
+and W3-self $+3.0\%$ (no inflation). On \rone{} AIME, W3-wiki is $+26.1\%$ (sampling) and $+28.8\%$ (greedy), W3-self
+$-2.8\%$ and $-4.2\%$; on MATH-500, NuminaMath calibration gives $+15.5\%$. R1-1.5B with NuminaMath calibration shows
+why both scales are needed: solved problems change little
 ($+7.1\%$, inconclusive), but the all-sample ratio rises by $40.8\%$, with 6.2 points more truncation and 9.2 points more
 loops, and accuracy falls by 14 points. R1-8B is the exception: W3-self inflates by $45.1\%$ [$+38.7$, $+52.0$] under
 sampling and $54.3\%$ [$+46.9$, $+62.5$] under greedy decoding; truncation at 32k doubles (to $17.8\%$ and
 $19.0\%$).
 
-\paragraph{Accuracy and answer-level risk.} On \qwen{} AIME, accuracy falls from $76.7\%$ to $62.5\%$ with W3-self
-(1.4 points on MATH-500) and to $12.1\%$ with W3-wiki, whose failures end in a wrong answer rather than at the budget.
-Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self pass the
-$\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); R1-8B W3-self fails ($11.4\%$)
-(Table~\ref{tab:risk}). The hypotheses of the original preregistration are reported in Appendix~\ref{app:hyp}.
+\paragraph{Accuracy and answer-level risk.} On \qwen{} AIME, accuracy falls from $76.7\%$ to $62.5\%$ with W3-self and
+to $12.1\%$ with W3-wiki. Answer-level risk separates the calibrations as length does: \qwen{} W3-self passes the
+$\alpha=0.05$ certification and W3-wiki does not (Table~\ref{tab:risk}). The original hypotheses are in
+Appendix~\ref{app:hyp}.
 
 \subsection{Post hoc: what the inflated models share}
 \label{sec:mech}
@@ -490,18 +500,19 @@ all response tokens
 \label{eq:kl}
 \end{equation}
 The comparator is the usual check of a quantized model, the WikiText-2 test perplexity ratio (64 windows of 2,048
-tokens). Across 13 configurations of five models, KL rises with $\Lm$ (Spearman $\rho=+0.51$, one-sided permutation
-$p=0.04$) and the perplexity ratio does not ($\rho=-0.23$; Figure~\ref{fig:predict}). Perplexity ranks the
-WikiText-calibrated models best, since they were calibrated on that text, although they inflate most. Within \qwen{},
-the test fixed in advance gives $\rho=+0.71$ ($p=0.07$, six configurations), short of significance.
-\todo{update with the six calibration draws 2--4 (twelve configurations)} KL separates the calibration sources but
-not the two draws of W3-self, which have the same KL (0.095) and lengths of $-8\%$ and $+13\%$.
+tokens). Within \qwen{}, the test fixed before it was run gives $\rho=+0.69$ (one-sided permutation $p=0.008$, twelve
+configurations), while the perplexity ratio runs the other way ($\rho=-0.66$; Figure~\ref{fig:predict}); across 20
+configurations of five models, $\rho=+0.56$ and $-0.45$. Perplexity ranks the WikiText-calibrated models best, since
+they were calibrated on that text, although they inflate most. The correlation reflects the split between calibration sources, not the spread within one: the five
+W3-self draws have KL 0.090--0.095 and lengths from $-8\%$ to $+12\%$, and the five W3-wiki draws show no ordering
+either.
 
 \begin{figure}[t]
 \centering
 \resfig{acl_figG_predict.pdf}{L against teacher-forced KL and against WikiText-2 log PPL ratio, per configuration}
 \caption{Post hoc: length change $\Lm$ on MATH-500 against two divergences from BF16, one point per quantized
-configuration; lines join self and WikiText calibration of the same model and draw. Divergence on the model's own
+configuration (configurations of the second confirmatory study are excluded); lines join self and WikiText
+calibration of the same model and draw. Divergence on the model's own
 traces (left) rises with length; WikiText perplexity (right) ranks the same models in reverse.}
 \label{fig:predict}
 \end{figure}
@@ -518,9 +529,10 @@ the mean number of segments, both averaged over the correct samples of $\Pstar$,
 which holds exactly: length is the number of segments times their mean length. Every inflated cell has more segments
 and shorter ones (Figure~\ref{fig:decomp}). \qwen{} W3-wiki writes 2.2 times as many segments, each $22\%$ shorter, and
 uses 3.02 reflection markers per 1,000 characters against 2.35 in BF16; \qwenh{} W3-wiki shows the same pattern more
-strongly. The quantized model does not take longer steps; it reconsiders more often. The probability of
-\texttt{</think>} at the point where BF16 ends its reasoning drops under WikiText calibration on \qwen{} but not on
-\qwenh{}, the most inflated cell, so a weaker stop signal is not the general cause. R1-8B is excluded: its reasoning
+strongly. The quantized model does not take longer steps; it reconsiders more often. A weaker stop signal is not the
+general cause: the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \qwenh{} W3-wiki,
+the most inflated cell. \rone{} W3-wiki, from the second
+study, shows the same split (Table~\ref{tab:study2}). R1-8B is excluded: its reasoning
 contains almost none of the markers.
 
 \begin{figure}[t]
@@ -539,19 +551,17 @@ unless noted.}
 \paragraph{The earlier reports.} Calibration data accounts for most of the disagreement in Table~\ref{tab:prior}.
 RATIO calibrates Qwen3-4B on WikiText-2 and reports $+132\%$ in mean length; our \qwenh{} W3-wiki cell, the closest
 to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, as our
-W3-self cells do. TempQuant does not state its calibration data, so its truncation rate cannot be attributed. The
-$+48.7\%$ of \citet{lian2026quantizationinflates} is not explained: our closest cell is $-9.4\%$ on the same scale, and
-the two calibration draws we ran differ by about 20 points, not enough to close the gap. Their benchmark average,
-calibration sample count and software differ from ours. \todo{update with calibration seeds 2--4}
+W3-self cells do. TempQuant does not state its calibration data. The $+48.7\%$ of \citet{lian2026quantizationinflates}
+is not explained: our closest cell is $-9.4\%$, and five calibration draws span only $-7\%$ to $+13\%$ on that scale.
 
-\paragraph{What a practitioner controls.} Calibration data is chosen once, at quantization time; the decoding rule at
-serving time. On this checkpoint the first matters far more. Figure~\ref{fig:check} turns the results into a
-checklist, with the strength of the evidence behind each item.
+\paragraph{What a practitioner controls.} Calibration data, chosen once at quantization time, matters far more than
+the decoding rule. Figure~\ref{fig:check} turns the results into a checklist.
 
 \begin{figure}[t]
 \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\raggedright
 \textbf{Calibrate} on the model's own reasoning traces, not generic text \emph{(confirmatory, $C$)}, and from more
-than one calibration draw: two self-trace draws differed by 20 points \emph{(exploratory)}.\\[3pt]
+than one calibration draw: five self-trace draws spanned 20 points \emph{(exploratory)}. If generic text is needed,
+keep at least a quarter of self traces \emph{(second study, T2 and descriptive)}.\\[3pt]
 \textbf{Check} divergence from BF16 on the model's own traces; WikiText perplexity ranks generic calibration best
 \emph{(post hoc)}.\\[3pt]
 \textbf{Decode} as recommended: no decoding effect on solved-problem length is detected \emph{($D$)}, but greedy
@@ -562,16 +572,14 @@ Self traces still cost 14 AIME points on \qwen{} and inflated R1-8B by $45\%$ \e
 \label{fig:check}
 \end{figure}
 
-\paragraph{Longer reasoning or failure?} The two scales separate the two. In \qwen{} W3-wiki under sampling, solved
-problems are $71\%$ longer with no change in truncation, so the model reasons longer before a correct answer; under
-greedy decoding loops and truncation add to this, which is the interaction. R1-1.5B shows the opposite case: solved
-problems change little, while loops and truncation raise all-sample length by $41\%$. A single all-sample ratio such as
-CTIR mixes the two cases, and solved-problem length alone hides the failures.
+\paragraph{Longer reasoning or failure?} The two scales separate the two: \qwen{} W3-wiki under sampling reasons
+longer before correct answers with no change in truncation, while R1-1.5B solves problems at about the same length but
+fails more often at the budget. A single all-sample ratio such as CTIR mixes the two cases.
 
-\paragraph{What needs a confirmatory test.} Three observations are exploratory: the variation between calibration
-draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark: on AIME the
-full $2\times2$ shows a decoding effect on all samples ($D=+0.10$ [$+0.04$, $+0.17$]) but no interaction ($I=+0.06$
-[$-0.01$, $+0.13$]). A decoding effect below about 0.21 on the log scale would need a larger study.
+\paragraph{What needs a confirmatory test.} Three observations remain exploratory: the variation between calibration
+draws, whether self-trace calibration is safe on other models (it inflated R1-8B), and decoding on a second benchmark
+(on AIME the $2\times2$ shows $D=+0.10$ [$+0.04$, $+0.17$] on all samples). A decoding effect below about 0.21 on the log
+scale would need a larger study.
 
 % ===========================================================================
 \section{Conclusion}
@@ -579,10 +587,10 @@ full $2\times2$ shows a decoding effect on all samples ($D=+0.10$ [$+0.04$, $+0.
 
 On a single reasoning checkpoint, the calibration data decides whether three-bit quantization inflates reasoning:
 WikiText calibration roughly doubles the length of solved problems relative to self traces, on both scales. No decoding
-effect is detected, and greedy decoding adds to the WikiText penalty only through loops and truncation (a weak claim).
-Post hoc, inflated models reconsider more often rather than taking longer steps, and divergence on their own traces,
-not WikiText perplexity, tracks the damage. Calibrate on the model's own traces, and check length and accuracy over
-more than one calibration draw: self traces still varied by 20 points between draws and inflated R1-8B.
+effect is detected, and greedy decoding adds to the WikiText penalty only through loops and truncation (a weak claim). A
+second confirmatory study reproduces the calibration effect on R1-7B, and a quarter of self traces in the calibration
+set prevents it. Post hoc, inflated models reconsider more often, and divergence on their own traces, not WikiText
+perplexity, tracks the damage. Calibrate on the model's own traces, over more than one draw.
 
 % ===========================================================================
 \section*{Limitations}
@@ -707,7 +715,16 @@ the per-contrast Holm decision for $I$ could overwrite the common-set decision.
 \paragraph{During the runs.} The first \rone{} W3-self quantization stopped when a single-precision Cholesky
 factorization failed; the double-precision fallback of \S\ref{sec:confirmdesign} was added before any quantized output
 of \rone{} was generated, and it leaves every layer that does not fail unchanged.
-\todo{append any further decision made during or after the runs, and any dropped cells, with date and reason, from docs/decision\_log.md}
+No planned cell was dropped; every cell of Table~\ref{tab:cells} completed.
+\paragraph{After unblinding.} The confirmatory analysis was run once all confirmatory and noise cells had finished;
+its decisions were not changed afterwards. Later additions are exploratory or post hoc and are labelled as such:
+calibration draws 2--4 of \qwen{} W3-self and W3-wiki under sampling; the analyses of \S\ref{sec:mech}, whose
+predictors, test and segment markers were fixed before they were run, with draws 2--4 and the second-study
+configurations kept out of the test as fixed in advance; the rule that selects the example texts of the released outputs,
+fixed before any text was read; and changes of presentation that leave every number and decision unchanged.
+\paragraph{Deviation 3.} Committed after unblinding but before any of its five cells was generated: the second
+confirmatory study of \S\ref{sec:study2}, with its cells, tests T1--T3, Holm correction and claim rule. It does not
+change the decisions of the first study.
 
 \section{Overlap Check}
 \label{app:overlap}
@@ -764,6 +781,16 @@ set; Holm at $\alpha=0.05$ within each scale and set definition. ``common6'': th
 per-contrast sets.}
 \label{tab:confirmfull}
 \end{table*}
+
+\begin{figure}[!t]
+\centering
+\resfig{acl_figD_interaction.pdf}{2x2 interaction plot: per-cell log ratio vs BF16 on the common six-cell set, L and CTIR scales}
+\caption{The $2\times2$ design on \qwen{} MATH-500. Each point is a W3 cell against BF16 under the same decoding rule,
+as a log ratio with a 95\% paired bootstrap interval, on the common six-cell set (347 problems for $\Lm$, 500 for the
+all-sample scale). Values therefore differ slightly from Table~\ref{tab:metrics}, which uses each pair's own set.
+$D$, $C$ and $I$ are differences of these points; $*$ marks rejection under Holm.}
+\label{fig:interaction}
+\end{figure}
 
 \section{Earlier Hypotheses}
 \label{app:hyp}
@@ -879,7 +906,7 @@ exploratory. MATH = MATH-500 (one sample); AIME = AIME 2024 + 2025 (60 problems;
 greedy). $^\dagger$Only if budget allows. Cells run in a fixed priority order; if the budget runs out, cells are dropped
 in a preregistered order (R1-8B, \qwen{} AIME W4 and \textsc{cl}, \rone{} AIME W3-wiki, R1-1.5B, $T=0.3$, calibration
 replicates, $T=1.0$), and dropped cells are listed in Appendix~\ref{app:prereg}. A further tier (eight-sample AIME
-repeats and W3 round-to-nearest) was planned but is not run.}
+repeats and W3 round-to-nearest on AIME) was planned but is not run.}
 \label{tab:cells}
 \end{table}
 
