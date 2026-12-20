@@ -538,9 +538,10 @@ problems change little, while loops and truncation raise all-sample length by $4
 CTIR mixes the two cases, and solved-problem length alone hides the failures.
 
 \paragraph{What needs a confirmatory test.} Three observations are exploratory: the variation between calibration
-draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark: on AIME,
-greedy decoding lengthened the solved problems of \qwen{} W3-self ($\Delta\Lm=+0.17$), although no decoding effect was
-detected on MATH-500. \todo{interaction on AIME, after the W3-wiki AIME cells} A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
+draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark. On AIME
+the full $2\times2$ shows a decoding effect on all samples ($D=+0.10$ [$+0.04$, $+0.17$]; $+0.17$ on the solved
+problems of W3-self), which MATH-500 did not, but no interaction ($I=+0.06$ [$-0.01$, $+0.13$]). WikiText calibration
+there mainly costs accuracy ($12\%$ solved), leaving six problems solved in all six cells. A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
 
 % ===========================================================================
 \section{Conclusion}
