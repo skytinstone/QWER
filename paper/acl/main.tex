@@ -442,11 +442,11 @@ the segment-count term of Eq.~\ref{eq:decomp}.}
 \label{tab:study2}
 \end{table}
 
-T1 and T2 are claimed. On \rone{}, WikiText calibration lengthens solved problems by $29\%$ against BF16, and
-$C'=+0.22$ [$+0.15$, $+0.28$] is a third of the \qwen{} value. The slope in $f$ is positive ($+0.48$), but the response
-is not graded: with 25\%, 50\% or 75\% WikiText, length stays within $8\%$ of BF16 and accuracy within 2.5 points, and
-only pure WikiText inflates. Even a quarter of self traces in the calibration set prevents the inflation.
-\todo{T3 and the RTN cell, after the RTN run}
+All three tests are claimed. On \rone{}, WikiText calibration lengthens solved problems by $29\%$, and $C'=+0.22$ is a
+third of the \qwen{} value. The slope in $f$ is positive, but the response is not graded: with 25--75\% WikiText,
+length stays within $8\%$ of BF16 and accuracy within 2.5 points; a quarter of self traces prevents the inflation. Both
+inflated new cells write more reflection segments (T3). Round-to-nearest inflates most ($+136\%$, accuracy $-42$
+points), but its perplexity also rises.
 
 \subsection{Length, truncation and loops}
 \label{sec:reslength}
