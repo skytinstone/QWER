@@ -104,3 +104,12 @@ conditional:
     - q4b__w3__wiki_s3__samp__math500
     - q4b__w3__self_s4__samp__math500
     - q4b__w3__wiki_s4__samp__math500
+  # Deviation 3 (2026-12-20): 2차 확증 실험. 검정 T1–T3 은 docs/preregistration_acl.md 7절, 분석 analysis/acl_study2.py.
+  # 순서 = 중요도: T1(r1q7 보정 효과 재현) → T2 용량-반응(50, 25, 75%) → RTN 기준선(검정 밖, 기술).
+  # Pod B: bash runpod/study2.sh r1q7,q4b   (launch.sh 와 달리 lock 을 지우지 않아 Pod A 의 P4 와 함께 돌 수 있다)
+  P5:
+    - r1q7__w3__wiki__samp__math500
+    - q4b__w3__mix50__samp__math500
+    - q4b__w3__mix25__samp__math500
+    - q4b__w3__mix75__samp__math500
+    - q4b__w3__rtn__samp__math500

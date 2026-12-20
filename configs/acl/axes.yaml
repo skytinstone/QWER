@@ -45,6 +45,10 @@ quant:
   w3/wiki_s3: {method: gptq, bits: 3, source: wiki, seed: 3, models: [q4b]}
   w3/self_s4: {method: gptq, bits: 3, source: openr1, seed: 4, models: [q4b]}
   w3/wiki_s4: {method: gptq, bits: 3, source: wiki, seed: 4, models: [q4b]}
+  # Deviation 3 (2026-12-20, 2차 확증 실험, 출력 생성 전 고정): WikiText 창 비율 25/50/75% 혼합 (시드 0 창에서).
+  w3/mix25: {method: gptq, bits: 3, source: mix25, models: [q4b]}
+  w3/mix50: {method: gptq, bits: 3, source: mix50, models: [q4b]}
+  w3/mix75: {method: gptq, bits: 3, source: mix75, models: [q4b]}
 
 group: {3: 128, 4: 128}
 ptq: {damp: 0.01, mb: 4}

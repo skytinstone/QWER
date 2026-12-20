@@ -74,7 +74,7 @@ def main(argv=None):
     e.add_argument("--limit", type=int)
     c = sub.add_parser("calib")
     c.add_argument("model")
-    c.add_argument("source", choices=["openr1", "numina", "wiki"])
+    c.add_argument("source", choices=["openr1", "numina", "wiki", "mix25", "mix50", "mix75"])
     c.add_argument("--regenerate", action="store_true")
     c.add_argument("--seed", type=int, default=0)   # calibration 시드 (B4 반복: 1)
     q = sub.add_parser("quant")

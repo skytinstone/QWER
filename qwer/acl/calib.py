@@ -58,10 +58,35 @@ def ensure_windows(model, source, regenerate=False, log=print, seed=0):
         return out
     if source == "wiki":
         _wiki_windows(model, out, seed)
+    elif source.startswith("mix"):
+        _mix_windows(model, source, out, log, seed)
     else:
         _trace_windows(model, source, out, log, seed)
     _publish(model, source, out, seed)
     return out
+
+
+def mix_counts(source, n_windows):
+    """mix<p>: WikiText 창 비율 p% (2차 확증 실험, Deviation 3). 반환 (WikiText 창 수, self 창 수)."""
+    pct = int(source[3:])
+    if not 0 < pct < 100 or (n_windows * pct) % 100:
+        raise ValueError(f"혼합 비율이 창 수를 나누지 못함: {source}, {n_windows}")
+    k = n_windows * pct // 100
+    return k, n_windows - k
+
+
+def _mix_windows(model, source, out, log, seed=0):
+    """혼합 창 = 같은 시드의 WikiText 창 앞 k개 + self(openr1) 창 앞 n-k개. 두 창 모두 이미 무작위 추출이라
+    앞에서부터 잘라도 무작위 부분집합이다. GPTQ 는 창 순서와 무관(Hessian 합)하다."""
+    import torch
+
+    wiki = torch.load(ensure_windows(model, "wiki", log=log, seed=seed))
+    own = torch.load(ensure_windows(model, "openr1", log=log, seed=seed))
+    k, m = mix_counts(source, len(wiki))
+    if len(own) != len(wiki):
+        raise RuntimeError(f"창 수가 다름: wiki {len(wiki)}, openr1 {len(own)}")
+    torch.save(torch.cat([wiki[:k], own[:m]], 0), out)
+    log(f"[calib] {model}/{_tag(source, seed)}: WikiText {k} + self {m} 창 → {out}")
 
 
 def _tokenizer(model):
