@@ -1,8 +1,6 @@
 # ACL 진단 보고서 / Diagnostic report — all
 
-생성 / generated: 2026-12-20 22:21 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
-
-> **주의 / Warning**: `--allow-incomplete` — 미완료 셀도 계산했다. 판정은 확정이 아니다. Incomplete cells were included; verdicts are not final.
+생성 / generated: 2026-12-21 01:02 · 기준 / criteria: docs/preregistration_acl.md · 원자료 / source: results/acl/*/*.jsonl
 
 ## 셀 요약 / Cell summary
 
