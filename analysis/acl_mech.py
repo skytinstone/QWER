@@ -1,7 +1,7 @@
 """사후 메커니즘 분석 보고서 (docs/decision_log.md 2026-12-20, 측정 전 고정). results/acl/ 아래 파일에서만 계산한다.
 
     python -m analysis.acl_mech
-    → results/reports/acl_mech.md, results/tables/mech_{pred,text}.tex, results/figures/acl_figG_predict.pdf
+    → results/reports/acl_mech.md, results/tables/mech_{pred,text}.tex, results/figures/acl_figG_predict.pdf, acl_figH_decomp.pdf
 
 (M) 예측: results/acl/probe/<prefix>.json 의 KL·NLL 차·WikiText PPL 비 ↔ 같은 prefix 의 MATH-500 samp L·CTIR·Δacc.
     M1 (주): q4b 설정들 안에서 Spearman(KL, L) > 0, 단측 순열 p (20,000회). M2: |ρ(KL,L)| − |ρ(Wiki,L)| 설정 부트스트랩.
@@ -283,31 +283,152 @@ def tex_text(trows):
     return "\n".join(lines) + "\n"
 
 
-def figure(rows, path):
+MODEL_LABEL = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B (hybrid)", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
+MODEL_COLOR = {"q4b": "#257de0", "q4h": "#f47230"}            # dataviz 기본 슬롯 1·2; R1 계열은 회색 + 직접 라벨
+CALIB_MARKER = {"self": "o", "wiki": "^", "numina": "D", "cl": "s"}
+CALIB_LABEL = {"self": "self", "wiki": "WikiText", "numina": "NuminaMath", "cl": "self, KL-weighted"}
+TEXT2 = "#666666"
+
+
+def _signed(x, nd=2):
+    return f"{x:+.{nd}f}".replace("-", "\u2212")
+
+
+def _plt():
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    pts = [r for r in rows if r["kl"] is not None and r["L"] is not None]
+    plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
+    return plt
+
+
+def _calib(prefix):
+    """prefix → (보정 데이터, 시드, 정밀도). 예: q4b__w3__wiki_s1 → ("wiki", 1, "w3")."""
+    _, prec, cal = prefix.split("__")
+    name, _, seed = cal.partition("_s")
+    return name, int(seed or 0), prec
+
+
+def _pct_ticks(ax, lo, hi, ticks=(-0.1, 0.0, 0.25, 0.5, 1.0, 1.5)):
+    import math
+
+    keep = [t for t in ticks if lo <= math.log(1 + t) <= hi]
+    ax.set_yticks([math.log(1 + t) for t in keep],
+                  [f"{100 * t:+.0f}%".replace("-", "\u2212") if t else "0" for t in keep])
+
+
+def figure(rows, path):
+    """사후 (M): 설정별 L 대 두 예측 변수. 왼쪽 teacher-forced KL(BF16‖Q)(로그축), 오른쪽 WikiText log PPL 비.
+    색 = 모델(q4b 파랑, q4h 주황, R1 계열 회색 + 직접 라벨), 모양 = 보정 데이터, 속 빈 기호 = 보정 시드 ≥ 1.
+    같은 모델·시드의 self→wiki 를 가는 선으로 잇는다. 모서리에 Spearman ρ (q4b 안; 전체)."""
+    pts = [r for r in rows if r["kl"] is not None and r["L"] is not None and r["wiki"] is not None]
     if len(pts) < 3:
         return False
-    colors = {"q4b": "#2a6fdb", "q4h": "#e07b39", "r1q7": "#3a9e5f", "r1q1": "#8e5ec8", "q3r1": "#c94a4a"}
-    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.8), sharey=True)
-    for ax, (pk, xl) in zip(axs, (("kl", "KL(BF16 ‖ quantized) on own traces"), ("wiki", "WikiText log PPL ratio"))):
-        for m in sorted({r["model"] for r in pts}):
-            s = [r for r in pts if r["model"] == m and r[pk] is not None]
-            ax.scatter([r[pk] for r in s], [r["L"] for r in s], s=28, color=colors.get(m, "#555"), label=m,
-                       edgecolor="white", linewidth=1.5, zorder=3)
-        ax.axhline(0, color="#999", lw=0.8, zorder=1)
-        ax.set_xlabel(xl, fontsize=8)
-        ax.tick_params(labelsize=7)
-        ax.grid(alpha=0.25, lw=0.5)
-        for sp in ("top", "right"):
-            ax.spines[sp].set_visible(False)
-    axs[0].set_ylabel("L on MATH-500 (log ratio)", fontsize=8)
-    axs[1].legend(fontsize=7, frameon=False, loc="upper left")
-    fig.tight_layout()
+    plt = _plt()
+    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.15), sharey=True)
+    ys = [r["L"] for r in pts]
+    lo, hi = min(ys + [0]) - 0.08, max(ys) + 0.12
+    for ax, pk, xl in ((axs[0], "kl", "KL(BF16 \u2016 quantized)\non own traces (log)"), (axs[1], "wiki", "WikiText-2\nlog PPL ratio")):
+        ax.axhline(0, color="#9a9a9a", lw=0.7, zorder=0)
+        by = {}
+        for r in pts:
+            cal, seed, prec = _calib(r["prefix"])
+            by[(r["model"], cal, seed, prec)] = r
+        for (m, cal, seed, prec), r in by.items():
+            if cal == "self" and prec == "w3" and (m, "wiki", seed, prec) in by:
+                w = by[(m, "wiki", seed, prec)]
+                ax.plot([r[pk], w[pk]], [r["L"], w["L"]], color=MODEL_COLOR.get(m, "#b0b0b0"), lw=0.6, alpha=0.6,
+                        zorder=1)
+        for (m, cal, seed, prec), r in by.items():
+            col = MODEL_COLOR.get(m, "#8c8c8c")
+            ax.scatter([r[pk]], [r["L"]], marker=CALIB_MARKER.get(cal, "o"), s=22 if prec == "w3" else 14,
+                       facecolor=col if seed == 0 else "white", edgecolor=col, linewidth=1.0, zorder=3)
+            if pk == "wiki" and (prec == "w4" or (m not in MODEL_COLOR and cal != "numina" or m == "r1q1")):
+                tag = (MODEL_LABEL[m] + " " if m not in MODEL_COLOR else "") + ("W4" if prec == "w4" else "")
+                ax.annotate(tag.strip(), (r[pk], r["L"]), xytext=(4, 0), textcoords="offset points", fontsize=4.8,
+                            color=TEXT2, va="center")
+        if pk == "kl":
+            ax.set_xscale("log")
+        ax.set_xlabel(xl, color=TEXT2)
+        q = [r for r in pts if r["model"] == "q4b"]
+        rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts], [r["L"] for r in pts])
+        ax.text(0.03 if pk == "kl" else 0.97, 0.98, f"\u03c1 q4b {_signed(rq)} (n={len(q)})\n\u03c1 all {_signed(ra)} (n={len(pts)})",
+                transform=ax.transAxes, va="top", ha="left" if pk == "kl" else "right", fontsize=5.4, color="#191919")
+    axs[0].set_ylim(lo, hi)
+    _pct_ticks(axs[0], lo, hi)
+    axs[0].set_ylabel("L vs BF16 (MATH-500)", color=TEXT2)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], ls="", marker="o", ms=4, mfc=c, mec=c) for c in MODEL_COLOR.values()]
+    h += [Line2D([], [], ls="", marker="o", ms=4, mfc="#8c8c8c", mec="#8c8c8c")]
+    lab = [MODEL_LABEL[m] for m in MODEL_COLOR] + ["R1 family"]
+    h += [Line2D([], [], ls="", marker=CALIB_MARKER[c], ms=3.5, mfc="#4d4d4d", mec="#4d4d4d") for c in CALIB_MARKER]
+    lab += [CALIB_LABEL[c] for c in CALIB_MARKER]
+    h += [Line2D([], [], ls="", marker="o", ms=3.5, mfc="white", mec="#4d4d4d")]
+    lab += ["calibration draw 1"]
+    fig.legend(h, lab, frameon=False, fontsize=5.2, loc="upper center", ncol=3, handletextpad=0.2,
+               columnspacing=0.8, bbox_to_anchor=(0.5, 1.01))
+    fig.tight_layout(pad=0.3, w_pad=0.5, rect=(0, 0, 1, 0.80))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+    return True
+
+
+DECOMP_ROWS = [  # (셀, 표시 이름). R1-8B 는 재검토 표지가 없어 분해가 정의되지 않으므로 뺀다 (캡션에 밝힘).
+    ("q4b__w4__self__samp__math500", "Qwen3-4B-T  W4-self"),
+    ("q4b__w3__self__samp__math500", "W3-self"),
+    ("q4b__w3__self_s1__samp__math500", "W3-self, draw 1"),
+    ("q4b__w3__cl__samp__math500", "W3-cl"),
+    ("q4b__w3__wiki__samp__math500", "W3-wiki"),
+    ("q4b__w3__wiki_s1__samp__math500", "W3-wiki, draw 1"),
+    ("q4b__w3__wiki__greedy__math500", "W3-wiki, greedy"),
+    ("q4h__w3__self__samp__math500", "Qwen3-4B (hyb.)  W3-self"),
+    ("q4h__w3__wiki__samp__math500", "W3-wiki"),
+    ("r1q7__w3__self__samp__math500", "R1-7B  W3-self"),
+    ("r1q7__w3__numina__samp__math500", "W3-numina"),
+    ("r1q1__w3__numina__samp__math500", "R1-1.5B  W3-numina"),
+]
+
+
+def figure_decomp(trows, path):
+    """사후 (T): P* 정답 샘플의 추론 문자 수 log 비 = 구간 수 log 비 + 평균 구간 길이 log 비 (항등식).
+    행마다 두 막대(구간 수 진회색, 구간 길이 연회색, 0 에서 시작)와 합 ◆ + 95% CI. x 는 배율 눈금."""
+    import math
+
+    by = {r["cell"]: r["dec"] for r in trows if r["dec"]}
+    rows = [(c, n, by[c]) for c, n in DECOMP_ROWS if c in by]
+    if len(rows) < 3:
+        return False
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(3.3, 2.75))
+    ys = list(range(len(rows)))[::-1]
+    gap = {}
+    for y, (c, n, d) in zip(ys, rows):
+        ax.barh(y + 0.17, d["L_seg"][0], height=0.3, color="#4d4d4d", lw=0, label="segment count" if y == ys[0] else None)
+        ax.barh(y - 0.17, d["L_seglen"][0], height=0.3, color="#c4c4c4", lw=0,
+                label="mean segment length" if y == ys[0] else None)
+        e, l, h = d["L_chars"]
+        ax.errorbar([e], [y], xerr=[[e - l], [h - e]], fmt="D", ms=3.2, color="#191919",
+                    mec="white", mew=0.5, elinewidth=0.9, capsize=0, zorder=3,
+                    label="reasoning length (sum)" if y == ys[0] else None)
+    for i in range(1, len(rows)):
+        if rows[i][0].split("__")[0] != rows[i - 1][0].split("__")[0]:
+            ax.axhline(ys[i] + 0.5, color="#e0e0e0", lw=0.6)
+    ax.axvline(0, color="#9a9a9a", lw=0.7)
+    ax.set_yticks(ys, [n for _, n, _ in rows], fontsize=5.8)
+    ticks = [0.6, 1, 1.5, 2, 3, 4]
+    vals = [v for _, _, d in rows for k in ("L_seg", "L_seglen", "L_chars") for v in d[k]]
+    lo, hi = min(vals) - 0.05, max(vals) + 0.05
+    keep = [t for t in ticks if lo <= math.log(t) <= hi]
+    ax.set_xticks([math.log(t) for t in keep], [f"\u00d7{t:g}" for t in keep])
+    ax.set_xlim(lo, hi)
+    ax.set_xlabel("ratio vs BF16 on solved problems (log scale)", color=TEXT2)
+    ax.legend(frameon=False, fontsize=5.4, loc="lower right", handlelength=1.2)
+    fig.tight_layout(pad=0.3)
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
     return True
@@ -320,6 +441,7 @@ def main():
     (ROOT / "results" / "tables" / "mech_pred.tex").write_text(tex_pred(pred))
     (ROOT / "results" / "tables" / "mech_text.tex").write_text(tex_text(trows))
     figure(rows, ROOT / "results" / "figures" / "acl_figG_predict.pdf")
+    figure_decomp(trows, ROOT / "results" / "figures" / "acl_figH_decomp.pdf")
     print(ROOT / "results" / "reports" / "acl_mech.md")
     return 0
 

@@ -1,0 +1,60 @@
+% Figure 1 (main text): study design and pipeline, with the confirmatory 2x2 filled in.
+% The four values in the grid come from \resultsdir/tables/dev1_grid.tex (analysis/acl_dev1.py); none is typed here.
+\IfFileExists{\resultsdir/tables/dev1_grid.tex}{\input{\resultsdir/tables/dev1_grid.tex}}{%
+  \providecommand{\ovLSelfG}{--}\providecommand{\ovLSelfS}{--}\providecommand{\ovLWikiG}{--}\providecommand{\ovLWikiS}{--}%
+  \providecommand{\ovVSelfG}{0}\providecommand{\ovVSelfS}{0}\providecommand{\ovVWikiG}{0}\providecommand{\ovVWikiS}{0}%
+  \providecommand{\ovN}{--}}
+\begin{figure*}[t]
+\centering\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{ovSelf}{HTML}{00B894}
+\definecolor{ovWiki}{HTML}{6A4CE2}
+\definecolor{ovInk}{HTML}{4D4D4D}
+\definecolor{ovLine}{HTML}{9A9A9A}
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=4pt,width=3.5pt]},
+  stage/.style={draw=ovLine, fill=black!2, rounded corners=2pt, line width=0.5pt, align=left,
+                inner sep=3pt, text width=#1, minimum height=2.0cm, anchor=north west},
+  stage/.default=2.62cm,
+  arr/.style={->, draw=ovInk, line width=0.6pt}]
+% ---- four stages, left to right (equal heights, so the arrows are level)
+\node[stage] (s1) at (0,0) {{\footnotesize\bfseries 1\enspace Checkpoint}\\[2pt]
+  \qwen{}, BF16\\[1pt] also writes the \textcolor{ovSelf}{\bfseries self} traces (256 math problems)};
+\node[stage] (s2) at (3.12,0) {{\footnotesize\bfseries 2\enspace GPTQ, 3-bit}\\[2pt]
+  \textbf{Factor 1:} calibration on \textcolor{ovSelf}{\bfseries self} traces or \textcolor{ovWiki}{\bfseries WikiText-2}\\[1pt] 128 windows of 2,048 tokens};
+\node[stage] (s3) at (6.24,0) {{\footnotesize\bfseries 3\enspace Generation}\\[2pt]
+  \textbf{Factor 2:} greedy or sampling ($T{=}0.6$)\\[1pt] MATH-500, 32k budget; BF16 decoded the same way};
+\node[stage=3.05cm] (s4) at (9.36,0) {{\footnotesize\bfseries 4\enspace Length ratio $\Lm$}\\[2pt]
+  summed tokens, W3 vs BF16, on $\Pstar$: problems all compared cells solve\\[1pt]
+  $D, C, I$: bootstrap, Holm};
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s3.east) -- (s4.west);
+\draw[arr] (s4.east) -- ++(0.3,0);
+% ---- result grid: rows = calibration, columns = decoding; shade grows with |L|
+\begin{scope}[shift={(12.92,0)}]
+  \node[font=\footnotesize\bfseries, anchor=north west, inner sep=0pt] at (0,-0.02) {Result};
+  \foreach \j/\d in {0/greedy, 1/sampling} \node[text=ovInk, anchor=south] at ({1.27+\j*0.98}, -0.62) {\d};
+  \foreach \i/\c/\col/\a/\b/\va/\vb in {0/self/ovSelf/\ovLSelfG/\ovLSelfS/\ovVSelfG/\ovVSelfS,
+                                       1/Wiki/ovWiki/\ovLWikiG/\ovLWikiS/\ovVWikiG/\ovVWikiS} {
+    \node[anchor=east, font=\scriptsize\bfseries, text=\col, inner sep=1pt] at (0.78, {-0.9-\i*0.6}) {\c};
+    \pgfmathsetmacro{\sa}{max(10, min(65, 85*abs(\va)))}
+    \pgfmathsetmacro{\sb}{max(10, min(65, 85*abs(\vb)))}
+    \fill[\col!\sa!white] (0.80, {-0.63-\i*0.6}) rectangle ++(0.94, -0.54);
+    \fill[\col!\sb!white] (1.78, {-0.63-\i*0.6}) rectangle ++(0.94, -0.54);
+    \node[font=\footnotesize\bfseries] at (1.27, {-0.9-\i*0.6}) {\a};
+    \node[font=\footnotesize\bfseries] at (2.25, {-0.9-\i*0.6}) {\b};
+  }
+  \node[anchor=north west, text=ovInk, align=left, inner sep=0pt] at (0.80,-1.78) {$\exp(\Lm)-1$, $n{=}\ovN$};
+\end{scope}
+% ---- post hoc band
+\draw[dashed, ovLine, rounded corners=2pt] (0,-2.22) rectangle (15.6,-2.65);
+\node[anchor=west, text=ovInk] at (0.08,-2.435)
+  {\textbf{Post hoc} (after unblinding, \S\ref{sec:mech}):\enspace KL(BF16\,$\|$\,W3) on BF16 traces\enspace$\cdot$\enspace
+   WikiText-2 perplexity\enspace$\cdot$\enspace reflection segments\enspace$\cdot$\enspace $\log p(\texttt{</think>})$};
+\end{tikzpicture}
+\caption{Study design. One checkpoint is quantized with two calibration sets and decoded two ways; each W3 cell is
+compared with BF16 under the same decoding on the problems both solve. The grid gives the confirmatory result: the
+calibration data, not the decoding rule, decides whether the quantized model writes longer
+(\S\ref{sec:confirm}). The dashed band lists analyses added after unblinding.}
+\label{fig:overview}
+\end{figure*}
