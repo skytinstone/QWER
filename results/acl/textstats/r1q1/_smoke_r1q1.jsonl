@@ -1,0 +1,10 @@
+{"problem_id": "math500-test/prealgebra/1622.json", "sample_idx": 0, "chars": 2934, "think_chars": 2168, "has_end": true, "n_reflect": 2, "n_seg": 3, "n_boxed_think": 1}
+{"problem_id": "math500-test/algebra/2036.json", "sample_idx": 0, "chars": 4190, "think_chars": 3432, "has_end": true, "n_reflect": 4, "n_seg": 5, "n_boxed_think": 1}
+{"problem_id": "math500-test/number_theory/572.json", "sample_idx": 0, "chars": 4719, "think_chars": 3902, "has_end": true, "n_reflect": 5, "n_seg": 5, "n_boxed_think": 1}
+{"problem_id": "math500-test/precalculus/927.json", "sample_idx": 0, "chars": 4800, "think_chars": 3447, "has_end": true, "n_reflect": 6, "n_seg": 7, "n_boxed_think": 1}
+{"problem_id": "math500-test/precalculus/807.json", "sample_idx": 0, "chars": 5913, "think_chars": 5043, "has_end": true, "n_reflect": 10, "n_seg": 9, "n_boxed_think": 1}
+{"problem_id": "math500-test/algebra/2584.json", "sample_idx": 0, "chars": 5531, "think_chars": 4674, "has_end": true, "n_reflect": 9, "n_seg": 9, "n_boxed_think": 1}
+{"problem_id": "math500-test/number_theory/515.json", "sample_idx": 0, "chars": 7008, "think_chars": 6051, "has_end": true, "n_reflect": 14, "n_seg": 13, "n_boxed_think": 1}
+{"problem_id": "math500-test/algebra/1349.json", "sample_idx": 0, "chars": 5957, "think_chars": 5039, "has_end": true, "n_reflect": 9, "n_seg": 8, "n_boxed_think": 1}
+{"problem_id": "math500-test/prealgebra/1139.json", "sample_idx": 0, "chars": 44483, "think_chars": 43002, "has_end": true, "n_reflect": 197, "n_seg": 188, "n_boxed_think": 4}
+{"problem_id": "math500-test/intermediate_algebra/1994.json", "sample_idx": 0, "chars": 30494, "think_chars": 29273, "has_end": true, "n_reflect": 69, "n_seg": 68, "n_boxed_think": 2}

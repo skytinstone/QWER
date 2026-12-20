@@ -1,0 +1,11 @@
+# ACL 2027 실행(RunPod) 의존성. v1 과 같은 고정 버전을 유지한다(eval 경로가 vLLM 엔진 API 를 직접 쓴다).
+vllm==0.33.0
+transformers==5.20.2
+accelerate==1.15.0
+datasets==4.8.5
+matplotlib
+math-verify
+pyyaml
+numpy
+scipy
+pytest

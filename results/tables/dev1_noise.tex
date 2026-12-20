@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrrrl}
+\toprule
+Cell & $\exp(L)-1$ [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ (pt) & Loop (\%) & $\Delta$acc (pt) & Loss/Gain (\%) & Verdict \\
+\midrule
+q4b\_\_bf16\_\_none\_\_samp2\_\_math500 & -1.5 [-4.6, +1.8] & -1.6 & +0.2 & 0.0 & +0.0 & 1.0/1.0 & no inflation \\
+q4b\_\_bf16\_\_none\_\_greedy2\_\_math500 & +0.2 [-2.4, +2.9] & -1.6 & -0.8 & 0.0 & +0.6 & 0.2/0.8 & no inflation \\
+r1q7\_\_bf16\_\_none\_\_samp2\_\_math500 & -1.5 [-7.3, +5.1] & -5.7 & +0.4 & 1.0 & +1.0 & 2.6/3.6 & no inflation \\
+r1q7\_\_bf16\_\_none\_\_greedy2\_\_math500 & +6.1 [+0.6, +11.6] & +8.2 & +1.0 & 10.0 & +0.6 & 4.4/5.0 & inconclusive \\
+\bottomrule
+\end{tabular}

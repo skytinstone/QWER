@@ -1,0 +1,112 @@
+# ACL 2027 진단 연구의 셀 축 정의. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>
+# 사전 등록: docs/preregistration_acl.md. 이 파일을 바꾸면 docs/decision_log.md 에 기록한다.
+
+models:
+  q4b:
+    hf_id: Qwen/Qwen3-4B-Thinking-2507
+    prompt: q4b
+  r1q7:
+    hf_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+    prompt: r1q7
+  # Deviation 1 (2026-12-18) 탐색 셀용 모델
+  q4h:
+    hf_id: Qwen/Qwen3-4B            # 원본 hybrid, thinking 모드(템플릿 기본값)
+    prompt: q4h
+  r1q1:
+    hf_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+    prompt: r1q1
+  q3r1:
+    hf_id: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+    prompt: q3r1
+
+# 정밀도와 calibration 조합. 셀 ID 의 precision/calib 두 칸이 이 표의 키다.
+# windows: 저장소 기준 경로(기존 창 재사용) 또는 calib 소스 이름(/workspace/calib/<model>/<source>/windows.pt 를 만들어 씀)
+quant:
+  bf16/none: {method: bf16}
+  w3/self: {method: gptq, bits: 3, source: openr1}
+  w3/wiki: {method: gptq, bits: 3, source: wiki}
+  w4/self: {method: gptq, bits: 4, source: openr1}
+  w3/numina: {method: gptq, bits: 3, source: numina, models: [r1q7, r1q1]}
+  w3/cl:
+    method: gptq
+    bits: 3
+    models: [q4b]
+    windows: results/qwen3-4b_cl/divergence/windows_mixed.pt   # v1 CL 창 (BF16 궤적 절반 + GPTQ 자기 궤적 절반)
+    weights: results/qwen3-4b_retry/ptq/weights_kl.pt          # KL-only (alpha=1, beta=0)
+  w3/rtn: {method: rtn, bits: 3, models: [q4b]}
+  # 담당자 결정 B4 (2026-12-18): calibration 반복. 같은 소스, calibration 시드 1
+  # (self: 궤적 샘플링 시드 crc32(id)+1 로 새 궤적 + 창 추출 시드 1, wiki: 창 추출 시드 1). q4b samp × MATH-500 만.
+  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b]}
+  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b]}
+  # 사후 탐색(2026-12-19, 맹검 해제 후): calibration 표본 간 변동 추정용 시드 2–4. 규칙은 시드 1 과 같음(crc32(id)+시드, 창 시드).
+  w3/self_s2: {method: gptq, bits: 3, source: openr1, seed: 2, models: [q4b]}
+  w3/wiki_s2: {method: gptq, bits: 3, source: wiki, seed: 2, models: [q4b]}
+  w3/self_s3: {method: gptq, bits: 3, source: openr1, seed: 3, models: [q4b]}
+  w3/wiki_s3: {method: gptq, bits: 3, source: wiki, seed: 3, models: [q4b]}
+  w3/self_s4: {method: gptq, bits: 3, source: openr1, seed: 4, models: [q4b]}
+  w3/wiki_s4: {method: gptq, bits: 3, source: wiki, seed: 4, models: [q4b]}
+  # Deviation 3 (2026-12-20, 2차 확증 실험, 출력 생성 전 고정): WikiText 창 비율 25/50/75% 혼합 (시드 0 창에서).
+  w3/mix25: {method: gptq, bits: 3, source: mix25, models: [q4b]}
+  w3/mix50: {method: gptq, bits: 3, source: mix50, models: [q4b]}
+  w3/mix75: {method: gptq, bits: 3, source: mix75, models: [q4b]}
+
+group: {3: 128, 4: 128}
+ptq: {damp: 0.01, mb: 4}
+
+# 이미 git 에 있는 창(같은 절차로 만든 것). 있으면 새로 만들지 않는다.
+reuse_windows:
+  q4b/openr1: results/qwen3-4b_cl/fp_traces/fp_train.pt     # v1 calibration 창 그대로
+  q4b/wiki: results/study-qwen3-4b/calib/generic_s0.pt     # WikiText-2 raw, 128x2048, seed 0
+
+calib_sources:
+  openr1: {subset: configs/subsets/openr1_math_256.json, max_tokens: 16384, temperature: 0.6, top_p: 0.95, top_k: -1}
+  numina: {subset: configs/subsets/numinamath15_256.json, max_tokens: 16384, temperature: 0.6, top_p: 0.95, top_k: -1}
+  wiki: {dataset: [Salesforce/wikitext, wikitext-2-raw-v1, train]}
+calib_windows: {n_windows: 128, seq_len: 2048, seed: 0}
+
+# 모델별 권장 샘플링: q4b·q4h 는 T 0.6, top-p 0.95, top-k 20 (generation_config 확인).
+# r1q7·r1q1·q3r1 은 T 0.6, top-p 0.95, top-k 없음.
+decoding:
+  samp: &DEC_SAMP
+    q4b: {temperature: 0.6, top_p: 0.95, top_k: 20}
+    q4h: {temperature: 0.6, top_p: 0.95, top_k: 20}
+    r1q7: {temperature: 0.6, top_p: 0.95, top_k: -1}
+    r1q1: {temperature: 0.6, top_p: 0.95, top_k: -1}
+    q3r1: {temperature: 0.6, top_p: 0.95, top_k: -1}
+    samples: {aime: 4, math500: 1}
+    engine: {max_num_seqs: 256}   # A100 에서의 vLLM 0.33 기본값을 고정 (H100 기본값은 1024)
+  greedy: &DEC_GREEDY
+    q4b: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    q4h: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    r1q7: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    r1q1: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    q3r1: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
+  samp8:
+    <<: *DEC_SAMP
+    samples: {aime: 8, math500: 1}
+  # Deviation 1 잡음 기준선. samp2 = samp 와 같은 설정이고 셀 ID 가 달라 시드 집합이 다르다.
+  samp2:
+    <<: *DEC_SAMP
+  # greedy2 = greedy 와 같은 설정, 엔진 동시 요청 수만 16 (담당자 결정 B3, 2026-12-18; 처음 안은 128).
+  # 배치 구성을 크게 바꿔 같은 greedy 설정의 반복 차이(잡음 바닥)를 본다. 토큰 일치율을 함께 보고.
+  greedy2:
+    <<: *DEC_GREEDY
+    engine: {max_num_seqs: 16}
+  # Deviation 1 온도 스윕 (top-p 0.95, top-k 는 모델 권장값 유지, 1샘플)
+  t03:
+    q4b: {temperature: 0.3, top_p: 0.95, top_k: 20}
+    samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
+  t10:
+    q4b: {temperature: 1.0, top_p: 0.95, top_k: 20}
+    samples: {aime: 1, math500: 1}
+    engine: {max_num_seqs: 256}
+
+max_tokens: 32768
+max_model_len: 34816   # 32768 + 2048 (v1 과 같음)
+
+benchmarks:
+  aime: [aime24, aime25]   # 30 + 30 문제, 문제 ID 는 aime24-<id>, aime25-<i>
+  math500: [math500]

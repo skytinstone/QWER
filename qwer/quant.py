@@ -1,0 +1,252 @@
+"""가중치 양자화: RTN, GPTQ, AWQ(스케일 탐색), QWER-PTQ(엔트로피 가중 Hessian GPTQ). 모두 fake-quant(역양자화한 BF16 값으로 저장).
+
+정확도 평가는 fake-quant 모델로 하고(uniform weight-only 이므로 수치가 실제 packed 모델과 같음),
+속도는 efficiency 단계에서 같은 비트·그룹의 packed 모델(GPTQModel)로 따로 잰다.
+QWER-PTQ 는 GPTQ 의 Hessian H = Σ_t x_t x_tᵀ 를 H_w = Σ_t w_t x_t x_tᵀ 로 바꾼 것이다.
+w_t = 1 + α · H_FP(t) / mean(H_FP), H_FP(t) 는 BF16 모델의 다음 토큰 엔트로피. α=0 이면 GPTQ 와 같다.
+"""
+import os
+import time
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+
+
+def find_params(x, maxq):
+    """그룹(행별) 비대칭 scale/zero. 0 을 범위에 포함시킨다 (GPTQ 기본값과 같음)."""
+    xmin = x.min(1).values.clamp(max=0)
+    xmax = x.max(1).values.clamp(min=0)
+    same = xmin == xmax
+    xmin[same], xmax[same] = -1, 1
+    scale = (xmax - xmin) / maxq
+    zero = torch.round(-xmin / scale)
+    return scale.unsqueeze(1), zero.unsqueeze(1)
+
+
+def fake_quant(x, scale, zero, maxq):
+    q = torch.clamp(torch.round(x / scale) + zero, 0, maxq)
+    return scale * (q - zero)
+
+
+def rtn(W, bits, group):
+    maxq = 2**bits - 1
+    W = W.float()
+    Q = torch.empty_like(W)
+    for c in range(0, W.shape[1], group):
+        s, z = find_params(W[:, c:c + group], maxq)
+        Q[:, c:c + group] = fake_quant(W[:, c:c + group], s, z, maxq)
+    return Q
+
+
+CHOL_MAX_DAMP = 0.10   # float64 에서도 실패할 때 damp 를 0.01 씩 올리는 상한
+
+
+def _chol_hinv(H):
+    return torch.linalg.cholesky(torch.cholesky_inverse(torch.linalg.cholesky(H)), upper=True)
+
+
+def hessian_inverse(H, damp, info=None):
+    """GPTQ 의 Hinv (상삼각 Cholesky). 기본은 float32 · 주어진 damp (원래 구현과 같음).
+    Cholesky 가 실패할 때만(극단적 활성값을 가진 층의 float32 수치 문제, 2026-12-18 R1-Distill-Qwen-7B down_proj):
+    같은 damp 로 float64 에서 다시, 그래도 실패하면 damp 를 0.01 씩 CHOL_MAX_DAMP 까지 올린다.
+    info(dict) 가 주어지면 대체 계산을 썼을 때 {"dtype": "float64", "damp": 쓴 값} 을 채운다."""
+    ncol = H.shape[0]
+    try:
+        return _chol_hinv(H + torch.eye(ncol, device=H.device) * damp * torch.mean(torch.diag(H)))
+    except torch.linalg.LinAlgError:
+        pass
+    if not torch.isfinite(H).all():
+        raise RuntimeError("Hessian 에 inf/NaN 이 있음: 활성값 오버플로 확인 필요")
+    H64 = H.double()
+    eye = torch.eye(ncol, device=H.device, dtype=torch.float64)
+    mean = torch.mean(torch.diag(H64))
+    d = damp
+    while d <= CHOL_MAX_DAMP + 1e-12:
+        try:
+            Hinv = _chol_hinv(H64 + eye * d * mean).float()
+            if info is not None:
+                info.update({"dtype": "float64", "damp": round(d, 4)})
+            return Hinv
+        except torch.linalg.LinAlgError:
+            d += 0.01
+    raise RuntimeError(f"Cholesky 실패: float64, damp {CHOL_MAX_DAMP} 까지 시도")
+
+
+def gptq(W, H, bits, group, damp=0.01, block=128, info=None):
+    """GPTQ (Frantar et al., 2023). block 은 group 의 배수여야 그룹 경계가 블록 안에서 맞는다."""
+    assert block % group == 0
+    maxq = 2**bits - 1
+    W = W.float().clone()
+    H = H.clone()
+    ncol = W.shape[1]
+    dead = torch.diag(H) == 0
+    H[dead, dead] = 1
+    W[:, dead] = 0
+    Hinv = hessian_inverse(H, damp, info)
+    Q = torch.zeros_like(W)
+    for i1 in range(0, ncol, block):
+        i2 = min(i1 + block, ncol)
+        W1 = W[:, i1:i2].clone()
+        Q1 = torch.zeros_like(W1)
+        Err = torch.zeros_like(W1)
+        Hinv1 = Hinv[i1:i2, i1:i2]
+        for i in range(i2 - i1):
+            if i % group == 0:
+                s, z = find_params(W1[:, i:i + group], maxq)
+            w = W1[:, i]
+            q = fake_quant(w.unsqueeze(1), s, z, maxq).squeeze(1)
+            Q1[:, i] = q
+            err = (w - q) / Hinv1[i, i]
+            W1[:, i:] -= err.unsqueeze(1) @ Hinv1[i, i:].unsqueeze(0)
+            Err[:, i] = err
+        Q[:, i1:i2] = Q1
+        W[:, i2:] -= Err @ Hinv[i1:i2, i2:]
+    return Q
+
+
+AWQ_GRID = 20
+
+
+def awq(W, H, act_mean, bits, group, grid=AWQ_GRID):
+    """AWQ (Lin et al., 2024) 의 채널별 스케일 탐색을 fake-quant 로 구현한다.
+
+    s = mean|x|^a (a 는 0..1 격자) 로 입력 채널을 키운 뒤 RTN 하고 다시 나눈다: Q = RTN(W diag(s)) diag(s)^-1.
+    원 논문은 1/s 를 앞 연산(norm 등)에 접어 넣지만, fake-quant 에서는 가중치에서 바로 나눠도 같은 함수가 된다.
+    오차는 출력 재구성 오차 tr(D H D^T) (D = W - Q) 로 재고, 가장 작은 a 를 고른다.
+    원 구현과의 차이: 같은 입력을 공유하는 선형층(q/k/v 등)마다 따로 탐색하고, 클리핑 탐색은 하지 않는다.
+    반환: (Q, 고른 a).
+    """
+    W = W.float()
+    x = act_mean.float().clamp(min=1e-8)
+    best, best_err, best_a = None, None, None
+    for k in range(grid + 1):
+        a = k / grid if grid else 0.0
+        s = x.pow(a)
+        s = s / (s.max() * s.min()).sqrt()
+        Q = rtn(W * s, bits, group) / s
+        D = W - Q
+        err = ((D @ H) * D).sum().item()
+        if best_err is None or err < best_err:
+            best, best_err, best_a = Q, err, a
+    return best, best_a
+
+
+def rel_error(W, Q, H):
+    """Hessian 가중 상대 재구성 오차 tr(ΔHΔᵀ)/tr(WHWᵀ): 층별 손실 그림에 쓴다."""
+    W, Q = W.float(), Q.float()
+    D = W - Q
+    return (((D @ H) * D).sum() / ((W @ H) * W).sum()).item()
+
+
+@torch.no_grad()
+def token_entropy(model, windows, mb=1, chunk=512):
+    """BF16 모델의 위치별 다음 토큰 엔트로피 [N, T]. logit 메모리를 아끼려고 T 방향으로 잘라 계산."""
+    out = torch.empty(windows.shape, dtype=torch.float32)
+    dev = next(model.parameters()).device
+    for b in range(0, len(windows), mb):
+        ids = windows[b:b + mb].to(dev)
+        hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+        for t in range(0, ids.shape[1], chunk):
+            logp = torch.log_softmax(model.lm_head(hidden[:, t:t + chunk]).float(), -1)
+            out[b:b + mb, t:t + chunk] = -(logp.exp() * logp).sum(-1).cpu()
+    return out
+
+
+class _Stop(Exception):
+    pass
+
+
+def _linears(layer):
+    return {n: m for n, m in layer.named_modules() if isinstance(m, nn.Linear)}
+
+
+@torch.no_grad()
+def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_dir=None,
+                   damp=0.01, mb=4, progress=None):
+    """디코더 층을 앞에서부터 하나씩 양자화한다(앞 층은 이미 양자화된 상태로 다음 층 입력을 만든다).
+
+    층마다 ckpt_dir/layer_XXX.pt 에 저장하므로 끊기면 마지막으로 끝낸 층 다음부터 이어 간다.
+    반환: 층별 {linear 이름: 상대 오차}.
+    """
+    if method == "awq" and weights is not None:
+        raise ValueError("AWQ 는 토큰 가중치를 지원하지 않음 (평균 |x| 가 가중 합이 아니라서)")
+    layers = model.model.layers
+    dev = next(model.parameters()).device
+    ckpt_dir = Path(ckpt_dir) if ckpt_dir else None
+    if ckpt_dir:
+        ckpt_dir.mkdir(parents=True, exist_ok=True)
+    errors = []
+    t0 = time.time()
+    for i, layer in enumerate(layers):
+        ck = ckpt_dir / f"layer_{i:03d}.pt" if ckpt_dir else None
+        if ck and ck.exists():
+            saved = torch.load(ck, map_location=dev)
+            layer.load_state_dict(saved["state"])
+            errors.append(saved["err"])
+            continue
+        lin = _linears(layer)
+        errs = {}
+        if method == "rtn":
+            for name, m in lin.items():
+                m.weight.data = rtn(m.weight.data, bits, group).to(m.weight.dtype)
+        else:
+            Hs = {n: torch.zeros(m.in_features, m.in_features, device=dev) for n, m in lin.items()}
+            counts = dict.fromkeys(lin, 0.0)
+            absum = {n: torch.zeros(m.in_features, device=dev) for n, m in lin.items()} if method == "awq" else None
+            cur_w = [None]
+
+            def make_hook(name):
+                def hook(mod, inp, out):
+                    x = inp[0].reshape(-1, inp[0].shape[-1]).float()
+                    if absum is not None:
+                        absum[name] += x.abs().sum(0)
+                    if cur_w[0] is None:
+                        Hs[name].addmm_(x.T, x)
+                        counts[name] += x.shape[0]
+                    else:
+                        w = cur_w[0].reshape(-1, 1).to(x)
+                        Hs[name].addmm_((x * w).T, x)
+                        counts[name] += w.sum().item()
+                return hook
+
+            def stop(mod, inp, out):
+                raise _Stop
+
+            handles = [m.register_forward_hook(make_hook(n)) for n, m in lin.items()]
+            handles.append(layer.register_forward_hook(stop))  # 이 층까지만 계산
+            try:
+                for b in range(0, len(windows), mb):
+                    cur_w[0] = None if weights is None else weights[b:b + mb].to(dev)
+                    try:
+                        model(input_ids=windows[b:b + mb].to(dev), use_cache=False)
+                    except _Stop:
+                        pass
+            finally:
+                for h in handles:
+                    h.remove()
+            for name, m in lin.items():
+                H = Hs.pop(name) * (2 / counts[name])
+                if method == "awq":
+                    Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group)
+                    errs[name + ".awq_alpha"] = a
+                elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
+                    fb = {}
+                    Q = gptq(m.weight.data, H, bits, group, damp=damp, info=fb)
+                    if fb:   # float32 Cholesky 실패 → 대체 계산(hessian_inverse) 을 쓴 층
+                        errs[name + ".chol_damp"] = fb["damp"]
+                        print(f"[quant] 층 {i} {name}: float32 Cholesky 실패 → float64, damp {fb['damp']}", flush=True)
+                else:
+                    raise ValueError(f"알 수 없는 양자화 방법: {method}")
+                errs[name] = rel_error(m.weight.data, Q, H)
+                m.weight.data = Q.to(m.weight.dtype)
+                del H
+        errors.append(errs)
+        if ck:
+            tmp = ck.with_suffix(".tmp")
+            torch.save({"state": layer.state_dict(), "err": errs}, tmp)
+            os.replace(tmp, ck)
+        if progress:
+            progress(i + 1, len(layers), time.time() - t0)
+        torch.cuda.empty_cache()
+    return errors

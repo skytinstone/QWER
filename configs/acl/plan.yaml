@@ -1,0 +1,115 @@
+# 등급별 셀 목록. 셀 정의는 axes.yaml. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>.
+# launch.sh <tiers> <models> 는 등급 순서대로, 등급 안에서는 모델 순서대로 calibration → 양자화 → 평가를 돈다.
+#
+# Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절)로 다시 짰다. 이전 등급 구성은 git 이력(commit 36ad76b 이전).
+#   P0: 확증 검정(q4b MATH-500 2×2) + 잡음 기준선 + Redline 보조 MATH-500 셀 + r1q7 MATH-500
+#   P1: 탐색 셀 (r1q7 AIME, q4h, 온도 스윕, r1q1, q3r1) — Pod 순서는 E 절
+#   P2: q4b AIME (이미 끝난 셀은 resume 으로 건너뜀; 텍스트 없이 끝난 셀은 재실행하지 않고 "루프 지표 없음")
+#   P3: 실행하지 않음 (samp8, w3_rtn)
+#
+# Pod A: bash runpod/launch.sh P0,P1,P2 q4h,q4b   → q4b P0 → q4h P1 → q4b 온도 스윕·시드 반복 → q4b AIME
+# Pod B: bash runpod/launch.sh P0,P1 r1q7,r1q1,q3r1 → r1q7 P0 → r1q7 AIME → r1q1 → q3r1 (q3r1 은 예산이 남을 때만)
+
+tiers:
+  P0:
+    # q4b MATH-500 2×2 (확증)
+    - q4b__bf16__none__samp__math500
+    - q4b__bf16__none__greedy__math500
+    - q4b__w3__self__samp__math500
+    - q4b__w3__self__greedy__math500
+    - q4b__w3__wiki__samp__math500
+    - q4b__w3__wiki__greedy__math500
+    # q4b 잡음 기준선 (greedy2 는 greedy 셀 다음이어야 max_num_seqs 기준을 읽는다)
+    - q4b__bf16__none__samp2__math500
+    - q4b__bf16__none__greedy2__math500
+    # q4b Redline 보조 MATH-500
+    - q4b__w3__cl__samp__math500
+    - q4b__w4__self__samp__math500
+    # r1q7 MATH-500 (샘플링, greedy, numina, w4)
+    - r1q7__bf16__none__samp__math500
+    - r1q7__w3__self__samp__math500
+    - r1q7__bf16__none__greedy__math500
+    - r1q7__w3__self__greedy__math500
+    - r1q7__w3__numina__samp__math500
+    - r1q7__w4__self__samp__math500
+    # r1q7 잡음 기준선
+    - r1q7__bf16__none__samp2__math500
+    - r1q7__bf16__none__greedy2__math500
+  P1:
+    # r1q7 AIME (이전 H0·H1·H2 셀, 이제 탐색적)
+    - r1q7__bf16__none__samp__aime
+    - r1q7__bf16__none__greedy__aime
+    - r1q7__w3__self__samp__aime
+    - r1q7__w3__self__greedy__aime
+    - r1q7__w3__numina__samp__aime
+    - r1q7__w3__wiki__samp__aime      # 절단 순서 3번째 → r1q7 AIME 의 끝으로
+    - r1q7__w3__wiki__greedy__aime
+    # 1. q4h = 원본 Qwen3-4B (RATIO 설정 근접)
+    - q4h__bf16__none__samp__math500
+    - q4h__w3__wiki__samp__math500
+    - q4h__w3__self__samp__math500
+    # 2. 온도 스윕과 calibration 반복(B4). 우선순위 순서(절단 순서의 역): T=1.0 → 시드 반복 → T=0.3
+    - q4b__bf16__none__t10__math500
+    - q4b__w3__self__t10__math500
+    - q4b__w3__self_s1__samp__math500
+    - q4b__w3__wiki_s1__samp__math500
+    - q4b__bf16__none__t03__math500
+    - q4b__w3__self__t03__math500
+    # 3. r1q1 ("증가 예상" 탐색 셀)
+    - r1q1__bf16__none__samp__math500
+    - r1q1__w3__numina__samp__math500
+    # 4. q3r1 (예산이 남을 때만; 32k 상한의 잘림 비율 함께 보고)
+    - q3r1__bf16__none__samp__math500
+    - q3r1__w3__self__samp__math500
+    - q3r1__bf16__none__greedy__math500
+    - q3r1__w3__self__greedy__math500
+  P2:
+    - q4b__bf16__none__samp__aime
+    - q4b__bf16__none__greedy__aime
+    - q4b__w3__self__samp__aime
+    - q4b__w3__self__greedy__aime
+    - q4b__w3__wiki__samp__aime
+    - q4b__w3__wiki__greedy__aime
+    - q4b__w4__self__samp__aime
+    - q4b__w4__self__greedy__aime
+    - q4b__w3__cl__samp__aime
+  P3:   # 실행하지 않음 (launch.sh 에 넘기지 않는다)
+    - q4b__w3__rtn__samp__aime
+    - q4b__bf16__none__samp8__aime
+    - q4b__w3__self__samp8__aime
+    - r1q7__bf16__none__samp8__aime
+    - r1q7__w3__self__samp8__aime
+
+# 절단 순서 (담당자 결정 B7, 2026-12-18): 예산 상한에 닿으면 앞에서부터 큐에서 뺀다.
+# ACL_CUT_LEVEL=n 이면 앞의 n 묶음에 맞는 셀을 등급 목록에서 뺀다(fnmatch 패턴). launch 를 다시 시작해야 적용된다.
+cut_order:
+  - ["q3r1__*"]
+  - ["q4b__w4__self__*__aime", "q4b__w3__cl__*__aime"]
+  - ["r1q7__w3__wiki__*__aime"]
+  - ["r1q1__*"]
+  - ["*__t03__*"]
+  - ["q4b__w3__self_s1__*", "q4b__w3__wiki_s1__*"]
+  - ["*__t10__*"]
+
+# 조건부: 이전 H0 의 R1-7B 붕괴 규칙(이제 탐색적 기술)이 발동했을 때만 돈다.
+conditional:
+  P1_fallback:
+    - r1q7__w4__self__samp__aime
+  # 사후 탐색(2026-12-19, 맹검 해제 후, docs/decision_log.md): calibration 표본 시드 2–4. 확증 판정에 쓰지 않음.
+  # 시드마다 self → wiki 순서라 중간에 멈춰도 짝이 남는다. Pod A: bash runpod/chain.sh q4h,q4b P4
+  P4:
+    - q4b__w3__self_s2__samp__math500
+    - q4b__w3__wiki_s2__samp__math500
+    - q4b__w3__self_s3__samp__math500
+    - q4b__w3__wiki_s3__samp__math500
+    - q4b__w3__self_s4__samp__math500
+    - q4b__w3__wiki_s4__samp__math500
+  # Deviation 3 (2026-12-20): 2차 확증 실험. 검정 T1–T3 은 docs/preregistration_acl.md 7절, 분석 analysis/acl_study2.py.
+  # 순서 = 중요도: T1(r1q7 보정 효과 재현) → T2 용량-반응(50, 25, 75%) → RTN 기준선(검정 밖, 기술).
+  # Pod B: bash runpod/study2.sh r1q7,q4b   (launch.sh 와 달리 lock 을 지우지 않아 Pod A 의 P4 와 함께 돌 수 있다)
+  P5:
+    - r1q7__w3__wiki__samp__math500
+    - q4b__w3__mix50__samp__math500
+    - q4b__w3__mix25__samp__math500
+    - q4b__w3__mix75__samp__math500
+    - q4b__w3__rtn__samp__math500
