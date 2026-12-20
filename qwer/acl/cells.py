@@ -127,3 +127,32 @@ def sample_seed(cell_id, problem_id, sample_idx):
     """샘플 시드: sha256("cell|problem|idx") 앞 4바이트를 31비트로. 프로세스·플랫폼과 무관하게 같다."""
     h = hashlib.sha256(f"{cell_id}|{problem_id}|{sample_idx}".encode()).digest()
     return int.from_bytes(h[:4], "big") & 0x7FFFFFFF
+
+
+# 원고 표용 읽기 쉬운 이름 (내부 셀 ID → 본문 표기). 본문 매크로 \qwen 등과 같은 이름을 쓴다.
+MODEL_NAME = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
+DEC_NAME = {"samp": "samp.", "greedy": "greedy", "samp2": "samp.\\ rep.", "greedy2": "greedy rep.",
+            "t03": "$T{=}0.3$", "t10": "$T{=}1.0$"}
+BENCH_NAME = {"math500": "MATH", "aime": "AIME"}
+
+
+def config_label(prec, calib=None):
+    """('w3', 'self_s1') 또는 'w3_self_s1' / 'w3/self' → 'W3-self, draw 1'. LaTeX 안전."""
+    if calib is None:
+        prec, calib = prec.replace("/", "_").split("_", 1) if prec not in ("bf16",) else (prec, "none")
+    if prec == "bf16":
+        return "BF16"
+    seed = ""
+    if "_s" in calib:
+        calib, s = calib.rsplit("_s", 1)
+        seed = f", draw {s}"
+    name = {"cl": r"\textsc{cl}", "rtn": "RTN"}.get(calib, calib)
+    if calib.startswith("mix"):
+        name = f"{calib[3:]}\\% wiki"
+    return f"{prec.upper()}-{name}{seed}" if not calib.startswith("mix") else f"{prec.upper()}, {name}{seed}"
+
+
+def cell_label(cell_id):
+    """'q4b__w3__self_s1__samp__math500' → 'Qwen3-4B-T W3-self, draw 1 (samp., MATH)'. LaTeX 안전."""
+    m, prec, calib, dec, bench = cell_id.split("__")
+    return f"{MODEL_NAME.get(m, m)} {config_label(prec, calib)} ({DEC_NAME.get(dec, dec)}, {BENCH_NAME.get(bench, bench)})"

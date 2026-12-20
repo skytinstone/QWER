@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from qwer.acl import stats as S  # noqa: E402
 from qwer.acl import store  # noqa: E402
-from qwer.acl.cells import Cell, tier_cells  # noqa: E402
+from qwer.acl.cells import Cell, cell_label, tier_cells  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "analysis"))
 from acl_report import load_cells  # noqa: E402
@@ -354,7 +354,7 @@ def write_tex(res, tdir):
             ac = "--" if m["acc"]["diff"] is None else f"{100 * m['acc']['diff']:+.1f}"
             rl = m.get("redline")
             lg = "--" if not rl or rl["loss"] is None else f"{100 * rl['loss']:.1f}/{100 * rl['gain']:.1f}"
-            rows.append(f"{_tex(p['cell'].id)} & {el} & {ct} & {tr} & {lp} & {ac} & {lg} & {V_EN[m['verdict']]} \\\\")
+            rows.append(f"{cell_label(p['cell'].id)} & {el} & {ct} & {tr} & {lp} & {ac} & {lg} & {V_EN[m['verdict']]} \\\\")
         rows += [r"\bottomrule", r"\end{tabular}"]
         (tdir / fname).write_text("\n".join(rows) + "\n", encoding="utf-8")
 
