@@ -33,7 +33,7 @@ TEMPS = {"t03": 0.3, "samp": 0.6, "t10": 1.0}
 
 def all_cells():
     seen, out = set(), []
-    for t in ("P0", "P1", "P2", "P1_fallback"):
+    for t in ("P0", "P1", "P2", "P1_fallback", "P4", "P5"):  # P4 시드 2–4, P5 2차 확증 셀은 표에만(확증 판정 밖)
         for c in tier_cells(t):
             if c.id not in seen:
                 seen.add(c.id)
