@@ -43,9 +43,13 @@
 \newcommand{\resultsdir}{../../results}
 % \restable{file}{description}: \input the generated table if it exists,
 % otherwise print a placeholder box naming the file it waits for.
+% A table is shrunk only if it is wider than the column or page; narrower tables keep their natural size, so the
+% type size stays the same across tables.
+\newsavebox{\restablebox}
 \newcommand{\restable}[2]{%
   \IfFileExists{\resultsdir/tables/#1}%
-    {\resizebox{\linewidth}{!}{\input{\resultsdir/tables/#1}}}%
+    {\sbox{\restablebox}{\input{\resultsdir/tables/#1}}%
+     \ifdim\wd\restablebox>\linewidth\resizebox{\linewidth}{!}{\usebox{\restablebox}}\else\usebox{\restablebox}\fi}%
     {\fbox{\parbox{0.95\linewidth}{\centering\small\color{red}
       Placeholder: #2.\\ Filled automatically from \texttt{\detokenize{results/tables/#1}}.}}}}
 \newcommand{\resfig}[2]{%
@@ -138,17 +142,13 @@ Table~1. The metrics differ between rows and are not directly comparable.}
 \label{tab:prior}
 \end{table*}
 
-These reports are hard to reconcile because they vary several factors at once (Table~\ref{tab:prior}).
-\citet{lian2026quantizationinflates} quantize Qwen3-4B-Thinking-2507 with GPTQ at three bits (group size 128),
-calibrate on traces that the target BF16 model generated for OpenR1-Math-220k problems, and decode greedily (AIME25:
-$+19.2\%$). \Pilot{} used the same model and the same
-kind of calibration but sampled at temperature 0.6, and found $+3.1\%$ mean tokens on AIME 2025 with a 95\% interval
-that contains zero. The two settings differ mainly in the decoding rule. RATIO~\citep{bao2026ratio} and
-TempQuant~\citep{athmaram2026tempquant} sample at temperature 0.6 from the original, hybrid Qwen3-4B in thinking mode,
-calibrated on WikiText-2 or on data that is not stated; their Table~1 and their length-limit rates show large
-increases. These settings differ from that of \pilot{} in the calibration data and in the model version. Mean output length
-adds a further confound: a model that fails more often also gives up later or runs into the token budget, so a drop in
-accuracy can look like inflation.
+\input{fig_overview}
+
+These reports vary several factors at once (Table~\ref{tab:prior}). \citet{lian2026quantizationinflates} and \pilot{}
+use the same model and the same kind of calibration, self traces of the BF16 model, but decode greedily and by sampling.
+RATIO~\citep{bao2026ratio} and TempQuant~\citep{athmaram2026tempquant} sample from the original, hybrid Qwen3-4B,
+calibrated on WikiText-2 or on data that is not stated. Mean output length adds a further confound: a model that fails
+more often also runs into the token budget, so a drop in accuracy can look like inflation.
 
 We resolve the disagreement by asking a narrower question: \emph{on a single checkpoint, does three-bit token
 inflation depend on the decoding rule, on the calibration data, or on their combination?} Our contributions are:
@@ -166,12 +166,16 @@ truncation, a Kaplan--Meier median, repetition loops, and a noise floor from rep
 \item \textbf{Exploratory extensions, labelled as such.} Cells on DeepSeek-R1-Distill-Qwen-7B and 1.5B, the original
 Qwen3-4B, DeepSeek-R1-0528-Qwen3-8B, a temperature sweep, AIME, and an answer-level risk
 analysis~\citep{lee2026redline} describe how far the pattern extends (\S\ref{sec:explore}).
+\item \textbf{A post hoc look at what inflated models share.} Teacher-forced divergence from BF16 on the model's own
+traces, WikiText perplexity, and a decomposition of reasoning length into reflection segments (\S\ref{sec:mech});
+specified after unblinding and labelled as such.
 \end{itemize}
-In the $2\times2$ design the calibration data decides the outcome (Table~\ref{tab:confirm}, Figure~\ref{fig:interaction}). WikiText calibration
-lengthens solved problems by about $70\%$ against BF16 under either decoding rule, while self-trace calibration
-changes them little, with a sign that depends on the calibration draw ($-8\%$ and $+13\%$). Under self-trace calibration the decoding rule makes no detectable difference to the length
-of solved problems. On the all-sample ratio, greedy decoding makes the WikiText penalty larger. This interaction is
-the only claim that holds on one scale but not the other.
+\paragraph{Findings.} (1)~The calibration data decides the outcome (Figure~\ref{fig:overview}, Table~\ref{tab:confirm}):
+WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule, while self-trace calibration
+changes them little, with a sign that depends on the calibration draw ($-8\%$ and $+13\%$). (2)~No decoding effect is
+detected on the length of solved problems. (3)~On the all-sample ratio, greedy decoding enlarges the WikiText penalty
+through loops and truncation, a weak claim. (4)~Post hoc, inflated models write more reflection segments, not longer
+ones, and their divergence from BF16 on their own traces tracks inflation, while WikiText perplexity does not.
 
 % ===========================================================================
 \section{Related Work}
@@ -180,11 +184,10 @@ the only claim that holds on one scale but not the other.
 \paragraph{Weight-only post-training quantization.}
 GPTQ quantizes the weights of a linear layer one column at a time and compensates the rounding error with the inverse
 Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}, an efficient form of optimal brain
-surgery~\citep{hassibi1993obs,frantar2022obc}. Other methods rescale salient channels~\citep{lin2024awq}, learn clipping
-and equivalent transforms~\citep{shao2024omniquant}, rotate weights and activations~\citep{ashkboos2024quarot,liu2025spinquant},
-use lattice or additive vector codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm}, or correct the asymmetry between
-full-precision and quantized activations~\citep{li2025gptaq}. We use GPTQ because it is the common baseline of the
-studies we compare with, and vary only its calibration data.
+surgery~\citep{hassibi1993obs,frantar2022obc}; other methods rescale channels~\citep{lin2024awq}, learn
+transforms~\citep{shao2024omniquant}, rotate~\citep{ashkboos2024quarot,liu2025spinquant} or use
+codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm,li2025gptaq}. We use GPTQ, the common baseline of the studies we
+compare with, and vary only its calibration data.
 
 \paragraph{Quantized reasoning models.}
 \citet{liu2025quantizationhurts} find that three-bit weights hurt reasoning models, more so on harder tasks, and
@@ -211,7 +214,7 @@ is therefore sensitive to which problems are solved, which motivates our restric
 \label{sec:design}
 
 A \emph{cell} fixes a model, a precision, a calibration source, a decoding rule and a benchmark
-(overview in Figure~\ref{fig:overview}, Appendix~\ref{app:overview}). Every quantized cell is
+(Figure~\ref{fig:overview}). Every quantized cell is
 compared with the full-precision (BF16) cell of the same model, decoding rule and benchmark.
 
 \subsection{Confirmatory design}
@@ -243,16 +246,13 @@ with shifted seeds and windows drawn with seed 1, and WikiText windows drawn wit
 \paragraph{Decoding.} \emph{Samp}: the sampling settings recommended for each model (temperature 0.6, top-$p$ 0.95,
 and top-$k$ 20 for the Qwen3 models). \emph{Greedy}: temperature 0. Both use a budget of 32,768 generated tokens; a
 truncated output counts as incorrect. Each sample has its own seed, derived from a hash of the cell, problem and sample
-index. We do not use vLLM's batch-invariant execution: it replaces kernels, so arms with and without it would differ
-in more than the factor under test. Instead every cell fixes the maximum number of concurrent sequences (256) and runs
-on the same GPU type, and each record stores both.
+index. Every cell fixes the maximum number of concurrent sequences (256) and the GPU type; batch-invariant execution
+is not used, since it replaces kernels (Limitations).
 
-\paragraph{Noise floor.} Two repeats of the BF16 cells measure run-to-run variation: \emph{samp2} repeats sampling with
-a different set of seeds, and \emph{greedy2} repeats greedy decoding with 16 instead of 256 concurrent sequences,
-which changes the batch composition and exposes batch-dependent numerical differences; for greedy2 we also report the
-fraction of problems with identical output and the median position of the first divergence. Each repeat is compared
-with its original as if it were a condition, appears as a ``noise floor'' row next to the quantized cells, and enters
-the decision rule of \S\ref{sec:confirm}.
+\paragraph{Noise floor.} Two repeats of the BF16 cells measure run-to-run variation: \emph{samp2} samples with new
+seeds, and \emph{greedy2} decodes greedily with 16 instead of 256 concurrent sequences, which exposes batch-dependent
+numerics. Each repeat is compared with its original as if it were a condition and enters the decision rule of
+\S\ref{sec:confirm}.
 
 \paragraph{Grading.} The final answer is the last \verb|\boxed{}| after the end of the reasoning span, or in the whole
 output if the span is not closed. It is graded with math-verify~\citep{mathverify}, falling back to normalised string
@@ -328,26 +328,12 @@ An unclaimed $I$ is never read as the absence of an interaction.
 \subsection{Auxiliary metrics}
 \label{sec:aux}
 
-Apart from the second family of \S\ref{sec:confirm}, which uses (i), the following are exploratory and are reported
-for every pair of a cell and its reference.
-(i) A CTIR-style ratio as in \citet{lian2026quantizationinflates}: the mean over problems of the per-problem mean tokens
-of all samples, divided by the same for the reference, minus one, with a problem bootstrap interval.
-(ii) The mean over problems of the log ratio of per-problem mean tokens of all samples. Because all outputs are capped
-at 32,768 tokens, this also plays the role of a restricted mean.
-(iii) The truncation rate and its paired difference.
-(iv) The Kaplan--Meier median length, with truncated samples censored at their length; if the survival function does
-not fall to 0.5, the median is reported as at least 32,768.
-(v) The median over problems of the ratio of per-problem median lengths.
-(vi) The \emph{loop} rate: a sample has a loop if, within its last 4,096 tokens, the same sequence of 64 tokens occurs
-at least three times without overlap (start positions at least 64 apart). This is computed from token IDs at
-generation time.
-(vii) A loop decomposition: CTIR is recomputed on samples that neither loop nor are truncated, and we report the share
-$(\mathrm{CTIR}_{\mathrm{all}}-\mathrm{CTIR}_{\mathrm{clean}})/\mathrm{CTIR}_{\mathrm{all}}$ when
-$\mathrm{CTIR}_{\mathrm{all}}>0$. Both ratios are taken over problems with a clean sample in both conditions. With one
-sample per problem, both ratios therefore cover the same samples and the share is zero by construction. It is reported
-only for cells with several samples per problem (AIME under sampling). $\Lm$ uses correct samples only and is not decomposed.
-(viii) Accuracy difference, with a paired problem bootstrap.
-Each table carries the noise-floor rows of the same model and benchmark.
+Next to $\Lm$ we report, for every pair of a cell and its reference and as exploratory metrics: (i)~a CTIR-style
+ratio as in \citet{lian2026quantizationinflates}, the mean over problems of per-problem mean tokens of all samples
+divided by the same for the reference, minus one (the scale of the second family); the truncation rate; a
+Kaplan--Meier median with truncated samples censored; the \emph{loop} rate, where a sample loops if the same 64 tokens
+occur at least three times without overlap in its last 4,096 tokens; and the accuracy difference.
+Appendix~\ref{app:aux} defines these and three further metrics. Each table carries the noise-floor rows of the same model and benchmark.
 
 \subsection{Exploratory cells}
 \label{sec:explore}
@@ -362,9 +348,8 @@ DeepSeek-R1-Distill-Qwen-1.5B~\citep{deepseek2025r1} (R1-1.5B) with NuminaMath c
 exploration; and DeepSeek-R1-0528-Qwen3-8B~\citep{deepseek2025r10528qwen3} (R1-8B), run only if the compute budget
 allows.
 
-\paragraph{Earlier hypotheses and answer-level risk.} The hypotheses of the original preregistration
-(\S\ref{sec:prereg}) are reported as exploratory descriptions, and an answer-level risk analysis
-following \citet{lee2026redline} is reported for each model; both are defined in Appendix~\ref{app:more}.
+\paragraph{Answer-level risk.} Following \citet{lee2026redline}, for each model (Appendix~\ref{app:more}); the
+hypotheses of the original preregistration are reported in Appendix~\ref{app:hyp}.
 
 \paragraph{Temperature sweep.} \qwen{} BF16 and W3-self on MATH-500 at temperatures 0.3 and 1.0 (top-$p$ 0.95,
 top-$k$ 20, one sample), which with the sampling cells at 0.6 give $\Lm$, CTIR and the loop rate as functions of
@@ -412,15 +397,15 @@ available at \url{https://github.com/skytinstone/QWER}; per-sample outputs will 
 \subsection{Confirmatory tests}
 \label{sec:resconfirm}
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering\small
-\restable{dev1_confirm.tex}{confirmatory contrasts D, C, I on \qwen{} MATH-500 on the L and CTIR scales: estimate, 95\% CI, bootstrap $p$, problem-set size and Holm decision, for the common six-cell set and the per-contrast sets}
-\caption{Confirmatory tests on \qwen{} and MATH-500 (Eq.~\ref{eq:contrasts}). Estimates are differences of $\Lm$ or of
-the log all-sample token ratio (CTIR scale), with 95\% paired bootstrap intervals; $n$ is the size of the problem set;
-Holm at $\alpha=0.05$ within each scale and set definition. ``common6'': the common six-cell set; ``pairwise'':
-per-contrast sets.}
+\restable{dev1_confirm_main.tex}{confirmatory contrasts D, C, I on the common six-cell set, L and CTIR scales, with Holm marks and claims}
+\caption{Confirmatory tests on \qwen{} and MATH-500 (Eq.~\ref{eq:contrasts}), on the common six-cell set (347 problems
+for $\Lm$, 500 for the CTIR scale): differences of log ratios with 95\% paired bootstrap intervals; $^{*}$~rejected
+by Holm at $\alpha=0.05$ within the scale. The claim applies the decision rule of \S\ref{sec:confirm}. $p$-values and
+the per-contrast sets are in Table~\ref{tab:confirmfull}.}
 \label{tab:confirm}
-\end{table*}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -432,25 +417,15 @@ $D$, $C$ and $I$ are differences of these points; $*$ marks rejection under Holm
 \label{fig:interaction}
 \end{figure}
 
-\paragraph{Length of solved problems.} 347 of the 500 problems are solved in all six cells. On this set the
-calibration contrast is $C=+0.692$ [$+0.613$, $+0.772$] ($p=0.0002$, rejected under Holm). In ratio terms, WikiText
-calibration makes solved problems about twice as long as self-trace calibration ($+100\%$ [$+85$, $+116$]) under
-sampling. The decoding contrast is $D=-0.026$ [$-0.082$, $+0.032$] ($p=0.36$) and the interaction is $I=+0.005$
-[$-0.047$, $+0.057$] ($p=0.84$); neither is rejected. On the per-contrast sets ($n=466$ for $D$, 391 for $C$, 347 for
-$I$) the estimates are $-0.004$, $+0.659$ and $+0.005$, with the same Holm decisions.
-
-\paragraph{All-sample scale.} All 500 problems enter the second family. $C=+0.554$ [$+0.490$, $+0.621$]
-($p=0.0002$) and $I=+0.085$ [$+0.025$, $+0.146$] ($p=0.008$) are rejected under Holm, and $D=-0.021$ [$-0.074$,
-$+0.032$] ($p=0.43$) is not. The per-contrast sets give identical results.
-
-\paragraph{Decision rule.} The noise floors on \qwen{} MATH-500 are 0.015 ($\Lm$, sampling) and 0.002 ($\Lm$, greedy),
-and 0.016 for both decoding rules on the all-sample scale (Table~\ref{tab:noise} in Appendix~\ref{app:more}). $C$ exceeds its floor on both scales
-with the same sign, so it is a \emph{strong} claim. $I$ exceeds its floor on the all-sample scale only, so it is a
-\emph{weak} claim on that scale: greedy decoding makes the WikiText penalty larger by about $9\%$ in all-sample length
-($\exp(0.085)-1$). $D$ is not significant on either scale.
-By the rule of \S\ref{sec:confirm}, the effect is \emph{calibration-driven}. We do not read the non-rejected $D$ as the
-absence of a decoding effect; its interval on the $\Lm$ scale is $[-0.082, +0.032]$, and the detectable effect at the
-planned power was about 0.21 (see Limitations).
+Table~\ref{tab:confirm} gives the three tests. On the 347 problems solved in all six cells, $C=+0.692$ ($p=0.0002$):
+WikiText calibration makes solved problems about twice as long as self-trace calibration ($+100\%$ [$+85$, $+116$])
+under sampling. $D$ and $I$ are not rejected ($p=0.36$ and $0.84$). On the all-sample scale (500 problems), $C$ and
+$I=+0.085$ ($p=0.008$) are rejected and $D$ is not. The per-contrast sets give the same decisions
+(Table~\ref{tab:confirmfull}). All rejected contrasts exceed their noise floors (0.002--0.016; Table~\ref{tab:noise}).
+$C$ is therefore a \emph{strong} claim and $I$ a \emph{weak} claim on the all-sample scale: greedy decoding makes the
+WikiText penalty about $9\%$ larger. The effect is \emph{calibration-driven}. We do not read the non-rejected $D$ as the
+absence of a decoding effect; its $\Lm$ interval is $[-0.08, +0.03]$, and the detectable effect at the planned power
+was about 0.21 (Limitations).
 
 \paragraph{The setting close to \citet{lian2026quantizationinflates}.} In our (self, greedy) cell the three-bit model is
 \emph{shorter} than BF16: $\exp(\Lm)-1=-9.3\%$ [$-13.1$, $-5.3$], and the all-sample ratio is $-9.4\%$ [$-13.4$,
@@ -464,17 +439,12 @@ checkpoint and benchmark; a second draw under sampling was $13\%$ longer than BF
 
 
 In the confirmatory cells, $\Lm$ and CTIR agree in direction and in size (Table~\ref{tab:metrics}).
-\begin{itemize}
-\item \textbf{W3-self.} The model is shorter than BF16 under sampling ($\exp(\Lm)-1=-8.2\%$ [$-12.0$, $-4.1$]; CTIR
-$-7.5\%$) and under greedy decoding ($-9.3\%$; CTIR $-9.4\%$). Truncation stays within one percentage point of BF16.
-Accuracy drops by 1.4 and 1.8 points. The TOST verdict under sampling is \emph{inconclusive}: the interval lies below
-zero but extends past the $-10\%$ margin. A second calibration draw was $12.5\%$ longer, so this is not a stable shortening.
-\item \textbf{W3-wiki.} Solved problems are $70.9\%$ ($+59.6$, $+83.6$) longer under sampling and $69.5\%$ longer under
-greedy decoding. Accuracy drops by 19.4 and 21.4 points. Under sampling, truncation does not change and loops reach
-$4.6\%$ of samples. Under greedy decoding, truncation rises from $0.8\%$ to $7.8\%$ and loops from $0.4\%$ to
-$31.2\%$; this is what drives the interaction on the all-sample scale. The Kaplan--Meier median roughly doubles in both
-cells (8,720 vs.\ 4,444 and 8,777 vs.\ 4,878 tokens; Figures~\ref{fig:km} and~\ref{fig:outcomes}).
-\end{itemize}
+\textbf{W3-self} is shorter than BF16 under sampling ($-8.2\%$ [$-12.0$, $-4.1$]) and greedy decoding ($-9.3\%$), with
+truncation within one point of BF16 and accuracy 1.4 and 1.8 points lower; the TOST verdict is \emph{inconclusive},
+and a second calibration draw was $12.5\%$ longer, so this is not a stable shortening. \textbf{W3-wiki} is $70.9\%$
+[$+59.6$, $+83.6$] longer under sampling and $69.5\%$ under greedy decoding, with accuracy 19.4 and 21.4 points lower.
+Under sampling truncation does not change; under greedy decoding it rises from $0.8\%$ to $7.8\%$ and loops from
+$0.4\%$ to $31.2\%$, which drives the interaction (Figures~\ref{fig:km} and~\ref{fig:outcomes}).
 Both \qwen{} noise-floor rows are within $2\%$ of BF16 on both scales and get the TOST verdict \emph{no inflation}.
 Every confirmatory effect is therefore far above run-to-run variation (Table~\ref{tab:noise}).
 On \rone{} the greedy2 row alone is $+6.1\%$ [$+0.6$, $+11.6$], as large as its W3-self greedy effect.
@@ -488,7 +458,7 @@ All exploratory cells are in Table~\ref{tab:metrics} (Appendix~\ref{app:more}); 
 \paragraph{Calibration replicates and temperature.} A second calibration draw moved W3-self from $-8.2\%$ to $+12.5\%$
 [$+8.0$, $+17.0$] and W3-wiki from $+70.9\%$ to $+86.5\%$ [$+74.3$, $+99.7$]. The gap between the two calibrations is
 large relative to this spread; the sign of the W3-self change is not stable. At $T=0.3$ and $1.0$ W3-self is $-8.8\%$
-and $-6.1\%$, close to its value at $0.6$ (Figure~\ref{fig:temp}).
+and $-6.1\%$, close to its value at $0.6$ (Table~\ref{tab:metrics}).
 
 \paragraph{Other models.} The calibration pattern recurs. On \qwenh{}, W3-wiki is $+150.5\%$ [$+131.5$, $+170.5$] with
 $16.8\%$ truncation and W3-self is $+3.0\%$ (no inflation). On \rone{} AIME, W3-wiki is $+26.1\%$ (sampling) and
@@ -500,18 +470,67 @@ loops, and accuracy falls by 14 points. R1-8B is the exception: W3-self inflates
 sampling and $54.3\%$ [$+46.9$, $+62.5$] under greedy decoding; truncation at 32k doubles (to $17.8\%$ and
 $19.0\%$).
 
-\paragraph{Earlier hypotheses and answer-level risk.} The \rone{} collapse rule is not triggered (AIME accuracy
-$37.9\%$ against $45.4\%$). H0 is not supported: under W3-self and sampling on AIME neither model inflates (\rone{} $-2.8\%$ [$-14.4$, $+11.6$],
-\qwen{} $-6.6\%$ [$-13.5$, $-0.0$]; difference $+0.04$ [$-0.11$, $+0.19$]).
-H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]) but not on \qwen{}
-($+0.33$ [$-0.02$, $+0.64$], 11 problems). H2 (greedy inflates more than sampling under W3-self) holds on \qwen{}
-($+0.17$ [$+0.09$, $+0.24$], 38 problems) but not on \rone{} ($+0.05$ [$-0.30$, $+0.36$]) (Table~\ref{tab:hyp}). On
-\qwen{} AIME, accuracy falls from $76.7\%$ to $62.5\%$ with W3-self (1.4 points on MATH-500) and to $12.1\%$ with
-W3-wiki, whose failures end in a wrong answer rather than at the budget (truncation $3.3\%$, BF16 $18.3\%$). A correct candidate answer followed by a wrong final answer is rare, at most
-$2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}; greedy2 text
-agreement} Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self
-pass the $\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); \qwenh{} W3-self passes
-($2.4\%$) and W3-wiki does not ($27.2\%$); R1-8B W3-self fails ($11.4\%$) (Table~\ref{tab:risk}).
+\paragraph{Accuracy and answer-level risk.} On \qwen{} AIME, accuracy falls from $76.7\%$ to $62.5\%$ with W3-self
+(1.4 points on MATH-500) and to $12.1\%$ with W3-wiki, whose failures end in a wrong answer rather than at the budget.
+Answer-level risk separates the calibrations as length does: \qwen{} W3-self, W3-\textsc{cl} and W4-self pass the
+$\alpha=0.05$ certification (risk $1.8$--$2.4\%$) and W3-wiki does not ($19.4\%$); R1-8B W3-self fails ($11.4\%$)
+(Table~\ref{tab:risk}). The hypotheses of the original preregistration are reported in Appendix~\ref{app:hyp}.
+
+\subsection{Post hoc: what the inflated models share}
+\label{sec:mech}
+
+The analyses of this subsection were fixed after unblinding but before they were run (Appendix~\ref{app:prereg}); they
+are descriptive and enter no decision.
+
+\paragraph{Divergence on the model's own traces.} For each quantized configuration $c$ we teacher-force BF16 sampled
+MATH-500 outputs $y$ (64 problems in a fixed hash order, at most 16,384 tokens) through both models and average over
+all response tokens
+\begin{equation}
+\mathrm{KL}_c=\frac{1}{|y|}\sum_{t}\mathrm{KL}\bigl(p_{\mathrm{BF16}}(\cdot\mid y_{<t})\,\big\|\,p_c(\cdot\mid y_{<t})\bigr).
+\label{eq:kl}
+\end{equation}
+The comparator is the usual check of a quantized model, the WikiText-2 test perplexity ratio (64 windows of 2,048
+tokens). Across 13 configurations of five models, KL rises with $\Lm$ (Spearman $\rho=+0.51$, one-sided permutation
+$p=0.04$) and the perplexity ratio does not ($\rho=-0.23$; Figure~\ref{fig:predict}). Perplexity ranks the
+WikiText-calibrated models best, since they were calibrated on that text, although they inflate most. Within \qwen{},
+the test fixed in advance gives $\rho=+0.71$ ($p=0.07$, six configurations), short of significance.
+\todo{update with the six calibration draws 2--4 (twelve configurations)} KL separates the calibration sources but
+not the two draws of W3-self, which have the same KL (0.095) and lengths of $-8\%$ and $+13\%$.
+
+\begin{figure}[t]
+\centering
+\resfig{acl_figG_predict.pdf}{L against teacher-forced KL and against WikiText-2 log PPL ratio, per configuration}
+\caption{Post hoc: length change $\Lm$ on MATH-500 against two divergences from BF16, one point per quantized
+configuration; lines join self and WikiText calibration of the same model and draw. Divergence on the model's own
+traces (left) rises with length; WikiText perplexity (right) ranks the same models in reverse.}
+\label{fig:predict}
+\end{figure}
+
+\paragraph{Reflection segments.} We split the reasoning span (the text before the first \texttt{</think>}) wherever a
+sentence or paragraph opens with a reflection marker (\emph{wait}, \emph{hmm}, \emph{hold on}, \emph{alternatively},
+\emph{on second thought}, \emph{let me double-check}, \ldots). With $\bar C$ the mean number of characters and $\bar S$
+the mean number of segments, both averaged over the correct samples of $\Pstar$,
+\begin{equation}
+\log\frac{\bar C_c}{\bar C_{\mathrm{BF16}}}=\log\frac{\bar S_c}{\bar S_{\mathrm{BF16}}}
++\log\frac{\bar C_c/\bar S_c}{\bar C_{\mathrm{BF16}}/\bar S_{\mathrm{BF16}}},
+\label{eq:decomp}
+\end{equation}
+which holds exactly: length is the number of segments times their mean length. Every inflated cell has more segments
+and shorter ones (Figure~\ref{fig:decomp}). \qwen{} W3-wiki writes 2.2 times as many segments, each $22\%$ shorter, and
+uses 3.02 reflection markers per 1,000 characters against 2.35 in BF16; \qwenh{} W3-wiki shows the same pattern more
+strongly. The quantized model does not take longer steps; it reconsiders more often. The probability of
+\texttt{</think>} at the point where BF16 ends its reasoning drops under WikiText calibration on \qwen{} but not on
+\qwenh{}, the most inflated cell, so a weaker stop signal is not the general cause. R1-8B is excluded: its reasoning
+contains almost none of the markers.
+
+\begin{figure}[t]
+\centering
+\resfig{acl_figH_decomp.pdf}{decomposition of log reasoning-length ratio into segment count and mean segment length per cell}
+\caption{Post hoc: reasoning length of correct samples on $\Pstar$ against BF16 (black, 95\% interval), split by
+Eq.~\ref{eq:decomp} into the number of reflection segments (dark) and their mean length (light). MATH-500, sampling
+unless noted.}
+\label{fig:decomp}
+\end{figure}
 
 % ===========================================================================
 \section{Discussion}
@@ -525,11 +544,23 @@ $+48.7\%$ of \citet{lian2026quantizationinflates} is not explained: our closest 
 the two calibration draws we ran differ by about 20 points, not enough to close the gap. Their benchmark average,
 calibration sample count and software differ from ours. \todo{update with calibration seeds 2--4}
 
-\paragraph{What a practitioner controls.} Calibration data is chosen once, at quantization time; the decoding rule is
-chosen at serving time. On this checkpoint the first matters far more: we detect no decoding effect on the length of
-solved problems, and greedy decoding adds loops and truncation only to a model already damaged by generic calibration.
-Self traces are the safer choice, but not a guarantee: one calibration draw was $13\%$ longer than BF16, and R1-8B was
-$45\%$ longer, and on AIME \qwen{} W3-self lost 14 points of accuracy. Length and accuracy should therefore be checked on the quantized model, over more than one calibration draw.
+\paragraph{What a practitioner controls.} Calibration data is chosen once, at quantization time; the decoding rule at
+serving time. On this checkpoint the first matters far more. Figure~\ref{fig:check} turns the results into a
+checklist, with the strength of the evidence behind each item.
+
+\begin{figure}[t]
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\raggedright
+\textbf{Calibrate} on the model's own reasoning traces, not generic text \emph{(confirmatory, $C$)}, and from more
+than one calibration draw: two self-trace draws differed by 20 points \emph{(exploratory)}.\\[3pt]
+\textbf{Check} divergence from BF16 on the model's own traces; WikiText perplexity ranks generic calibration best
+\emph{(post hoc)}.\\[3pt]
+\textbf{Decode} as recommended: no decoding effect on solved-problem length is detected \emph{($D$)}, but greedy
+decoding adds loops to a damaged model \emph{(weak, $I$)}.\\[3pt]
+\textbf{Report} the calibration data; solved-problem and all-sample length separately; truncation, loops and accuracy.
+Self traces still cost 14 AIME points on \qwen{} and inflated R1-8B by $45\%$ \emph{(exploratory)}.}}
+\caption{A checklist for serving a three-bit reasoning model, with the evidence behind each item.}
+\label{fig:check}
+\end{figure}
 
 \paragraph{Longer reasoning or failure?} The two scales separate the two. In \qwen{} W3-wiki under sampling, solved
 problems are $71\%$ longer with no change in truncation, so the model reasons longer before a correct answer; under
@@ -538,21 +569,20 @@ problems change little, while loops and truncation raise all-sample length by $4
 CTIR mixes the two cases, and solved-problem length alone hides the failures.
 
 \paragraph{What needs a confirmatory test.} Three observations are exploratory: the variation between calibration
-draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark. On AIME
-the full $2\times2$ shows a decoding effect on all samples ($D=+0.10$ [$+0.04$, $+0.17$]; $+0.17$ on the solved
-problems of W3-self), which MATH-500 did not, but no interaction ($I=+0.06$ [$-0.01$, $+0.13$]). WikiText calibration
-there mainly costs accuracy ($12\%$ solved), leaving six problems solved in all six cells. A decoding effect smaller than about 0.21 on the log scale would also need a larger study.
+draws, whether self-trace calibration is safe beyond this checkpoint, and decoding on a second benchmark: on AIME the
+full $2\times2$ shows a decoding effect on all samples ($D=+0.10$ [$+0.04$, $+0.17$]) but no interaction ($I=+0.06$
+[$-0.01$, $+0.13$]). A decoding effect below about 0.21 on the log scale would need a larger study.
 
 % ===========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-On a single reasoning checkpoint, the calibration data decides the outcome: WikiText calibration roughly doubles the length of solved problems
-relative to self traces, on both scales. A decoding effect is not detected. Greedy
-decoding enlarges the WikiText penalty only on the all-sample scale, through truncation and loops (a weak claim). For
-practitioners, the calibration data is the factor to control. With self traces the change was small and its sign
-depended on the calibration draw ($-8\%$, $+13\%$), far below WikiText ($+71\%$, $+87\%$); on R1-8B self traces
-inflated ($+45\%$) and on AIME cost 14 points of accuracy (exploratory).
+On a single reasoning checkpoint, the calibration data decides whether three-bit quantization inflates reasoning:
+WikiText calibration roughly doubles the length of solved problems relative to self traces, on both scales. No decoding
+effect is detected, and greedy decoding adds to the WikiText penalty only through loops and truncation (a weak claim).
+Post hoc, inflated models reconsider more often rather than taking longer steps, and divergence on their own traces,
+not WikiText perplexity, tracks the damage. Calibrate on the model's own traces, and check length and accuracy over
+more than one calibration draw: self traces still varied by 20 points between draws and inflated R1-8B.
 
 % ===========================================================================
 \section*{Limitations}
@@ -610,88 +640,12 @@ which that report did not evaluate, and all outputs reported here were generated
 This work studies the efficiency of open-weight language models on public mathematics benchmarks. It involves no human
 subjects and no personal data. Quantized models can fail on inputs their full-precision versions handle; our risk
 analysis is meant to make such losses measurable before deployment. We used AI assistants for coding support and for
-editing the text; all experimental design decisions, analyses and claims were checked by the authors.
+editing the text; all experimental design decisions, analyses and claims were checked by the \ifanon authors\else author\fi.
 
 \bibliography{references}
 
 % ===========================================================================
 \appendix
-
-\section{Study Overview}
-\label{app:overview}
-
-Figure~\ref{fig:overview} summarises how each cell is produced and how the confirmatory cells are tested.
-
-\begin{figure*}[t]
-\centering\hyphenpenalty=10000\exhyphenpenalty=10000
-\definecolor{stDesign}{HTML}{6B6B6B}
-\definecolor{stPrep}{HTML}{257DE0}
-\definecolor{stInfer}{HTML}{00A884}
-\definecolor{stAna}{HTML}{6A4CE2}
-\definecolor{stDec}{HTML}{E2641E}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize, >={Stealth[length=5pt,width=4pt]},
-  box/.style={draw=#1!85!black, fill=#1!10, line width=0.6pt, rounded corners=2pt, align=center,
-              inner sep=3pt, text width=2.45cm, minimum height=1.55cm},
-  arr/.style={->, draw=black!70, line width=0.7pt},
-  lab/.style={font=\tiny, inner sep=1.5pt},
-  stage/.style={draw=#1!60, fill=#1!4, rounded corners=4pt, line width=0.5pt, inner sep=5pt},
-  stagelab/.style={font=\scriptsize\bfseries, text=#1!85!black, inner sep=2pt}]
-% ---------- row 1: how one cell is produced (left to right)
-\node[box=stPrep]  (cal) at (6.25,0)  {{\bfseries Calibration windows}\\[1pt] self traces (256 OpenR1-Math problems, $T{=}0.6$) or WikiText-2\\ 128 $\times$ 2,048 tokens};
-\node[box=stPrep]  (q)   at (9.25,0)  {{\bfseries GPTQ W3}\\[1pt] group size 128, damp 0.01\\ rounded weights stored in BF16};
-\node[box=stInfer] (gen) at (12.25,0) {{\bfseries vLLM generation}\\[1pt] MATH-500, one sample per problem\\ budget 32,768 tokens};
-\node[box=stInfer] (rec) at (15.25,0) {{\bfseries Per-sample record}\\[1pt] tokens, correct, truncated, loop\\ one JSONL line each};
-\node[box=stPrep, minimum height=0.6cm] (bf) at (9.25,1.75) {{\bfseries BF16 checkpoint}};
-% ---------- row 2: analysis (right to left)
-\node[box=stAna] (met) at (15.25,-2.75) {{\bfseries Two length scales}\\[1pt] $\Lm$: mean tokens on $\Pstar$ (solved by both)\\ CTIR scale: all samples};
-\node[box=stAna, text width=2.6cm] (con) at (12.25,-2.75) {{\bfseries Contrasts $D$, $C$, $I$}\\[1pt] paired bootstrap (10,000)\\ Holm within each scale\\ common six-cell and per-contrast sets};
-\node[box=stDec, text width=5.3cm, double, double distance=1pt] (rule) at (7.75,-2.75) {{\bfseries Decision rule (fixed before the outputs)}\\[1pt] claimed on a scale if Holm rejects, $|\text{estimate}|$ exceeds the noise floor and both sets agree\\[1pt] both scales, same sign: \emph{strong};\enspace one scale: \emph{weak};\\ opposite signs: \emph{inconsistent}};
-% ---------- design (left): the 2x2 of W3 cells
-\node[font=\scriptsize\bfseries, text=stDesign!85!black, anchor=north west, align=left] at (-0.25,1.45) {Design\\ $2\times2$ on \qwen{}};
-\foreach \j/\d in {0/greedy, 1/sampling} \node[font=\tiny] at ({0.65+(\j+0.5)*1.1}, 0.6) {\d};
-\foreach \i/\c in {0/self, 1/WikiText} {
-  \node[anchor=east, font=\tiny] at (0.6, {0.15-\i*0.55}) {\c};
-  \foreach \j in {0,1}
-    \draw[stDesign!85!black, fill=white] ({0.65+\j*1.1}, {0.4-\i*0.55}) rectangle ++(1.04, -0.49)
-      node[midway, font=\tiny] {W3};
-}
-\node[anchor=north west, font=\tiny, align=left, text width=3.75cm] at (-0.25,-0.8)
-  {each W3 cell vs.\ BF16 with the same decoding\\ references: BF16 greedy, BF16 sampling\\ noise floor: BF16 reruns (samp2, greedy2)};
-\coordinate (dTL) at (-0.35,1.5); \coordinate (dBR) at (3.55,-2.0);
-% ---------- stage backgrounds and labels
-\begin{scope}[on background layer]
-  \node[stage=stDesign, fit=(dTL)(dBR)] (sD) {};
-  \node[stage=stPrep,  fit=(cal)(q)(bf)] (sP) {};
-  \node[stage=stInfer, fit=(gen)(rec)] (sI) {};
-  \node[stage=stAna,   fit=(met)(con)(rule)] (sA) {};
-\end{scope}
-\node[stagelab=stPrep,  anchor=south west] at (sP.north west) {Model preparation};
-\node[stagelab=stInfer, anchor=south east] at (sI.north east) {Inference};
-\node[stagelab=stAna,   anchor=south west] at (sA.north west) {Analysis};
-% ---------- data flow
-\draw[arr] (bf.west) -| (cal.north) node[pos=0.75, lab, left] {self traces};
-\draw[arr] (bf) -- (q) node[midway, lab, right] {weights};
-\draw[arr] (cal) -- (q);
-\draw[arr] (q) -- (gen);
-\draw[arr, dashed] (bf.east) -| ([xshift=-0.45cm]gen.north) node[pos=0.3, lab, above] {BF16 cells};
-\draw[arr] (gen) -- (rec);
-\draw[arr] (rec) -- (met);
-\draw[arr] (met) -- (con);
-\draw[arr] (con) -- (rule);
-% ---------- design selects the calibration source and the decoding rule
-\draw[arr, stDesign!85!black] (sD.east |- cal.west) -- (cal.west) node[midway, lab, above, text=stDesign!85!black] {calibration};
-\draw[arr, stDesign!85!black] (sD.north) -- ++(0,1.55) -| ([xshift=0.45cm]gen.north)
-  node[pos=0.25, lab, above, text=stDesign!85!black] {decoding rule};
-\end{tikzpicture}}
-\caption{Study overview. Grey: the confirmatory $2\times2$ design, which fixes the calibration source and the
-decoding rule of each W3 cell. Blue: model preparation; the BF16 checkpoint generates the self traces and supplies the
-weights that GPTQ rounds, and BF16 cells skip quantization (dashed). Green: inference. Purple and orange: how the three
-contrasts are tested and judged (\S\ref{sec:confirm}). Exploratory cells on other models, temperatures and
-AIME use the same pipeline (\S\ref{sec:explore}).}
-\label{fig:overview}
-\end{figure*}
 
 \section{Preregistration, Deviation and Decision Log}
 \label{app:prereg}
@@ -738,7 +692,7 @@ heterogeneity, H1 and H2 absorbed into $C$ and $D$ (their AIME and \rone{} parts
 greedy determinism and storage of generated text. The \rone{} collapse rule is retained for exploratory description
 only. The \qwen{} W3-wiki MATH-500 cell enters the risk analysis by its existing rule. Two definitions were adjusted
 before any output: the ``restricted mean'' of $\min(T,32768)$ equals the plain mean under our budget and was replaced
-by metric (ii) of \S\ref{sec:aux}, and the loop decomposition is applied to CTIR because $\Lm$ uses correct samples
+by metric (ii) of Appendix~\ref{app:aux}, and the loop decomposition is applied to CTIR because $\Lm$ uses correct samples
 only.
 
 \paragraph{Deviation 2.} Committed after a review of the implementation (statistics, pipeline, design and wording) and
@@ -776,10 +730,44 @@ reasoning tag. R1-8B: the same user message and no system prompt; its template d
 do not force it. At the start of every run the rendered prompt is compared with the tokenizer's own chat template, and
 the run stops if they differ.
 
-\section{Additional Exploratory Results}
-\label{app:more}
+\section{Auxiliary Metrics and Full Confirmatory Table}
+\label{app:aux}
 
-\paragraph{Earlier hypotheses (definition).} The original preregistration stated a model hypothesis (inflation in \rone{} but not
+Apart from the second family of \S\ref{sec:confirm}, which uses (i), the following are exploratory and are reported
+for every pair of a cell and its reference.
+(i) A CTIR-style ratio as in \citet{lian2026quantizationinflates}: the mean over problems of the per-problem mean tokens
+of all samples, divided by the same for the reference, minus one, with a problem bootstrap interval.
+(ii) The mean over problems of the log ratio of per-problem mean tokens of all samples. Because all outputs are capped
+at 32,768 tokens, this also plays the role of a restricted mean.
+(iii) The truncation rate and its paired difference.
+(iv) The Kaplan--Meier median length, with truncated samples censored at their length; if the survival function does
+not fall to 0.5, the median is reported as at least 32,768.
+(v) The median over problems of the ratio of per-problem median lengths.
+(vi) The \emph{loop} rate: a sample has a loop if, within its last 4,096 tokens, the same sequence of 64 tokens occurs
+at least three times without overlap (start positions at least 64 apart). This is computed from token IDs at
+generation time.
+(vii) A loop decomposition: CTIR is recomputed on samples that neither loop nor are truncated, and we report the share
+$(\mathrm{CTIR}_{\mathrm{all}}-\mathrm{CTIR}_{\mathrm{clean}})/\mathrm{CTIR}_{\mathrm{all}}$ when
+$\mathrm{CTIR}_{\mathrm{all}}>0$. Both ratios are taken over problems with a clean sample in both conditions. With one
+sample per problem, both ratios therefore cover the same samples and the share is zero by construction. It is reported
+only for cells with several samples per problem (AIME under sampling). $\Lm$ uses correct samples only and is not decomposed.
+(viii) Accuracy difference, with a paired problem bootstrap.
+Each table carries the noise-floor rows of the same model and benchmark.
+
+\begin{table*}[t]
+\centering\small
+\restable{dev1_confirm.tex}{confirmatory contrasts D, C, I on \qwen{} MATH-500 on the L and CTIR scales: estimate, 95\% CI, bootstrap $p$, problem-set size and Holm decision, for the common six-cell set and the per-contrast sets}
+\caption{Confirmatory tests on \qwen{} and MATH-500 in full (Eq.~\ref{eq:contrasts}). Estimates are differences of $\Lm$
+or of the log all-sample token ratio (CTIR scale), with 95\% paired bootstrap intervals; $n$ is the size of the problem
+set; Holm at $\alpha=0.05$ within each scale and set definition. ``common6'': the common six-cell set; ``pairwise'':
+per-contrast sets.}
+\label{tab:confirmfull}
+\end{table*}
+
+\section{Earlier Hypotheses}
+\label{app:hyp}
+
+\paragraph{Definition.} The original preregistration stated a model hypothesis (inflation in \rone{} but not
 in \qwen{}), calibration and decoding hypotheses in both models on AIME, and a descriptive hypothesis on where errors
 go (\S\ref{sec:prereg}). They are retained as descriptions: model differences are reported as heterogeneity across
 models without a verdict; the calibration and decoding comparisons on AIME and on \rone{} are exploratory; and the
@@ -788,6 +776,21 @@ intermediate answer followed by a wrong final one. We measure the fraction of sa
 answer inside the reasoning span (a boxed expression or ``the answer is \ldots'') but end with a wrong final answer,
 and the share of all errors that falls on the 20\% of problems with the most errors. We do not interpret differences
 between models in terms of their training recipes. The original tests of these hypotheses are in Table~\ref{tab:hyp}.
+
+\paragraph{Results.} The \rone{} collapse rule is not triggered (AIME accuracy
+$37.9\%$ against $45.4\%$). H0 is not supported: under W3-self and sampling on AIME neither model inflates (\rone{} $-2.8\%$ [$-14.4$, $+11.6$],
+\qwen{} $-6.6\%$ [$-13.5$, $-0.0$]; difference $+0.04$ [$-0.11$, $+0.19$]).
+H1 (WikiText inflates more than self) holds on \rone{} ($\Delta\Lm=+0.21$ [$+0.03$, $+0.38$]) but not on \qwen{}
+($+0.33$ [$-0.02$, $+0.64$], 11 problems). H2 (greedy inflates more than sampling under W3-self) holds on \qwen{}
+($+0.17$ [$+0.09$, $+0.24$], 38 problems) but not on \rone{} ($+0.05$ [$-0.30$, $+0.36$]) (Table~\ref{tab:hyp}). On
+\qwen{} AIME, W3-wiki fails mostly with a finished wrong answer: truncation is $3.3\%$ against $18.3\%$ in BF16. A
+correct candidate answer followed by a wrong final answer is rare, at most
+$2.6\%$ of the samples of any cell. \todo{compare with the rate of \citet{lotfi2026quantizedthinklonger}; greedy2 text
+agreement} On \qwenh{}, W3-self passes the answer-level risk certification ($2.4\%$) and W3-wiki does not
+($27.2\%$) (Table~\ref{tab:risk}).
+
+\section{Additional Exploratory Results}
+\label{app:more}
 
 \paragraph{Answer-level risk (definition).} Following \citet{lee2026redline}, the \emph{loss} on a problem is the event that the BF16
 reference is correct and the quantized model is wrong, and the \emph{risk} of a configuration is the fraction of
@@ -798,7 +801,8 @@ Clopper--Pearson upper bound~\citep{clopper1934}, and for $\alpha\in\{0.05,0.10\
 $P[\mathrm{Bin}(n,\alpha)\le V]$ for the null hypothesis that the risk is at least $\alpha$, corrected across the
 configurations of a model with Holm's procedure at $\delta=0.10$. A split-half check (1,000 random halves) records how
 often the lowest-bit configuration that passes on one half exceeds $\alpha$ on the other. On AIME we report only the mean
-per-problem loss and the opposite gain, with bootstrap intervals.
+per-problem loss and the opposite gain, with bootstrap intervals (Tables~\ref{tab:risk}, \ref{tab:split}
+and~\ref{tab:riskaime}).
 
 
 \begin{figure*}[t]
@@ -839,16 +843,10 @@ distinguishable from run-to-run variation.}
 \label{tab:noise}
 \end{table*}
 
-\begin{figure*}[t]
-\centering
-\resfig{acl_figC_temp.pdf}{\qwen{} W3-self on MATH-500: $\exp(L)-1$ and CTIR with 95\% CIs, and loop rate, at temperatures 0.3, 0.6 and 1.0}
-\caption{Exploratory temperature sweep, \qwen{} W3-self on MATH-500, each temperature against BF16 at the same
-temperature. Left: $\exp(\Lm)-1$ and CTIR with 95\% intervals. Right: loop rate of the W3-self outputs.}
-\label{fig:temp}
-\end{figure*}
 
 
-\begin{table}[h]
+
+\begin{table}[!t]
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{%
@@ -885,15 +883,9 @@ repeats and W3 round-to-nearest) was planned but is not run.}
 \label{tab:cells}
 \end{table}
 
-\begin{table*}[h]
-\centering\small
-\restable{acl_all_cells.tex}{per-cell accuracy, mean tokens, $\exp(L)-1$ with 95\% CI, $|P^*|$ and verdict}
-\caption{All cells with accuracy and mean tokens. The verdict column of this table uses the rule of the original
-preregistration; verdicts under the rule of \S\ref{sec:metric} are in Table~\ref{tab:metrics}.}
-\label{tab:main}
-\end{table*}
 
-\begin{table}[h]
+
+\begin{table}[!t]
 \centering\small
 \restable{acl_all_hypotheses.tex}{original hypotheses H0--H2: estimate, 95\% CI and result}
 \caption{The hypotheses of the original preregistration on AIME, reported for completeness. They are superseded by
@@ -901,7 +893,7 @@ preregistration; verdicts under the rule of \S\ref{sec:metric} are in Table~\ref
 \label{tab:hyp}
 \end{table}
 
-\begin{table*}[h]
+\begin{table*}[!t]
 \centering\small
 \restable{risk_math500.tex}{MATH-500 losses, risk, Clopper--Pearson upper bound, binomial p-values and Holm decisions}
 \caption{Exploratory answer-level risk on MATH-500 relative to the BF16 reference of the same model (one sample per
@@ -909,7 +901,7 @@ problem). Risk is the fraction of problems the reference solves and the quantize
 \label{tab:risk}
 \end{table*}
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering\small
 \restable{risk_split.tex}{split-half check of the risk certification (1,000 splits)}
 \caption{Split-half check: number of splits in which a configuration was selected, and how often its risk on the other
@@ -917,26 +909,16 @@ half exceeded $\alpha$.}
 \label{tab:split}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering\small
 \restable{risk_aime.tex}{AIME per-problem loss and gain against BF16 with 95\% CIs}
 \caption{AIME: mean per-problem loss (reference correct, candidate wrong) and gain, with 95\% bootstrap intervals.}
 \label{tab:riskaime}
 \end{table}
 
-\begin{figure*}[h]
-\centering
-\resfig{acl_figA_all.pdf}{accuracy change against length change per cell}
-\caption{Accuracy change against $\exp(\Lm)-1$ for each quantized cell, with 95\% intervals.}
-\label{fig:scatter}
-\end{figure*}
 
-\begin{figure*}[h]
-\centering
-\resfig{acl_figB_all.pdf}{output-length CDFs per model and condition}
-\caption{Distribution of output length per model and condition; mass at the budget is truncation.}
-\label{fig:cdf}
-\end{figure*}
+
+
 
 \ifanon\else
 \section{History of this Project}

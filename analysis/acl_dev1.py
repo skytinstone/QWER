@@ -287,6 +287,35 @@ def write_grid(res, tdir):
     return tdir / "dev1_grid.tex"
 
 
+CLAIM_EN = {"강함": "strong", "약함": "weak", "없음": "not claimed", "불일치(지표)": "inconsistent"}
+
+
+def write_confirm_main(res, tdir):
+    """본문용 압축 표: 공통 6셀 집합의 D, C, I × (L, CTIR 척도) 추정과 95% CI, Holm 기각(*), 결정 규칙의 판정."""
+    j = res.get("judgement")
+    fams = (res.get("confirm"), res.get("confirm_ctir"))
+    if not j or not all(fams):
+        return None
+
+    def cell(r):
+        if r["est"] is None:
+            return "--"
+        star = "$^{*}$" if r.get("holm_reject") else ""
+        sg = lambda x: f"{x:+.2f}".replace("-", "$-$")  # noqa: E731
+        return f"{sg(r['est'])}{star} [{sg(r['lo'])}, {sg(r['hi'])}]"
+
+    t = [r"\begin{tabular}{llll}", r"\toprule", r"Contrast & $\Lm$ & CTIR scale & Claim \\", r"\midrule"]
+    for k, name in (("D", "decoding"), ("C", "calibration"), ("I", "interaction")):
+        c = j["contrasts"][k]
+        claim = CLAIM_EN.get(c["claim"], c["claim"])
+        if c["claim"] == "약함" and c["metric"]:
+            claim += " (" + ("$\\Lm$" if c["metric"] == "L" else "CTIR") + ")"
+        t.append(f"${k}$ {name} & {cell(fams[0]['common6'][k])} & {cell(fams[1]['common6'][k])} & {claim} \\\\")
+    t += [r"\bottomrule", r"\end{tabular}"]
+    (tdir / "dev1_confirm_main.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
+    return tdir / "dev1_confirm_main.tex"
+
+
 def write_tex(res, tdir):
     tdir.mkdir(parents=True, exist_ok=True)
     write_grid(res, tdir)
@@ -306,6 +335,7 @@ def write_tex(res, tdir):
                          f"{r['n']} & {'--' if hr is None else 'reject' if hr else 'not rejected'} \\\\")
     t += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "dev1_confirm.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
+    write_confirm_main(res, tdir)
     for fname, noise in (("dev1_metrics.tex", False), ("dev1_noise.tex", True)):
         rows = [r"\begin{tabular}{lrrrrrrl}", r"\toprule",
                 r"Cell & $\exp(L)-1$ [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ (pt) & Loop (\%) & $\Delta$acc (pt) "
