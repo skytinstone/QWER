@@ -394,8 +394,8 @@ deviations, each committed before any affected cell was run, govern this paper: 
 main claim, MATH-500 the primary benchmark and the TOST rule the verdict rule, after published calibration details showed
 that \citet{lian2026quantizationinflates} and \pilot{} differ mainly in decoding; the second added the all-sample family
 and the decision rule. A third, committed after the first study was unblinded but before any of its cells was run,
-adds the second confirmatory study (\S\ref{sec:study2}). Two \qwen{} BF16 AIME cells finished before the first
-deviation and were not analysed.
+adds the second confirmatory study (\S\ref{sec:study2}). \anonv{Two \qwen{} BF16 AIME cells finished before the first deviation; they serve as the AIME references and have no loop metrics.}{Two \qwen{} BF16 AIME cells finished before the first
+deviation and were not analysed.}
 Appendix~\ref{app:prereg} gives the full history and every change with its reason.
 \ifanon Commit identifiers are withheld for anonymity and will be given in the final version.\else The preregistration
 is commit \texttt{034fcdb} and the deviations are commits \texttt{d76e356}, \texttt{b720e7e} and \texttt{b472739} of the code
@@ -632,8 +632,8 @@ are wide.
 \paragraph{Deviations from the original preregistration.} The main claim, the primary benchmark and the ``no
 inflation'' rule were changed after the original preregistration, and a decision rule and second family were added, for
 the reasons given in \S\ref{sec:prereg}. Both deviations were committed before any affected cell was run and were
-motivated by published reports, \pilot{} and a review of the implementation, not by outputs of this study; two completed
-BF16 AIME cells were not analysed. Readers should still weigh the confirmatory
+motivated by published reports, \pilot{} and a review of the implementation, not by outputs of this study; \anonv{two BF16 AIME cells completed before the first deviation serve as the AIME references without loop metrics.}{two completed
+BF16 AIME cells were not analysed.} Readers should still weigh the confirmatory
 tests as those of a revised plan.
 
 \paragraph{One calibration draw.} Each confirmatory cell uses one draw of calibration windows, and the noise floor
@@ -714,15 +714,15 @@ outputs lacked a closed reasoning span or a boxed answer after it. All three pas
 \paragraph{History.} The original preregistration (hypotheses, length metric, verdict rules and a collapse rule for \rone, with AIME as the
 primary benchmark) was committed before any evaluation output was generated; an answer-level risk analysis was added
 before generation. During the first runs we found that generated text and token IDs were not being stored, which made
-loop metrics impossible, and stopped. By then two \qwen{} BF16 AIME cells (sampling and greedy) had finished; their
-accuracy and length were not analysed, although the progress screen of the run monitor may have shown their running
+loop metrics impossible, and stopped. By then two \qwen{} BF16 AIME cells (sampling and greedy) had finished; \anonv{their accuracy and length were not analysed before the deviation, although}{their
+accuracy and length were not analysed, although} the progress screen of the run monitor may have shown their running
 accuracy. Before any affected cell was run, we committed a deviation that
 governs this paper. It makes the $2\times2$ design of \S\ref{sec:confirm} the main claim, MATH-500 the primary length
 benchmark and AIME secondary; replaces the earlier ``no inflation'' rule by the TOST rule of \S\ref{sec:metric}; adds the
 noise floor, auxiliary metrics, loop measure and new exploratory cells; and labels every other analysis exploratory. The
 reasons were the published calibration details of \citet{lian2026quantizationinflates}, which use self-generated traces
 as \pilot{} did, so that the remaining difference between the two is mainly decoding, and the reports of RATIO and
-TempQuant, whose settings differ in calibration. The two finished cells are kept without loop metrics and are not rerun;
+TempQuant, whose settings differ in calibration. \anonv{The two finished cells are kept without loop metrics, are not rerun and serve as the BF16 references for AIME;}{The two finished cells are kept without loop metrics and are not rerun;}
 cells that had started but not finished were set aside and rerun from the beginning. A second deviation, committed
 after a review of the implementation and before any confirmatory cell was run, added the all-sample family and the
 decision rule of \S\ref{sec:confirm}, set greedy2 to 16 concurrent sequences, added the calibration replicates, the drop
