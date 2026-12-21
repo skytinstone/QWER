@@ -11,7 +11,7 @@ SRC=${1:-acl2027}
 DST=acl2027-anon
 cd "$(git rev-parse --show-toplevel)"
 
-INCLUDE=(qwer analysis configs/acl tests/acl runpod scripts/run_acl.py scripts/check_overlap.py
+INCLUDE=(qwer analysis configs/acl configs/subsets tests/acl runpod scripts/run_acl.py scripts/check_overlap.py
          docs/preregistration_acl.md docs/decision_log.md docs/acl_assumptions.md docs/overlap_report.md
          docs/runpod_timing.md requirements-acl.txt requirements.txt .gitignore
          results/acl results/tables results/reports)
