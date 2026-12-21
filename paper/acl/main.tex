@@ -185,22 +185,22 @@ DeepSeek-R1-Distill-Qwen-7B and a dose--response over mixed calibration sets (\S
 answer-level risk~\citep{lee2026redline} (\S\ref{sec:explore}); divergence from BF16 on the model's own traces,
 difficulty levels and reflection segments (\S\ref{sec:mech}).
 \end{itemize}
-\paragraph{Findings.} (1)~WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule
+\paragraph{Findings.} \anonv{(1)~WikiText calibration lengthens solved problems by about $70\%$ under both decoding rules, on easy and hard problems alike; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on all samples, with more loops (weak). (4)~The effect recurs on \rone{}, and a quarter of self traces prevents it. (5)~Post hoc, inflated models reconsider more often.}{(1)~WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule
 and on easy as on hard problems; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws
 (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on
 \anonv{all samples alongside more loops (weak).}{all samples through loops (weak).} (4)~The effect recurs on DeepSeek-R1-Distill-Qwen-7B, and a quarter of self traces
-prevents it. (5)~Post hoc, inflated models reconsider more often.
+prevents it. (5)~Post hoc, inflated models reconsider more often.}
 
 % ===========================================================================
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Weight-only post-training quantization.}
-GPTQ quantizes the weights of a linear layer one column at a time and compensates the rounding error with the inverse
+\anonv{GPTQ quantizes a linear layer column by column and compensates the rounding error with the inverse Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}, a form of optimal brain surgery~\citep{hassibi1993obs,frantar2022obc}; other methods rescale, rotate, learn transforms or use codebooks~\citep{lin2024awq,ashkboos2024quarot,liu2025spinquant,shao2024omniquant,tseng2024quipsharp,egiazarian2024aqlm,li2025gptaq}.}{GPTQ quantizes the weights of a linear layer one column at a time and compensates the rounding error with the inverse
 Hessian of a layer-wise reconstruction loss~\citep{frantar2023gptq}, an efficient form of optimal brain
 surgery~\citep{hassibi1993obs,frantar2022obc}; other methods rescale channels~\citep{lin2024awq}, learn
 transforms~\citep{shao2024omniquant}, rotate~\citep{ashkboos2024quarot,liu2025spinquant} or use
-codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm,li2025gptaq}. We use GPTQ, the common baseline of the studies we
+codebooks~\citep{tseng2024quipsharp,egiazarian2024aqlm,li2025gptaq}.} We use GPTQ, the common baseline of the studies we
 compare with, and vary only its calibration data.
 
 \paragraph{Quantized reasoning models.}
