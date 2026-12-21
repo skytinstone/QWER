@@ -100,7 +100,7 @@ $2\times2$ design on MATH-500, with three confirmatory tests fixed before the ou
 compared on problems that both the full-precision and the quantized model solve, so that it is not confounded with
 accuracy; an all-sample token ratio, truncation and repetition loops are reported beside it. Calibrating on WikiText
 instead of the model's own reasoning traces roughly doubles the length of solved problems ($+0.69$ on the log scale).
-Over five calibration draws, WikiText calibration lengthened them by $56.4\%$ to $86.5\%$ and self traces changed them
+\anonv{Over five calibration draws (three of them added post hoc), WikiText calibration lengthened}{Over five calibration draws, WikiText calibration lengthened} them by $56.4\%$ to $86.5\%$ and self traces changed them
 by $-8.2\%$ to $+12.5\%$, and the inflation is as large on the easiest problems, where accuracy barely drops. No decoding effect
 is detected: its 95\% interval excludes changes beyond $-8\%$ and $+3\%$, and greedy decoding enlarges the WikiText
 penalty only on the all-sample scale, through loops and truncation. A second confirmatory study, fixed before its new
@@ -378,8 +378,8 @@ top-$k$ 20, one sample), which with the sampling cells at 0.6 give $\Lm$, CTIR a
 temperature.
 
 \paragraph{Calibration replicates.} \qwen{} W3-self and W3-wiki with calibration seed 1 (\S\ref{sec:confirmdesign}),
-sampled on MATH-500, show how much a calibration difference depends on the particular calibration sample. They do not
-enter the decision rule.
+sampled on MATH-500, show how much a calibration difference depends on the particular calibration sample. \anonv{They do not enter the decision rule. Draws 2--4 were added after unblinding (Appendix~\ref{app:prereg}).}{They do not
+enter the decision rule.}
 
 \paragraph{Controls.} W4-self, and for \qwen{} a KL-weighted GPTQ variant (W3-\textsc{cl}): each calibration token's
 contribution to the Hessian is weighted by $1+\mathrm{KL}_t/\overline{\mathrm{KL}}$, where $\mathrm{KL}_t$ is the
@@ -495,7 +495,7 @@ W3-wiki loses 5 points of accuracy, solved problems are $84\%$ longer, against $
 
 All exploratory cells are in Table~\ref{tab:metrics} (Appendix~\ref{app:more}); none enters the decision rule.
 
-\paragraph{Calibration replicates and temperature.} Over five calibration draws, W3-self ranges from $-8.2\%$ to
+\anonv{\paragraph{Calibration replicates and temperature.} Over five calibration draws (draw 1 planned, draws 2--4 added after unblinding; Appendix~\ref{app:prereg}), W3-self}{\paragraph{Calibration replicates and temperature.} Over five calibration draws, W3-self} ranges from $-8.2\%$ to
 $+12.5\%$ and W3-wiki from $+56.4\%$ to $+86.5\%$ (Figure~\ref{fig:predict}). The two ranges are far apart, but the sign
 of the W3-self change is not stable: three draws are longer than BF16 and two shorter. At $T=0.3$ and $1.0$ W3-self is $-8.8\%$
 and $-6.1\%$, close to its value at $0.6$ (Table~\ref{tab:metrics}).
