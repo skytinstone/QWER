@@ -13,6 +13,8 @@
 % Build switch. arxiv.tex defines \ARXIV before \input{main}.
 \newif\ifanon
 \ifdefined\ARXIV\anonfalse\else\anontrue\fi
+% \anonv{review text}{arXiv text}: wording changed only in the anonymous build after the arXiv v2 upload.
+\newcommand{\anonv}[2]{\ifanon#1\else#2\fi}
 \ifanon
   \documentclass[11pt]{article}
   \usepackage[review]{acl}
@@ -208,11 +210,11 @@ calibration recovers about ten points of accuracy. \citet{li2025quantizationmeet
 on mathematical reasoning, and \citet{zhang2026reasoningcompression} compare quantization, distillation and pruning of
 reasoning models. \citet{lotfi2026quantizedthinklonger}
 report longer outputs from quantized reasoning models, attribute them to hesitation and reduce them with an
-inference-time penalty; \citet{lian2026quantizationinflates} measure token inflation across bit widths and quantization
-methods; RATIO~\citep{bao2026ratio} and TempQuant~\citep{athmaram2026tempquant} propose remedies for
+inference-time penalty; \anonv{\citet{lian2026quantizationinflates} measure token inflation across bit widths and quantization methods, and in a calibration ablation on the same checkpoint under greedy decoding (their \S7.2) find generic text both less accurate and longer than self-generated reasoning traces;}{\citet{lian2026quantizationinflates} measure token inflation across bit widths and quantization
+methods;} RATIO~\citep{bao2026ratio} and TempQuant~\citep{athmaram2026tempquant} propose remedies for
 quantized models. \citet{alimaskina2026targeted} describe failure modes such as loops at two bits and recover with
-targeted full-precision fallback. We propose no remedy; we test which experimental factor the inflation depends on,
-with tests fixed in advance and a length measure restricted to solved problems.
+targeted full-precision fallback. \anonv{We propose no remedy. We cross calibration with the decoding rule on one checkpoint, measure length on solved problems so that it is separated from accuracy, and test the effects with tests fixed in advance, over several calibration draws and a dose--response.}{We propose no remedy; we test which experimental factor the inflation depends on,
+with tests fixed in advance and a length measure restricted to solved problems.}
 
 \paragraph{Calibration data.}
 The calibration set changes the quality of quantized and pruned language models~\citep{williams2024calibration}, and
