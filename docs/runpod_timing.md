@@ -5,7 +5,7 @@
 ## 2026-12-18 07:17 · NVIDIA A100-SXM4-80GB
 
 - 처리량 400 tok/s (생성 178,493 토큰 / 446초), 평균 17849 토큰/샘플
-- vLLM 0.33.0, transformers 5.20.2, commit b8b61e1d
+- vLLM 0.33.0, transformers 5.20.2, commit <commit withheld>
 - 보수적 예상(파일럿 처리량 기준, 실제는 동시 요청이 많아 더 빠름): P0 17.8h, P1 63.7h, P2 26.8h
 
 | 셀 | 예상(h) |

@@ -857,7 +857,7 @@
    "lp_end_q": -0.015180530026555061
   }
  ],
- "git_commit": "42c5eb7",
+ "git_commit": "redacted",
  "gpu": "NVIDIA A100-SXM4-80GB",
  "minutes": 1.8,
  "requantized": false

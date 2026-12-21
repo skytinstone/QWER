@@ -50,7 +50,7 @@
 10. **디코딩 설정**: samp — q4b temperature 0.6, top-p 0.95, top-k 20 / r1q7 temperature 0.6, top-p 0.95, top-k 없음. AIME 4샘플, MATH-500 1샘플. greedy — temperature 0, 1샘플. samp8 — samp 와 같고 AIME 8샘플. 최대 생성 32,768 토큰.
 
 ---
-사전 등록 커밋: `034fcdb27dd5cdebbfbae0e8dd0d4cf066935b0e` (2026-12-18). 이 아래로는 기준을 바꾸지 않는다. 변경은 `docs/decision_log.md` 에.
+사전 등록 커밋: `<commit withheld>` (2026-12-18). 이 아래로는 기준을 바꾸지 않는다. 변경은 `docs/decision_log.md` 에.
 
 ---
 
@@ -157,7 +157,7 @@ vLLM 0.33.0 에 `VLLM_BATCH_INVARIANT` 가 있으면 temperature 0 셀(greedy, g
 ### 6.8 출력 보존
 이 절 이후 생성되는 샘플은 텍스트를 `$ACL_WORK/texts/<model>/<cell>.jsonl.gz` 에 저장한다(git 밖, 끝난 뒤 HF 비공개 dataset 으로 올린다).
 
-Deviation 1 커밋: `d76e356a82c4c16be99b514ba11f70ef4056f496` (2026-12-18). 구현은 그 뒤 커밋(텍스트 저장·루프·셀·지표)에 있다.
+Deviation 1 커밋: `<commit withheld>` (2026-12-18). 구현은 그 뒤 커밋(텍스트 저장·루프·셀·지표)에 있다.
 
 ## 7. Deviation 2 (2026-12-18): 담당자 결정, 결과 확인 전
 

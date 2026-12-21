@@ -1,7 +1,7 @@
 # 등급별 셀 목록. 셀 정의는 axes.yaml. 셀 ID = <model>__<precision>__<calib>__<decoding>__<bench>.
 # launch.sh <tiers> <models> 는 등급 순서대로, 등급 안에서는 모델 순서대로 calibration → 양자화 → 평가를 돈다.
 #
-# Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절)로 다시 짰다. 이전 등급 구성은 git 이력(commit 36ad76b 이전).
+# Deviation 1 (2026-12-18, docs/preregistration_acl.md 6절)로 다시 짰다. 이전 등급 구성은 git 이력(commit <commit withheld> 이전).
 #   P0: 확증 검정(q4b MATH-500 2×2) + 잡음 기준선 + Redline 보조 MATH-500 셀 + r1q7 MATH-500
 #   P1: 탐색 셀 (r1q7 AIME, q4h, 온도 스윕, r1q1, q3r1) — Pod 순서는 E 절
 #   P2: q4b AIME (이미 끝난 셀은 resume 으로 건너뜀; 텍스트 없이 끝난 셀은 재실행하지 않고 "루프 지표 없음")

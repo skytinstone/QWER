@@ -9,7 +9,7 @@
  "passed": true,
  "vllm_version": "0.33.0",
  "gpu_name": "NVIDIA A100-SXM4-80GB",
- "git_commit": "2cf3f45bdfca5b5132c3ced1462f99925df14596",
+ "git_commit": "redacted",
  "rows": [
   {
    "problem_id": "math500-test/algebra/1349.json",
