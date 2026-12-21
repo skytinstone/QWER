@@ -103,7 +103,7 @@ instead of the model's own reasoning traces roughly doubles the length of solved
 \anonv{Over five calibration draws (three of them added post hoc), WikiText calibration lengthened}{Over five calibration draws, WikiText calibration lengthened} them by $56.4\%$ to $86.5\%$ and self traces changed them
 by $-8.2\%$ to $+12.5\%$, and the inflation is as large on the easiest problems, where accuracy barely drops. No decoding effect
 is detected: its 95\% interval excludes changes beyond $-8\%$ and $+3\%$, and greedy decoding enlarges the WikiText
-penalty only on the all-sample scale, through loops and truncation. A second confirmatory study, fixed before its new
+\anonv{penalty only on the all-sample scale, alongside more loops and truncation.}{penalty only on the all-sample scale, through loops and truncation.} A second confirmatory study, fixed before its new
 cells were generated, finds the calibration effect on DeepSeek-R1-Distill-Qwen-7B at a third of the size ($+0.22$), and
 a quarter of self traces in the calibration set keeps length within $8\%$ of full precision. Post hoc, inflated models
 write more reflection segments rather than longer ones; divergence from full precision on the model's own traces
@@ -188,7 +188,7 @@ difficulty levels and reflection segments (\S\ref{sec:mech}).
 \paragraph{Findings.} (1)~WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule
 and on easy as on hard problems; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws
 (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on
-all samples through loops (weak). (4)~The effect recurs on DeepSeek-R1-Distill-Qwen-7B, and a quarter of self traces
+\anonv{all samples alongside more loops (weak).}{all samples through loops (weak).} (4)~The effect recurs on DeepSeek-R1-Distill-Qwen-7B, and a quarter of self traces
 prevents it. (5)~Post hoc, inflated models reconsider more often.
 
 % ===========================================================================
