@@ -60,12 +60,21 @@ if path == "docs/decision_log.md":
 if path.startswith("results/") and (path.endswith(".jsonl") or path.endswith(".json")):
     # 실행 커밋 해시는 공개 저장소로 이어지므로 상수로 바꾼다(다른 필드·수치는 그대로)
     s = re.sub(r'("git_commit":\s*)"[0-9a-fA-F]+"', r'\1"redacted"', s)
+# 이 저장소의 커밋 해시(7자 이상 접두 포함)는 공개 저장소로 이어지므로 가린다(본문도 커밋 식별자를 밝히지 않음)
+import os
+_commits = open(os.environ["ANON_COMMITS"]).read().split()
+def _mask(m):
+    h = m.group(0)
+    return "<commit withheld>" if any(c.startswith(h) for c in _commits) else h
+if not path.startswith("results/acl/"):
+    s = re.sub(r"(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])", _mask, s)
 s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
 s = re.sub(r"QWER", "REPO", s)
 s = re.sub(r"(?<![A-Za-z0-9])qwer(?![A-Za-z0-9])", "calibinfl", s)
 sys.stdout.buffer.write(s.encode("utf-8"))
 PY
 )
+export ANON_COMMITS=$(mktemp); git rev-list --all > "$ANON_COMMITS"
 while read -r mode sha _ path; do
   new=$(git cat-file blob "$sha" | python3 -c "$ANON_PY" "$path" | git hash-object -w --stdin)
   npath=$(printf '%s' "$path" | sed -E 's#^qwer/#calibinfl/#')
