@@ -52,14 +52,14 @@ if path == "docs/decision_log.md":
         if line.startswith("| 20") and re.search(r"실명|2612\.|shin2026|QWER-265C|qwer\.sty|Horcrux|horcrux|skytinstone", line):
             cells = line.split(" | ")
             if len(cells) >= 4:
-                line = " | ".join([cells[0], "(익명 심사를 위해 가림: 실명 공개본 관련)"] + ["-"] * (len(cells) - 3) + [cells[-1]])
+                line = " | ".join([cells[0], "(익명 심사를 위해 가림)"] + ["-"] * (len(cells) - 3) + [cells[-1]])
         else:
             line = line.replace("(`\\anonv{익명}{arXiv}` 매크로, arXiv v2 출력은 바이트 단위 불변)", "")
         out.append(line)
     s = "\n".join(out)
 s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
 s = re.sub(r"QWER", "REPO", s)
-s = re.sub(r"(?<![A-Za-z0-9_])qwer(?![A-Za-z0-9_])", "calibinfl", s)
+s = re.sub(r"(?<![A-Za-z0-9])qwer(?![A-Za-z0-9])", "calibinfl", s)
 sys.stdout.buffer.write(s.encode("utf-8"))
 PY
 )
