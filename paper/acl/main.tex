@@ -126,8 +126,8 @@ separates the two calibration sources, whereas WikiText perplexity ranks the Wik
 Does a three-bit reasoning model think longer? For one model family, Qwen3-4B quantized with three-bit GPTQ, the
 published answers range from no detectable change~\citep{shin2026qwer} through a $48.7\%$ increase in
 tokens~\citep{lian2026quantizationinflates} to more than double the mean length~\citep{bao2026ratio} and $84\%$ of
-responses at the length limit~\citep{athmaram2026tempquant} (Table~\ref{tab:prior}). Across models the picture is the
-mixed: \citet{liu2025quantizationhurts} find no longer outputs under mild quantization but longer ones at three bits,
+responses at the length limit~\citep{athmaram2026tempquant} (Table~\ref{tab:prior}). \anonv{Across models the picture is mixed:}{Across models the picture is the
+mixed:} \citet{liu2025quantizationhurts} find no longer outputs under mild quantization but longer ones at three bits,
 mainly in small models, and \citet{lotfi2026quantizedthinklonger} report longer outputs across quantizers.
 The disagreement matters for serving. Reasoning models emit thousands of tokens per answer, so decoding dominates their
 cost~\citep{deepseek2025r1,yang2025qwen3}; weight-only quantization cuts the memory traffic of each decoding
