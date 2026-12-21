@@ -557,8 +557,8 @@ the mean number of segments, both averaged over the correct samples of $\Pstar$,
 which holds exactly: length is the number of segments times their mean length. Every inflated cell has more segments
 and shorter ones (Figure~\ref{fig:decomp}). \qwen{} W3-wiki writes 2.2 times as many segments, each $22\%$ shorter, and
 uses 3.02 reflection markers per 1,000 characters against 2.35 in BF16; \qwenh{} W3-wiki shows the same pattern more
-strongly. The quantized model does not take longer steps; it reconsiders more often (Figure~\ref{fig:example}). A weaker stop signal is not the
-general cause: the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \qwenh{} W3-wiki,
+strongly. The quantized model does not take longer steps; it reconsiders more often (Figure~\ref{fig:example}). \anonv{A weaker stop signal does not explain the most inflated cell:}{A weaker stop signal is not the
+general cause:} the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \qwenh{} W3-wiki,
 the most inflated cell. \rone{} W3-wiki, from the second
 study, shows the same split (Table~\ref{tab:study2}). R1-8B is excluded: its reasoning
 contains almost none of the markers.
