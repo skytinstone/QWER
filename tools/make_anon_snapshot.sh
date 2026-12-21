@@ -33,6 +33,41 @@ while read -r mode sha _ path; do
   git update-index --cacheinfo "$mode,$new,$path"
 done < <(git ls-files -s -- runpod)
 
+# 이전 보고서와 실명 arXiv 판으로 이어지는 단서를 가린다 (2026-12-21):
+#  - 패키지 qwer/ → calibinfl/, 텍스트의 qwer·QWER 표기 치환 (import, 경로, Pod 클론 이름, QWER-CL)
+#  - docs/decision_log.md 에서 arXiv 실명판·이전 보고서·저자를 언급하는 행은 내용 칸만 가린다(날짜·전후 표시는 유지)
+ANON_PY=$(cat <<'PY'
+import re, sys
+path = sys.argv[1]
+data = sys.stdin.buffer.read()
+try:
+    s = data.decode("utf-8")
+except UnicodeDecodeError:
+    sys.stdout.buffer.write(data); sys.exit(0)
+if "\x00" in s:
+    sys.stdout.buffer.write(data); sys.exit(0)
+if path == "docs/decision_log.md":
+    out = []
+    for line in s.split("\n"):
+        if line.startswith("| 20") and re.search(r"arXiv|실명|\bShin\b|shin2026|QWER|qwer|2612\.|Horcrux|horcrux|skytinstone", line):
+            cells = line.split(" | ")
+            if len(cells) >= 4:
+                line = " | ".join([cells[0], "(익명 심사를 위해 가림: 이전 보고서·실명 공개본 관련)"] + ["-"] * (len(cells) - 3) + [cells[-1]])
+        out.append(line)
+    s = "\n".join(out)
+s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
+s = re.sub(r"QWER", "REPO", s)
+s = re.sub(r"(?<![A-Za-z0-9_])qwer(?![A-Za-z0-9_])", "calibinfl", s)
+sys.stdout.buffer.write(s.encode("utf-8"))
+PY
+)
+while read -r mode sha _ path; do
+  new=$(git cat-file blob "$sha" | python3 -c "$ANON_PY" "$path" | git hash-object -w --stdin)
+  npath=$(printf '%s' "$path" | sed -E 's#^qwer/#calibinfl/#')
+  [ "$npath" != "$path" ] && git update-index --force-remove "$path"
+  git update-index --add --cacheinfo "$mode,$new,$npath"
+done < <(git ls-files -s)
+
 README=$(cat <<'EOF'
 # Calibration data, not decoding, drives token inflation in 3-bit reasoning models — code and data
 
@@ -41,7 +76,7 @@ Anonymous snapshot for review.
 - `docs/preregistration_acl.md` — preregistration and its deviations (sections 6–8); `docs/decision_log.md` — every
   later decision with its date and whether it was made before or after results were seen.
 - `configs/acl/` — cell definitions (`axes.yaml`) and run tiers (`plan.yaml`).
-- `qwer/acl/` — calibration windows, GPTQ quantization, generation, scoring, statistics, text features.
+- `calibinfl/acl/` — calibration windows, GPTQ quantization, generation, scoring, statistics, text features.
 - `scripts/run_acl.py` — entry point (`calib`, `quant`, `eval`, `probe`, `textfeat`); `runpod/` — the run scripts.
 - `analysis/acl_dev1.py` (confirmatory tests), `acl_study2.py` (second confirmatory study), `acl_mech.py` (post hoc),
   `acl_report.py`, `acl_risk.py`, `acl_figures.py` — every number and table of the paper is computed from
