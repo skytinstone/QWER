@@ -13,7 +13,7 @@ Pod 2개를 병렬로 쓴다. **Pod A = q4b (Qwen3-4B-Thinking-2507)**, **Pod B 
   problems/                 벤치마크 문제 목록 캐시
   locks/                    셀·양자화·calibration lock (두 Pod 가 같은 셀을 동시에 돌리지 않게)
   logs/acl_<model>.log      launch 로그
-  QWER-q4b/  QWER-r1q7/     Pod 별 git 클론 (브랜치 acl2027)
+  REPO-q4b/  REPO-r1q7/     Pod 별 git 클론 (브랜치 acl2027)
 ```
 
 ## 1. Network Volume 만들기 (한 번)
@@ -40,8 +40,8 @@ Pod 2개를 병렬로 쓴다. **Pod A = q4b (Qwen3-4B-Thinking-2507)**, **Pod B 
 # Pod A 는 MODEL=q4b, Pod B 는 MODEL=r1q7
 MODEL=q4b
 cd /workspace
-[ -d QWER-$MODEL ] || git clone -b acl2027 https://github.com/ANONYMOUS/REPO.git QWER-$MODEL
-cd QWER-$MODEL && git pull --rebase
+[ -d REPO-$MODEL ] || git clone -b acl2027 https://github.com/ANONYMOUS/REPO.git REPO-$MODEL
+cd REPO-$MODEL && git pull --rebase
 bash runpod/setup.sh          # apt(git, tmux), pip(requirements-acl.txt), git 인증 설정, GPU·CUDA·버전 출력, CPU 시험
 ```
 

@@ -1,5 +1,5 @@
 """답 추출(</think> 있음/없음, \\boxed 중첩, 잘림)과 H4 후보 추출."""
-from qwer.acl import scoring
+from calibinfl.acl import scoring
 
 
 def test_after_think_end():

@@ -26,13 +26,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from qwer.acl import calib, evaluate, quantize, store  # noqa: E402
-from qwer.acl.cells import parse  # noqa: E402
+from calibinfl.acl import calib, evaluate, quantize, store  # noqa: E402
+from calibinfl.acl.cells import parse  # noqa: E402
 
 
 def probe_targets():
     """MATH-500 samp 결과가 다 찬(500) 양자화 설정 중 아직 측정하지 않은 prefix."""
-    from qwer.acl import probe
+    from calibinfl.acl import probe
 
     out = []
     for f in sorted(store.results_dir().glob("*/*__samp__math500.jsonl")):
@@ -47,7 +47,7 @@ def probe_targets():
 def run_probe(prefix, cleanup=False):
     import shutil
 
-    from qwer.acl import probe
+    from calibinfl.acl import probe
 
     if probe.out_path(prefix).exists():
         print(f"[probe] 이미 있음: {probe.out_path(prefix)}")
@@ -123,7 +123,7 @@ def main(argv=None):
         print(json.dumps(evaluate.pilot(), indent=1))
         return 0
     if a.cmd == "monitor":
-        from qwer.acl import monitor
+        from calibinfl.acl import monitor
 
         print(monitor.report(a.model))
         print()
@@ -149,10 +149,10 @@ def main(argv=None):
     if a.cmd == "probe":
         return run_probe(a.prefix, a.cleanup)
     if a.cmd == "textfeat":
-        from qwer.acl import textfeat
+        from calibinfl.acl import textfeat
 
         print(f"[textfeat] {textfeat.run(a.models or None)} 셀 처리")
-        from qwer.acl import examples   # 본문 예시 (선택 규칙은 qwer/acl/examples.py 머리말)
+        from calibinfl.acl import examples   # 본문 예시 (선택 규칙은 calibinfl/acl/examples.py 머리말)
 
         print(f"[examples] {examples.run()} 셀")
         return 0

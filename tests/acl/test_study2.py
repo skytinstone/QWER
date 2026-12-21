@@ -50,6 +50,6 @@ def test_decide_requires_positive_estimate():
 
 
 def test_mix_counts():
-    from qwer.acl.calib import mix_counts
+    from calibinfl.acl.calib import mix_counts
 
     assert [mix_counts(f"mix{p}", 128) for p in (25, 50, 75)] == [(32, 96), (64, 64), (96, 32)]

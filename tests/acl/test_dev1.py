@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from qwer.acl import evaluate, loops, store
-from qwer.acl import stats as S
-from qwer.acl.cells import parse
+from calibinfl.acl import evaluate, loops, store
+from calibinfl.acl import stats as S
+from calibinfl.acl.cells import parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "analysis"))
 
@@ -276,7 +276,7 @@ def test_engine_options_pinned_and_bi_opt_in(monkeypatch):
 
 
 def test_free_space_check(tmp_path):
-    from qwer.acl import quantize
+    from calibinfl.acl import quantize
 
     quantize.check_free_space(tmp_path, 0, log=lambda *_: None)
     with pytest.raises(RuntimeError):
@@ -384,7 +384,7 @@ def test_smoke_format_check():
 
 
 def test_monitor_follows_excluded_models():
-    from qwer.acl import monitor
+    from calibinfl.acl import monitor
 
     log = ("[launch] 2026-12-18 07:00:00 tiers=P0,P1 model=r1q7,r1q1,q3r1 commit=abc gpu=A100\n"
            "[launch] 2026-12-18 07:00:05 ▶ smoke r1q1 (시도 1)\n"
@@ -397,7 +397,7 @@ def test_monitor_follows_excluded_models():
 def test_hessian_inverse_fallback(monkeypatch):
     torch = pytest.importorskip("torch")
 
-    from qwer import quant
+    from calibinfl import quant
 
     torch.manual_seed(0)
     X = torch.randn(64, 8)
@@ -441,7 +441,7 @@ def test_hessian_inverse_fallback(monkeypatch):
 def test_gptq_records_fallback(monkeypatch):
     torch = pytest.importorskip("torch")
 
-    from qwer import quant
+    from calibinfl import quant
 
     torch.manual_seed(0)
     W, X = torch.randn(4, 128), torch.randn(256, 128)

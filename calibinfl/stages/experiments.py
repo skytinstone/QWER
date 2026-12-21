@@ -1,7 +1,7 @@
-"""QWER 실제 실험 파이프라인 (A100 + vLLM + transformers).
+"""REPO 실제 실험 파이프라인 (A100 + vLLM + transformers).
 
-단계: 환경 점검 → BF16 기준 평가 → calibration 트레이스 → PTQ(RTN·GPTQ·QWER-PTQ) → 양자화 모델 평가
-      → QWER-BT(학습 + 평가) → [QWER-E2E] → 효율·CPS.  [ ] 는 아직 구현 대기(보류로 표시되고 논문 자리는 TBD 로 남음).
+단계: 환경 점검 → BF16 기준 평가 → calibration 트레이스 → PTQ(RTN·GPTQ·REPO-PTQ) → 양자화 모델 평가
+      → REPO-BT(학습 + 평가) → [REPO-E2E] → 효율·CPS.  [ ] 는 아직 구현 대기(보류로 표시되고 논문 자리는 TBD 로 남음).
 
 재개 단위: 평가는 문제 하나, PTQ 는 디코더 층 하나, 효율은 비트 하나.
 git 에는 요약(정답 여부·길이), calibration 창(약 1MB), 엔트로피, 그림·표만 올라가고
@@ -110,7 +110,7 @@ def _stop_proc(proc):
 
 def _worker(ctx, mode, model, out, base=0, grand_total=None, msg="", expect=None, **kw):
     """eval_worker 를 별도 프로세스로 돌리며 결과 줄 수로 진행률을 갱신한다. expect: 끝났을 때 있어야 할 문제 수."""
-    cmd = [sys.executable, "-m", "qwer.eval_worker", mode, "--model", str(model), "--out", str(out)]
+    cmd = [sys.executable, "-m", "calibinfl.eval_worker", mode, "--model", str(model), "--out", str(out)]
     for k, v in kw.items():
         if v is not None:
             cmd += [f"--{k.replace('_', '-')}", str(v)]
@@ -179,7 +179,7 @@ class _ChildCtx:
 
 
 def _run_in_child(ctx, func, *args):
-    """GPU 를 쓰는 작업(QWER-BT 학습)을 별도 프로세스에서 돌린다. 끝나면 프로세스와 함께 GPU 메모리가 반환되어
+    """GPU 를 쓰는 작업(REPO-BT 학습)을 별도 프로세스에서 돌린다. 끝나면 프로세스와 함께 GPU 메모리가 반환되어
     뒤이은 vLLM 이 메모리 부족으로 시작에 실패하지 않는다. 진행률 파일을 읽어 모니터에 전달."""
     from ..runtime import read_json
 
@@ -194,7 +194,7 @@ def _run_in_child(ctx, func, *args):
                         encoding="utf-8")
     log_path = ctx.work / "child.log"
     with open(log_path, "a", encoding="utf-8") as logf:
-        proc = subprocess.Popen([sys.executable, "-m", "qwer.stages.experiments", str(job_path)],
+        proc = subprocess.Popen([sys.executable, "-m", "calibinfl.stages.experiments", str(job_path)],
                                 cwd=PKG_ROOT, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             while proc.poll() is None:
@@ -367,7 +367,7 @@ def calib_traces(ctx):
 
 def _methods(ctx):
     return ctx.cfg.get("ptq", {}).get("methods", [{"name": "rtn"}, {"name": "gptq", "alpha": 0.0},
-                                                  {"name": "qwer_ptq", "alpha": 2.0}])
+                                                  {"name": "calibinfl_ptq", "alpha": 2.0}])
 
 
 def _units(ctx):
@@ -396,7 +396,7 @@ def _entropy(ctx, windows):
     path = ctx.paths.results / "ptq" / "entropy.pt"
     if path.exists():
         return torch.load(path).float()
-    ctx.step("BF16 다음 토큰 엔트로피 계산 (QWER-PTQ 가중치)")
+    ctx.step("BF16 다음 토큰 엔트로피 계산 (REPO-PTQ 가중치)")
     ent = token_entropy(_load_fp(ctx), windows)
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(ent.half(), path)  # 약 0.5MB: git 에 올림
@@ -483,7 +483,7 @@ def ptq(ctx):
     ax.set_yscale("log")
     ax.legend()
     ctx.figure(fig, "layer_error", f"Layer-wise relative reconstruction error at W{show_bits} "
-                                   "(Hessian-weighted; QWER-PTQ uses the entropy-weighted Hessian).",
+                                   "(Hessian-weighted; REPO-PTQ uses the entropy-weighted Hessian).",
                width=r"0.6\linewidth")
     plt.close("all")
     return {"units": len(recs)}
@@ -501,12 +501,12 @@ def _bt_cfg(ctx):
     c.update(ctx.cfg.get("bt", {}))
     bits = ctx.cfg.get("bits", [4, 3, 2])
     c.setdefault("bits", [3] if 3 in bits else [min(bits)])
-    c.setdefault("variants", [{"name": "qwer_bt", "lambda": c["lambda"]}])
+    c.setdefault("variants", [{"name": "calibinfl_bt", "lambda": c["lambda"]}])
     return c
 
 
 def _bt_train_unit(ctx, v, b, c):
-    """QWER-BT 한 설정을 학습해 models_dir/<key> 에 저장. Block-AP 는 블록마다, E2E-QP 는 일정 step 마다 재개."""
+    """REPO-BT 한 설정을 학습해 models_dir/<key> 에 저장. Block-AP 는 블록마다, E2E-QP 는 일정 step 마다 재개."""
     import gc
 
     import torch
@@ -550,8 +550,8 @@ def _bt_train_unit(ctx, v, b, c):
     return key, time.time() - t0
 
 
-def qwer_bt(ctx):
-    """QWER-BT 학습 → 평가 → 같은 비트의 GPTQ·QWER-PTQ 와 비교하는 표·그림."""
+def calibinfl_bt(ctx):
+    """REPO-BT 학습 → 평가 → 같은 비트의 GPTQ·REPO-PTQ 와 비교하는 표·그림."""
     _restore_results(ctx)
     c = _bt_cfg(ctx)
     ev = _ev(ctx)
@@ -582,7 +582,7 @@ def qwer_bt(ctx):
         _eval_model(ctx, ctx.paths.models / key, key, i * per, per * len(keys))
     for key in keys:
         shutil.rmtree(ctx.paths.work / "ckpt" / key, ignore_errors=True)
-    # ---- 표·그림: BF16, 같은 비트의 GPTQ·QWER-PTQ(있으면), QWER-BT
+    # ---- 표·그림: BF16, 같은 비트의 GPTQ·REPO-PTQ(있으면), REPO-BT
     bf = {bn: _stats(ctx.paths.results / "bf16_eval" / "bf16" / f"{bn}.jsonl") for bn in benches}
     hb = _hardest(benches)
     qe = ctx.paths.results / "quant_eval"
@@ -590,7 +590,7 @@ def qwer_bt(ctx):
     rows.append(["BF16", "16"] + [bf[bn]["acc"] for bn in benches]
                 + [statistics.mean(bf[bn]["acc"] for bn in benches), 0.0, 0.0])
     for b in c["bits"]:
-        cand = [(name, qe / f"{name}_w{b}g{_group(ctx, b)}") for name in ("gptq", "qwer_ptq")]
+        cand = [(name, qe / f"{name}_w{b}g{_group(ctx, b)}") for name in ("gptq", "calibinfl_ptq")]
         cand += [(r["name"], ctx.results / r["key"]) for r in store.records() if r["bits"] == b]
         for name, d in cand:
             ss = {bn: _stats(d / f"{bn}.jsonl") for bn in benches}
@@ -603,7 +603,7 @@ def qwer_bt(ctx):
             if b == min(c["bits"]):
                 curves.append((f"{label} W{b}", ss[hb]))
     ctx.table(["Method", "Bits"] + benches + ["Avg.", f"CTIR {hb} (%)", "CTIR all (%)"], rows, "results",
-              "QWER-BT against PTQ at the same bit-width: accuracy (pass@1, \\%) and chain-of-thought inflation "
+              "REPO-BT against PTQ at the same bit-width: accuracy (pass@1, \\%) and chain-of-thought inflation "
               f"over BF16, on {hb} and pooled over all samples. All methods use the same calibration windows.")
     plt = _plt()
     fig, ax = plt.subplots(figsize=(4.5, 3))
@@ -612,10 +612,10 @@ def qwer_bt(ctx):
     ax.set_xlabel(f"Generated tokens ({hb})")
     ax.set_ylabel("CDF")
     ax.legend()
-    ctx.figure(fig, "length_cdf", f"Output-length CDF on {hb}: BF16, PTQ and QWER-BT at W{min(c['bits'])}.",
+    ctx.figure(fig, "length_cdf", f"Output-length CDF on {hb}: BF16, PTQ and REPO-BT at W{min(c['bits'])}.",
                width=r"0.6\linewidth")
     plt.close("all")
-    ctx.metrics(qwer_bt={k: {bn: {kk: vv for kk, vv in (_stats(ctx.results / k / f"{bn}.jsonl") or {}).items()
+    ctx.metrics(calibinfl_bt={k: {bn: {kk: vv for kk, vv in (_stats(ctx.results / k / f"{bn}.jsonl") or {}).items()
                                   if kk != "toks"} for bn in benches} for k in keys})
     return {"keys": keys}
 
@@ -745,7 +745,7 @@ def efficiency(ctx):
     rows, pts = [], []
     tags = [("BF16", ctx.paths.results / "bf16_eval" / "bf16", 16)]
     tags += [(r["key"], qe / r["key"], r["bits"]) for r in UnitStore(ctx.paths.results / "ptq" / "units.jsonl").records()]
-    bt_dir = ctx.paths.results / "qwer_bt"
+    bt_dir = ctx.paths.results / "calibinfl_bt"
     tags += [(r["key"], bt_dir / r["key"], r["bits"]) for r in UnitStore(bt_dir / "units.jsonl").records()]
     for name, d, b in tags:
         ss = [_stats(d / f"{bn}.jsonl") for bn in ev["benchmarks"]]
@@ -780,18 +780,18 @@ def specs(cfg):
         StageSpec("env", "환경 점검", env, 2),
         StageSpec("bf16_eval", "BF16 기준 평가", bf16_eval, 180, ["env"]),
         StageSpec("calib_traces", "calibration 트레이스 생성", calib_traces, 60, ["env"]),
-        StageSpec("ptq", "PTQ: RTN·GPTQ·QWER-PTQ", ptq, 90, ["calib_traces"]),
+        StageSpec("ptq", "PTQ: RTN·GPTQ·REPO-PTQ", ptq, 90, ["calib_traces"]),
         StageSpec("quant_eval", "양자화 모델 평가", quant_eval, 1200, ["ptq", "bf16_eval"]),
-        # 평가 결과(같은 비트의 GPTQ·QWER-PTQ)와 비교하므로 quant_eval 뒤에 둔다
-        StageSpec("qwer_bt", "QWER-BT 블록 튜닝", qwer_bt, 360, ["calib_traces", "bf16_eval"]),
-        StageSpec("qwer_e2e", "QWER-E2E W2 자기증류", not_ready(
-            "구현 대기: qwer/stages/experiments.py 의 qwer_e2e 를 채우면 다음 실행 때 자동 진행"), 600, ["calib_traces"]),
-        StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval", "qwer_bt"]),
+        # 평가 결과(같은 비트의 GPTQ·REPO-PTQ)와 비교하므로 quant_eval 뒤에 둔다
+        StageSpec("calibinfl_bt", "REPO-BT 블록 튜닝", calibinfl_bt, 360, ["calib_traces", "bf16_eval"]),
+        StageSpec("calibinfl_e2e", "REPO-E2E W2 자기증류", not_ready(
+            "구현 대기: calibinfl/stages/experiments.py 의 calibinfl_e2e 를 채우면 다음 실행 때 자동 진행"), 600, ["calib_traces"]),
+        StageSpec("efficiency", "효율·CPS", efficiency, 60, ["quant_eval", "calibinfl_bt"]),
     ]
 
 
 def _child_main(job_path):
-    """python -m qwer.stages.experiments <job.json> : _run_in_child 가 띄우는 하위 프로세스 진입점."""
+    """python -m calibinfl.stages.experiments <job.json> : _run_in_child 가 띄우는 하위 프로세스 진입점."""
     from ..runtime import atomic_write_json
 
     job_path = Path(job_path)

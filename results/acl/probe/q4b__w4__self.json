@@ -2,7 +2,7 @@
  "prefix": "q4b__w4__self",
  "model": "q4b",
  "hf_id": "Qwen/Qwen3-4B-Thinking-2507",
- "model_path": "/workspace/qwer/models/q4b__w4__self",
+ "model_path": "/workspace/calibinfl/models/q4b__w4__self",
  "trace_source": "q4b__bf16__none__samp__math500",
  "n_traces": 64,
  "max_len": 16384,

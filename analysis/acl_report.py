@@ -3,7 +3,7 @@
     python analysis/acl_report.py --stage P0          # → results/reports/acl_P0.md, results/tables/acl_P0_*.tex
     python analysis/acl_report.py --stage all
 
-판정 문구는 사전 등록 3절 기준을 qwer.acl.stats 로 자동 적용한다. 예정 샘플이 다 차지 않은 셀은 "미완료"로 두고 판정하지 않는다
+판정 문구는 사전 등록 3절 기준을 calibinfl.acl.stats 로 자동 적용한다. 예정 샘플이 다 차지 않은 셀은 "미완료"로 두고 판정하지 않는다
 (--allow-incomplete 는 시험·중간 점검용이며, 보고서 머리에 그 사실을 적는다).
 """
 import argparse
@@ -15,10 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from qwer.acl import stats as S  # noqa: E402
-from qwer.acl import store  # noqa: E402
-from qwer.acl.cells import MODEL_NAME, Cell, axes, parse, tier_cells  # noqa: E402
-from qwer.acl.data import EXPECTED  # noqa: E402
+from calibinfl.acl import stats as S  # noqa: E402
+from calibinfl.acl import store  # noqa: E402
+from calibinfl.acl.cells import MODEL_NAME, Cell, axes, parse, tier_cells  # noqa: E402
+from calibinfl.acl.data import EXPECTED  # noqa: E402
 
 V_EN = S.VERDICT_EN
 

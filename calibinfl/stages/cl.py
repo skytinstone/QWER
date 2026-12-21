@@ -1,6 +1,6 @@
-"""QWER-CL: 양자화 모델의 실제 궤적에서 잰 괴리를 Hessian 가중치로 되먹임하는 W3 PTQ.
+"""KL-weighted GPTQ (W3-cl): 양자화 모델의 실제 궤적에서 잰 괴리를 Hessian 가중치로 되먹임하는 W3 PTQ.
 
-단계: 환경 → BF16 궤적 → GPTQ → GPTQ 모델의 자기 궤적 → 괴리 측정 → QWER-CL 재양자화
+단계: 환경 → BF16 궤적 → GPTQ → GPTQ 모델의 자기 궤적 → 괴리 측정 → KL-weighted GPTQ (W3-cl) 재양자화
       → holdout 관문 → (관문 통과 시) AIME 평가.
 holdout 괴리가 충분히 줄지 않으면 관문 단계가 보류되고 평가는 시작하지 않는다(GPU 예산 보호).
 GPU 를 쓰는 양자화·괴리 계산은 모두 하위 프로세스에서 돌려 뒤따르는 vLLM 이 메모리를 온전히 쓰게 한다.
@@ -17,7 +17,7 @@ from . import experiments as X
 def _cl(ctx):
     c = {"source": "openr1_math", "n_train": 256, "n_holdout": 64, "max_tokens": 16384, "n_windows": 128,
          "n_holdout_windows": 32, "seq_len": 2048, "seed": 0, "bits": 3, "min_gain_pct": 5.0, "penalty": 2.0,
-         "variants": [{"name": "qwer_cl", "alpha": 1.0, "beta": 1.0}]}
+         "variants": [{"name": "calibinfl_cl", "alpha": 1.0, "beta": 1.0}]}
     c.update(ctx.cfg.get("cl", {}))
     return c
 
@@ -182,7 +182,7 @@ def gate(ctx):
     passed = passed or bool(c.get("force_gate"))  # 사람이 결과를 보고 평가를 강행할 때만 설정
     ctx.table(["Traces", "Metric", "Reduction vs GPTQ (%)", "CI low", "CI high"],
               [[s, m, r["gain_pct"], f"{r['lo']:.2e}", f"{r['hi']:.2e}"] for s, v in report.items() for m, r in v.items()],
-              "holdout", "Holdout divergence reduction of QWER-CL against GPTQ (paired window bootstrap).", fmt="{:.2f}")
+              "holdout", "Holdout divergence reduction of KL-weighted GPTQ (W3-cl) against GPTQ (paired window bootstrap).", fmt="{:.2f}")
     ctx.metrics(gate=report, passed=passed, threshold=c["min_gain_pct"])
     if not passed:
         raise StageNotReady(f"H1 미통과: holdout BKL 개선 부족 {report} → 평가를 시작하지 않음")
@@ -202,7 +202,7 @@ def _paired(a, b, field, seed=0):
 
 
 def evaluate(ctx):
-    """H2·H3: BF16, GPTQ, GPTQ+logit 패널티, QWER-CL 을 같은 조건으로 평가한다."""
+    """H2·H3: BF16, GPTQ, GPTQ+logit 패널티, KL-weighted GPTQ (W3-cl) 을 같은 조건으로 평가한다."""
     from transformers import AutoTokenizer
 
     from .. import bt
@@ -215,7 +215,7 @@ def evaluate(ctx):
     bias.write_text(json.dumps({str(t): -c["penalty"] for t in bt.token_ids(tok, bt.HESITATION_STRINGS)}))
     gptq, target = _key(ctx, "gptq"), _key(ctx, c["variants"][0]["name"])
     runs = [("bf16", ctx.cfg["model"], {}), ("gptq", ctx.paths.models / gptq, {}),
-            ("gptq_penalty", ctx.paths.models / gptq, {"logit_bias": bias}), ("qwer_cl", ctx.paths.models / target, {})]
+            ("gptq_penalty", ctx.paths.models / gptq, {"logit_bias": bias}), ("calibinfl_cl", ctx.paths.models / target, {})]
     per, benches = X._n_problems(ctx), ev["benchmarks"]
     for i, (tag, model, extra) in enumerate(runs):
         X._eval_model(ctx, model, tag, i * per, per * len(runs), **extra)
@@ -232,13 +232,13 @@ def evaluate(ctx):
     cmp_rows, report = [], {}
     for base in ("gptq", "gptq_penalty"):
         for b in benches:
-            pa, pb = ctx.results / "qwer_cl" / f"{b}.jsonl", ctx.results / base / f"{b}.jsonl"
+            pa, pb = ctx.results / "calibinfl_cl" / f"{b}.jsonl", ctx.results / base / f"{b}.jsonl"
             acc, tok_d = _paired(pa, pb, "ok"), _paired(pa, pb, "ntok")
             report[f"{base}/{b}"] = {"acc": acc, "ntok": tok_d}
             cmp_rows.append([f"vs {base}", b, 100 * acc[0], f"[{100 * acc[1]:.1f}, {100 * acc[2]:.1f}]",
                              tok_d[0], f"[{tok_d[1]:.0f}, {tok_d[2]:.0f}]"])
     ctx.table(["Comparison", "Benchmark", "Acc. diff (pt)", "95% CI", "Tokens diff", "95% CI "], cmp_rows, "paired",
-              "QWER-CL minus baseline, paired bootstrap over problems.")
+              "KL-weighted GPTQ (W3-cl) minus baseline, paired bootstrap over problems.")
     ctx.metrics(paired=report)
     return {"runs": [t for t, _, _ in runs]}
 
@@ -319,7 +319,7 @@ def specs(cfg):
         StageSpec("ptq_gptq", "GPTQ W3", ptq_gptq, 50, ["fp_traces"]),
         StageSpec("q_traces", "GPTQ 자기 궤적", q_traces, 40, ["ptq_gptq"]),
         StageSpec("divergence", "토큰별 괴리 측정", divergence, 15, ["q_traces"]),
-        StageSpec("ptq_cl", "QWER-CL 재양자화", ptq_cl, 50, ["divergence"]),
+        StageSpec("ptq_cl", "KL-weighted GPTQ (W3-cl) 재양자화", ptq_cl, 50, ["divergence"]),
         StageSpec("gate", "holdout 관문 (H1)", gate, 15, ["ptq_cl"]),
         StageSpec("evaluate", "AIME 평가 (H2·H3)", evaluate, 150, ["gate"]),
     ]

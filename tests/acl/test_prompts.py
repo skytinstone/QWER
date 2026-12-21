@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from qwer.acl import prompts
+from calibinfl.acl import prompts
 
 FIX = json.loads((Path(__file__).parent / "fixtures" / "chat_templates.json").read_text(encoding="utf-8"))
 PROBLEM = "Find the remainder when $2^{10}$ is divided by $7$."
@@ -33,7 +33,7 @@ def test_render_exact(model):
 
 
 def test_q4b_user_message_is_v1():
-    from qwer.grading import PROMPT_SUFFIX
+    from calibinfl.grading import PROMPT_SUFFIX
 
     assert prompts.user_message("q4b", PROBLEM) == PROBLEM + PROMPT_SUFFIX
 

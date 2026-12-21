@@ -2,7 +2,7 @@
  "prefix": "q3r1__w3__self",
  "model": "q3r1",
  "hf_id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
- "model_path": "/workspace/qwer/models/q3r1__w3__self",
+ "model_path": "/workspace/calibinfl/models/q3r1__w3__self",
  "trace_source": "q3r1__bf16__none__samp__math500",
  "n_traces": 64,
  "max_len": 16384,

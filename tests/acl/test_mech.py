@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from qwer.acl import probe, textfeat
+from calibinfl.acl import probe, textfeat
 
 
 def test_features_counts_reflection_and_segments():
@@ -82,8 +82,8 @@ def test_decompose_adds_up():
 
 
 def test_examples_select_median_and_segments():
-    from qwer.acl import examples
-    from qwer.acl.textfeat import features
+    from calibinfl.acl import examples
+    from calibinfl.acl.textfeat import features
 
     t = "Start.\nWait, check. Hmm, again.\nOkay, wait no.</think>ans"
     segs = examples.segments(examples.think(t))

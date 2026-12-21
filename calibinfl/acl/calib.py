@@ -2,7 +2,7 @@
 
 궤적: 부분집합 256문제, n=1, 최대 16,384 토큰, temperature 0.6, top-p 0.95, top-k 없음, 모델 자신의 프롬프트 템플릿.
 창:   문제 순서대로 tok(prompt + response, add_special_tokens=False) + [eos] 를 이은 스트림에서 random.Random(0) 으로
-      128개 × 2,048 토큰 (qwer.stages.study._sample_windows).
+      128개 × 2,048 토큰 (calibinfl.stages.study._sample_windows).
 저장: /workspace/calib/<model>/<source>/{traces.jsonl, windows.pt}, 그리고 재현용 창 사본 results/acl/calib/<model>_<source>.pt.
 calibration 시드 s>0 (담당자 결정 B4): 폴더 <source>_s<s>, 궤적 샘플링 시드 crc32(id)+s, 창 추출 시드 s.
 재사용 창(reuse_windows, v1 창)은 시드 0 에만 쓴다.

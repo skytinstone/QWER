@@ -1,6 +1,6 @@
 """셀 접두어(<model>__<precision>__<calib>) → 양자화 모델 /workspace/models/<prefix>/ (git 제외).
 
-기존 qwer.quant.quantize_model(GPTQ·RTN, 가중 Hessian)을 그대로 쓴다. 같은 설정의 산출물(QUANT_DONE)이 있으면 건너뛴다.
+기존 calibinfl.quant.quantize_model(GPTQ·RTN, 가중 Hessian)을 그대로 쓴다. 같은 설정의 산출물(QUANT_DONE)이 있으면 건너뛴다.
 QUANT_DONE 에 설정을 적어 두고, 설정이 다르면 덮어쓰지 않고 멈춘다.
 """
 import json
@@ -114,7 +114,7 @@ def ensure(cell, log=print):
     errors = quantize_model(model, s["method"], s["bits"], s["group"], windows=windows, weights=weights, ckpt_dir=ck,
                             damp=s["damp"], mb=s["mb"],
                             progress=lambda j, n, dt: log(f"[quant] {cell.prefix} 층 {j}/{n} ({dt / 60:.1f}분)"))
-    # float32 Cholesky 가 실패해 float64·damp 상향으로 계산한 층 (qwer.quant.hessian_inverse). 없으면 빈 dict.
+    # float32 Cholesky 가 실패해 float64·damp 상향으로 계산한 층 (calibinfl.quant.hessian_inverse). 없으면 빈 dict.
     s["cholesky_fallback"] = {f"{i}.{k[:-len('.chol_damp')]}": v for i, e in enumerate(errors)
                               for k, v in e.items() if k.endswith(".chol_damp")}
     if s["cholesky_fallback"]:

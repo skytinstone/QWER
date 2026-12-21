@@ -1,6 +1,6 @@
-"""v2: 측정한 KL 가중치로 짧게 재학습(QWER-BT)해 AIME25 정확도가 회복되는지 확인한다.
+"""v2: 측정한 KL 가중치로 짧게 재학습(REPO-BT)해 AIME25 정확도가 회복되는지 확인한다.
 
-단계: 환경 → BT(KL 가중) 학습·평가 → BT(균일 가중) 학습·평가 → QWER-CL(KL) PTQ 평가 → 비교표.
+단계: 환경 → BT(KL 가중) 학습·평가 → BT(균일 가중) 학습·평가 → KL-weighted GPTQ (W3-cl)(KL) PTQ 평가 → 비교표.
 모든 학습은 같은 혼합 궤적 창(재시도와 동일)을 쓰고, 가중치만 다르다. 기준선 BF16·GPTQ 는 진단 실행 결과를 재사용한다.
 사전 규칙: BT(KL) 의 AIME25 정확도가 GPTQ 보다 min_gain_pt 이상 높지 않으면 균일 대조군은 돌리지 않는다(단위 절약).
 """
@@ -130,7 +130,7 @@ def bt_uniform(ctx):
 
 
 def cl_kl(ctx):
-    """재시도에서 선택된 QWER-CL(KL) PTQ 모델의 AIME25 평가."""
+    """재시도에서 선택된 KL-weighted GPTQ (W3-cl)(KL) PTQ 모델의 AIME25 평가."""
     X._restore_results(ctx)
     if not _complete(ctx, "cl_kl"):
         cl._quant(ctx, "kl", _windows(ctx), _kl_weights(ctx))
@@ -141,9 +141,9 @@ def cl_kl(ctx):
 def report(ctx):
     c, ev = _c(ctx), X._ev(ctx)
     diag = _res(ctx, c["source_diag"]) / "evaluate"
-    rows_src = [("BF16", diag / "bf16"), ("GPTQ W3", diag / "gptq"), ("QWER-CL (KL) W3", ctx.paths.results / "cl_kl" / "cl_kl"),
+    rows_src = [("BF16", diag / "bf16"), ("GPTQ W3", diag / "gptq"), ("KL-weighted GPTQ (W3-cl) (KL) W3", ctx.paths.results / "cl_kl" / "cl_kl"),
                 ("BT uniform W3", ctx.paths.results / "bt_uniform" / "bt_uniform"),
-                ("QWER-BT (KL) W3", ctx.paths.results / "bt_kl" / "bt_kl")]
+                ("REPO-BT (KL) W3", ctx.paths.results / "bt_kl" / "bt_kl")]
     rows, report = [], {}
     for name, d in rows_src:
         for b in ev["benchmarks"]:
@@ -175,7 +175,7 @@ def report(ctx):
 
 def specs(cfg):
     return [StageSpec("env", "환경 점검", X.env, 2),
-            StageSpec("bt_kl", "QWER-BT(KL) 학습·평가", bt_kl, 150, ["env"]),
+            StageSpec("bt_kl", "REPO-BT(KL) 학습·평가", bt_kl, 150, ["env"]),
             StageSpec("bt_uniform", "BT(균일) 학습·평가", bt_uniform, 150, ["bt_kl"]),
-            StageSpec("cl_kl", "QWER-CL(KL) 평가", cl_kl, 100, ["env"]),
+            StageSpec("cl_kl", "KL-weighted GPTQ (W3-cl)(KL) 평가", cl_kl, 100, ["env"]),
             StageSpec("report", "비교표", report, 1, ["bt_kl"])]

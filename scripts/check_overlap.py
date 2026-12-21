@@ -22,7 +22,7 @@ N_GRAM, THRESHOLD = 13, 0.5
 SUBSETS = {"openr1": ROOT / "configs/subsets/openr1_math_256.json",
            "numina": ROOT / "configs/subsets/numinamath15_256.json"}
 ID_PREFIX = {"openr1": "openr1_math", "numina": "numina15"}
-# 평가 문제 출처: qwer.grading.BENCHMARKS 와 같은 저장소·config
+# 평가 문제 출처: calibinfl.grading.BENCHMARKS 와 같은 저장소·config
 BENCH_FILES = {"math500": ("HuggingFaceH4/MATH-500", ["test.jsonl"]),
                "aime24": ("HuggingFaceH4/aime_2024", ["data/train-00000-of-00001.parquet"]),
                "aime25": ("yentinglin/aime_2025", ["data/train-00000-of-00001-243207c6c994e1bd.parquet"])}
@@ -92,7 +92,7 @@ def _hf():
 def load_bench():
     import pyarrow.parquet as pq
 
-    from qwer.grading import BENCHMARKS
+    from calibinfl.grading import BENCHMARKS
 
     fs, dl = _hf()
     out = []

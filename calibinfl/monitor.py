@@ -1,7 +1,7 @@
 """진행 상황 모니터: 지금 단계, 진행률, 시작·종료 예정 시각(KST), 단계 목록, 최근 로그, GPU.
 
-노트북:  from qwer.monitor import watch; watch("configs/qwen3_4b.json")
-터미널:  python -m qwer.monitor --config configs/qwen3_4b.json [--watch 10]
+노트북:  from calibinfl.monitor import watch; watch("configs/qwen3_4b.json")
+터미널:  python -m calibinfl.monitor --config configs/qwen3_4b.json [--watch 10]
 """
 import argparse
 import html
@@ -112,7 +112,7 @@ def _state_text(s):
 def render_text(s, log_lines=(), gpu=None):
     bar = lambda f, w=30: "█" * int(f * w) + "░" * (w - int(f * w))
     p = s["cur_progress"]
-    out = [f"■ QWER 실행: {s['run']}   {_state_text(s)}   (세션 {s['sessions']}회)",
+    out = [f"■ REPO 실행: {s['run']}   {_state_text(s)}   (세션 {s['sessions']}회)",
            f"  전체 진행  [{bar(s['overall'])}] {s['overall'] * 100:5.1f}%   시작 {fmt_ts(s['run_start'])}"
            f"   종료 예정 {fmt_ts(s['run_eta'])}   남은 시간 ~{fmt_dur(s['remaining'])}"]
     if s["current"]:
@@ -145,7 +145,7 @@ def render_html(s, log_lines=(), gpu=None):
     frac = p["done"] / p["total"] if p.get("total") else 0
     td = 'style="padding:3px 10px;border-bottom:1px solid #e5e7eb"'
     head = [f'<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.5;max-width:980px">',
-            f'<div style="font-size:16px;font-weight:600">QWER 실행: {esc(s["run"])} &nbsp; {_state_text(s)}'
+            f'<div style="font-size:16px;font-weight:600">REPO 실행: {esc(s["run"])} &nbsp; {_state_text(s)}'
             f' <span style="font-weight:400;color:#6b7280">(세션 {s["sessions"]}회, {fmt_ts(time.time())} 기준)</span></div>',
             '<table style="border-collapse:collapse;margin:8px 0;width:100%">',
             f'<tr><td {td}><b>전체 진행</b></td><td {td} style="width:45%">{bar(s["overall"], "#10b981")}</td>'
@@ -205,7 +205,7 @@ def watch(config_path, refresh=10, log_lines=8):
 
 
 def main():
-    p = argparse.ArgumentParser(description="QWER 진행 상황")
+    p = argparse.ArgumentParser(description="REPO 진행 상황")
     p.add_argument("--config", required=True)
     p.add_argument("--watch", type=int, default=0, help="N초마다 갱신 (0이면 한 번만)")
     a = p.parse_args()

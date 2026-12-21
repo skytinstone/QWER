@@ -280,7 +280,7 @@ def collect(model, now=None):
 def report(model, now=None):
     """사람이 읽는 요약 텍스트."""
     r = collect(model, now)
-    L = [f"=== QWER ACL 모니터 · {model} · {to_kst(r['now'])} (컨테이너 {r['now']:%m-%d %H:%M}) ==="]
+    L = [f"=== REPO ACL 모니터 · {model} · {to_kst(r['now'])} (컨테이너 {r['now']:%m-%d %H:%M}) ==="]
     run = r["run"]
     if not run:
         L.append(f"launch 로그 없음: {r['log']} (아직 시작 전이거나 ACL_WORK 가 다름)")
@@ -309,7 +309,7 @@ def report(model, now=None):
     if r["gpu"] is None:
         L.append("GPU         : nvidia-smi 없음")
     d = r["disk"]
-    L.append(f"디스크(QWER): 양자화 모델 {d['models']:.1f} GB · HF 캐시 {d['hf_cache']:.1f} GB · calib {d['calib']:.1f} GB")
+    L.append(f"디스크(REPO): 양자화 모델 {d['models']:.1f} GB · HF 캐시 {d['hf_cache']:.1f} GB · calib {d['calib']:.1f} GB")
     return "\n".join(L)
 
 

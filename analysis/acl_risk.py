@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis"))
 
 import acl_report as R  # noqa: E402
-from qwer.acl import stats as S  # noqa: E402
-from qwer.acl.cells import MODEL_NAME, config_label, tier_cells  # noqa: E402
+from calibinfl.acl import stats as S  # noqa: E402
+from calibinfl.acl.cells import MODEL_NAME, config_label, tier_cells  # noqa: E402
 
 ALPHAS = (0.05, 0.10)
 DELTA = 0.10

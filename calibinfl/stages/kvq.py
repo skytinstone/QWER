@@ -1,4 +1,4 @@
-"""kvq 실행: 분기 기준 KV 캐시 층 배분(QWER-KV)을 논문 수준으로 평가한다. 설계·사전 규칙은 docs/kvq_plan.md.
+"""kvq 실행: 분기 기준 KV 캐시 층 배분(REPO-KV)을 논문 수준으로 평가한다. 설계·사전 규칙은 docs/kvq_plan.md.
 
 단계(자동 진행, 끊기면 이어서):
   환경 → KV 지원·플러그인 점검 → calibration 창(추론 궤적·일반 텍스트) → 양자화 가중치(필요한 것만)
@@ -167,7 +167,7 @@ def probe(ctx):
         out, log = ctx.results / f"{tag}.json", ctx.work / f"skip_{tag}.jsonl"
         if not out.exists():
             log.unlink(missing_ok=True)
-            os.environ["QWER_SKIP_LOG"] = str(log)
+            os.environ["REPO_SKIP_LOG"] = str(log)
             ctx.step(f"KV 점검: {tag}")
             try:
                 X._worker(ctx, "probe", ctx.cfg["model"], out, max_tokens=256, max_model_len=4096, kv_cache_dtype=kv,
@@ -175,7 +175,7 @@ def probe(ctx):
             except RuntimeError as e:
                 out.write_text(json.dumps({"kv_cache_dtype": kv, "ok": False, "error": str(e)[-1500:]}))
             finally:
-                os.environ.pop("QWER_SKIP_LOG", None)
+                os.environ.pop("REPO_SKIP_LOG", None)
             r = read_json(out)
             r["skip_log"] = [json.loads(l) for l in open(log, encoding="utf-8")] if log.exists() else []
             out.write_text(json.dumps(r))
@@ -513,14 +513,14 @@ def eval_cell(ctx, cell):
         if len(UnitStore(out).done()) < n:
             model = model or _ensure_weights(ctx, cell["weights"])
             ctx.step(f"{cell['name']} · {b} 생성/채점")
-            os.environ["QWER_SKIP_LOG"] = str(skip_log)
+            os.environ["REPO_SKIP_LOG"] = str(skip_log)
             try:
                 X._worker(ctx, "gen", model, out, 0, n, f"{cell['name']} · {b}", expect=n, problems=ppath,
                           n=ev["samples"].get(b, 1), max_tokens=ev["max_tokens"], max_model_len=ev["max_tokens"] + 2048,
                           temperature=ev["temperature"], top_p=ev["top_p"], top_k=ev["top_k"], chunk=ev["chunk"],
                           tp=ev["tp"], gpu_util=ev["gpu_util"], stream=ev["stream"], **extra)
             finally:
-                os.environ.pop("QWER_SKIP_LOG", None)
+                os.environ.pop("REPO_SKIP_LOG", None)
         summaries[b] = A.summary(A.load(out))
         if summaries[b]["acc"] < k["collapse_min_acc"]:
             collapsed = True

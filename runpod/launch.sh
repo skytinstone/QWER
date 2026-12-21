@@ -24,7 +24,7 @@ LOG="$ACL_WORK/logs/${SESSION}.log"
 exec > >(tee -a "$LOG") 2>&1
 echo "[launch] $(date '+%F %T') tiers=$TIERS model=$MODEL commit=$(git rev-parse --short HEAD) gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"
 
-# 커밋 작성자: 예전 setup.sh 기본값(QWER RunPod)이면 레포 소유자 noreply 주소로 바꾼다 (GitHub 기여 그래프)
+# 커밋 작성자: 예전 setup.sh 기본값(REPO RunPod)이면 레포 소유자 noreply 주소로 바꾼다 (GitHub 기여 그래프)
 OWNER_NAME="anonymous"
 if [ "$(git config user.email || true)" = "runpod@users.noreply.github.com" ]; then
   git config user.name "${GIT_USER_NAME:-$OWNER_NAME}"

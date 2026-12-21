@@ -2,7 +2,7 @@
  "prefix": "q4h__w3__self",
  "model": "q4h",
  "hf_id": "Qwen/Qwen3-4B",
- "model_path": "/workspace/qwer/models/q4h__w3__self",
+ "model_path": "/workspace/calibinfl/models/q4h__w3__self",
  "trace_source": "q4h__bf16__none__samp__math500",
  "n_traces": 64,
  "max_len": 16384,
@@ -861,6 +861,6 @@
  "gpu": "NVIDIA A100-SXM4-80GB",
  "minutes": 1.4,
  "requantized": true,
- "record": "/workspace/qwer/quant_records/q4h__w3__self.QUANT_DONE",
+ "record": "/workspace/calibinfl/quant_records/q4h__w3__self.QUANT_DONE",
  "cholesky_match": true
 }

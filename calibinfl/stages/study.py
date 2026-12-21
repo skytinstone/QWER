@@ -11,7 +11,7 @@
 셀 설정 예: {"name": "gptq_w3", "method": "gptq", "bits": 3, "calib": "reasoning", "calib_seed": 0}
   method: bf16 | rtn | gptq | awq
   calib: reasoning | generic | 저장소 기준 .pt 경로 (창 텐서)
-  weights: 저장소 기준 .pt 경로 (토큰 가중치, QWER-CL)
+  weights: 저장소 기준 .pt 경로 (토큰 가중치, KL-weighted GPTQ (W3-cl))
   penalty: 망설임 토큰 logit bias 크기 (추론 시 개입, 같은 양자화 모델 재사용)
 """
 import json

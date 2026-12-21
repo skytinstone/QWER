@@ -45,7 +45,7 @@ def update_index(paths, state, specs):
     """GitHub 에서 바로 볼 수 있는 진행 현황: 단계별 상태와 지금까지 나온 그림·표."""
     from .runtime import read_json
 
-    lines = [f"# QWER 실험 현황 — `{paths.run}`", "",
+    lines = [f"# REPO 실험 현황 — `{paths.run}`", "",
              f"마지막 갱신: {fmt_ts(time.time())} KST. 논문 원고는 `main.tex`, 아직 결과가 없는 자리는 TBD 로 표시됨.", "",
              "| 단계 | 상태 | 소요 | 완료 시각 |", "|---|---|---|---|"]
     for s in specs:

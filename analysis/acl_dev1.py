@@ -16,9 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from qwer.acl import stats as S  # noqa: E402
-from qwer.acl import store  # noqa: E402
-from qwer.acl.cells import Cell, cell_label, tier_cells  # noqa: E402
+from calibinfl.acl import stats as S  # noqa: E402
+from calibinfl.acl import store  # noqa: E402
+from calibinfl.acl.cells import Cell, cell_label, tier_cells  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "analysis"))
 from acl_report import load_cells  # noqa: E402

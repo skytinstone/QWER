@@ -1,8 +1,8 @@
 """모니터: 가짜 launch 로그와 결과로 단계·남은 시간·보고서가 만들어지는지 (값의 정확성보다 실행 여부)."""
 import datetime as dt
 
-from qwer.acl import evaluate, monitor, store
-from qwer.acl.cells import parse
+from calibinfl.acl import evaluate, monitor, store
+from calibinfl.acl.cells import parse
 
 LOG = """[launch] 2026-12-18 07:28:01 tiers=P2 model=q4b commit=abc1234 gpu=NVIDIA A100-SXM4-80GB
 [launch] P2: 15 단계

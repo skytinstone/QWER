@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from qwer.acl import store
-from qwer.acl.cells import parse
+from calibinfl.acl import store
+from calibinfl.acl.cells import parse
 
 CELL = parse("q4b__w3__self__samp__aime")
 

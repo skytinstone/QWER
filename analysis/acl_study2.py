@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "analysis")]
 
-from qwer.acl import stats as S  # noqa: E402
+from calibinfl.acl import stats as S  # noqa: E402
 
 import acl_mech as M  # noqa: E402
 

@@ -1,4 +1,4 @@
-"""채점과 H4 후보 추출. 최종 답·math-verify 비교는 v1 의 qwer.grading 을 그대로 쓴다.
+"""채점과 H4 후보 추출. 최종 답·math-verify 비교는 v1 의 calibinfl.grading 을 그대로 쓴다.
 
 최종 답: 잘렸으면 None(오답). 아니면 </think> 뒤(없으면 전체)의 마지막 \\boxed{} (grading.final_answer).
 H4 후보: 추론 구간(</think> 이전, 없으면 전체)의 모든 \\boxed{...}/\\fbox{...} 와 "answer is X" 패턴.

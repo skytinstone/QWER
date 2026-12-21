@@ -2,7 +2,7 @@
 # 읽기 전용 점검 (아무것도 바꾸지 않는다). 볼륨(/workspace)을 공유하므로 어느 Pod 에서 돌려도 같은 볼륨을 본다.
 #   bash runpod/check.sh            # 결과를 화면에, $ACL_WORK/logs/check_<시각>.txt 에도 남긴다
 # 돌고 있는 launch/chain 을 건드리지 않으려면 클론을 pull 하지 말고 이렇게 돌린다:
-#   cd /workspace/qwer/QWER-q4b && git fetch -q origin acl2027 && git show origin/acl2027:runpod/check.sh | bash
+#   cd /workspace/calibinfl/REPO-q4b && git fetch -q origin acl2027 && git show origin/acl2027:runpod/check.sh | bash
 set -uo pipefail
 REPO="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO"

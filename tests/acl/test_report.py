@@ -3,8 +3,8 @@ import random
 
 import pytest
 
-from qwer.acl import store
-from qwer.acl.cells import tier_cells
+from calibinfl.acl import store
+from calibinfl.acl.cells import tier_cells
 
 pytest.importorskip("matplotlib")
 

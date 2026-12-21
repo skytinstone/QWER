@@ -1,4 +1,4 @@
-"""QWER-Fork: 분기 토큰 보호. 진단(양자화 손상은 길이가 아니라 소수의 판단 지점에서의 오류)에서 나온 하나의 신호로
+"""REPO-Fork: 분기 토큰 보호. 진단(양자화 손상은 길이가 아니라 소수의 판단 지점에서의 오류)에서 나온 하나의 신호로
 가중치 복원과 KV 캐시 비트 배분을 함께 정한다.
 
 분기 토큰: BF16 교사와 양자화 학생의 다음 토큰 분포가 크게 갈리는 위치. 총변동거리 TV(p_T, p_S) 는
@@ -7,7 +7,7 @@
 
 1) 분기 토큰 집중 복원: GPTQ W3 가중치는 고정하고 저랭크 보정(LoRA)만 학습한다.
        L = mean_t KL(p_T || p_S) + gamma * mean_{t in F} KL(p_T || p_S) + lam * BKL(종료 토큰 질량)
-   gamma = 0 이면 균일 KL 증류(대조군). 첫 항과 종료 질량 항은 v2(QWER-BT)에서 본 '끝내지 못함' 실패를 막는 장치다.
+   gamma = 0 이면 균일 KL 증류(대조군). 첫 항과 종료 질량 항은 v2(REPO-BT)에서 본 '끝내지 못함' 실패를 막는 장치다.
    학습 중에 실제 배포할 KV 양자화를 켜면(학생만) 가중치 오류와 KV 오류를 함께 보정한다.
 2) 분기 기준 KV 비트 배분: 층 하나씩 KV 를 양자화했을 때 분기 토큰에서 교사와의 KL 이 얼마나 늘어나는지 재고,
    가장 민감한 층을 KV 압축에서 뺀다. 경계층(앞 2·뒤 2)을 빼는 기본 규칙과 같은 개수라 메모리가 같다.
@@ -30,7 +30,7 @@ from . import bt
 # preset: (키 비트 또는 "fp8", 값 비트, 노름 보정)
 PRESETS = {"turboquant_k8v4": ("fp8", 4, False), "turboquant_4bit_nc": (4, 4, True),
            "turboquant_k3v4_nc": (3, 4, True), "turboquant_3bit_nc": (3, 3, True)}
-ATTN_NAME = "qwer_tq"
+ATTN_NAME = "calibinfl_tq"
 
 
 # ---------------------------------------------------------------- KV 양자화 흉내
@@ -106,7 +106,7 @@ def _ste(x, f):
 def _tq_attention(module, query, key, value, attention_mask, **kw):
     from transformers.integrations.sdpa_attention import sdpa_attention_forward
 
-    spec = getattr(module, "_qwer_kv", None)
+    spec = getattr(module, "_calibinfl_kv", None)
     if spec is not None:
         kb, vb, nc = spec
         key = _ste(key, lambda t: fake_key(t, kb, nc))
@@ -125,7 +125,7 @@ def set_kv_quant(model, preset=None, skip=(), only=None):
     skip = {int(s) for s in skip}
     for i, layer in enumerate(model.model.layers):
         on = preset is not None and i not in skip and (only is None or i in only)
-        layer.self_attn._qwer_kv = PRESETS[preset] if on else None
+        layer.self_attn._calibinfl_kv = PRESETS[preset] if on else None
 
 
 def kv_bytes_per_token(cfg, preset=None, skip=()):

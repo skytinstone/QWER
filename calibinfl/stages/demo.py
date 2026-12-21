@@ -1,6 +1,6 @@
 """GPU 없이 파이프라인(모니터링·재개·논문 조각·git)을 시험하는 가짜 실험. 수치는 무작위다.
 
-QWER_DEMO_CRASH="ptq:4" 를 주면 ptq 단계의 4번째 단위에서 프로세스를 강제 종료해 재개를 시험한다 (한 번만).
+REPO_DEMO_CRASH="ptq:4" 를 주면 ptq 단계의 4번째 단위에서 프로세스를 강제 종료해 재개를 시험한다 (한 번만).
 """
 import math
 import os
@@ -10,7 +10,7 @@ import time
 from ..runtime import StageNotReady, StageSpec
 
 BITS = [4, 3, 2]
-METHODS = ["rtn", "gptq", "qwer_ptq"]
+METHODS = ["rtn", "gptq", "calibinfl_ptq"]
 
 
 def _sleep(ctx):
@@ -18,7 +18,7 @@ def _sleep(ctx):
 
 
 def _maybe_crash(ctx, i):
-    spec = os.environ.get("QWER_DEMO_CRASH", "")
+    spec = os.environ.get("REPO_DEMO_CRASH", "")
     marker = ctx.work / "crashed_once"
     if spec == f"{ctx.name}:{i}" and not marker.exists():
         marker.write_text("1")
@@ -105,7 +105,7 @@ def quant_eval(ctx):
     plt = _plt()
     random.seed(2)
     keys = [f"{m}_w{b}/p{i:02d}" for m in METHODS for b in BITS for i in range(8)]
-    base = {"rtn": 0.0, "gptq": 0.08, "qwer_ptq": 0.14}
+    base = {"rtn": 0.0, "gptq": 0.08, "calibinfl_ptq": 0.14}
     acc = lambda k: max(0.05, 0.72 - (4 - int(k.split("_w")[1][0])) * 0.22 + base[k.split("_w")[0]])
     length = lambda k: random.lognormvariate(8.5 + (4 - int(k.split("_w")[1][0])) * 0.35, 0.4)
     recs = _eval_units(ctx, "evals", keys, acc, length)
@@ -131,7 +131,7 @@ def quant_eval(ctx):
     ax.set_ylabel("CDF")
     ax.legend()
     ctx.figure(fig, "len_cdf", "Output-length distribution at W3 (demo).", block="length", width=r"0.6\linewidth")
-    ctx.note("Demo note: QWER-PTQ keeps the length distribution closer to BF16.", block="length")
+    ctx.note("Demo note: REPO-PTQ keeps the length distribution closer to BF16.", block="length")
     return {"n": len(recs)}
 
 
@@ -158,9 +158,9 @@ def specs(cfg):
         StageSpec("env", "환경 점검", env, 0.1),
         StageSpec("bf16_eval", "BF16 기준 평가", bf16_eval, 0.2, ["env"]),
         StageSpec("calib_traces", "calibration 트레이스 생성", calib_traces, 0.2, ["env"]),
-        StageSpec("ptq", "PTQ: RTN·GPTQ·QWER-PTQ", ptq, 0.3, ["calib_traces"]),
-        StageSpec("qwer_bt", "QWER-BT 블록 튜닝", not_ready("demo: 구현 대기"), 1, ["calib_traces"]),
-        StageSpec("qwer_e2e", "QWER-E2E 자기증류", not_ready("demo: 구현 대기"), 1, ["calib_traces"]),
+        StageSpec("ptq", "PTQ: RTN·GPTQ·REPO-PTQ", ptq, 0.3, ["calib_traces"]),
+        StageSpec("calibinfl_bt", "REPO-BT 블록 튜닝", not_ready("demo: 구현 대기"), 1, ["calib_traces"]),
+        StageSpec("calibinfl_e2e", "REPO-E2E 자기증류", not_ready("demo: 구현 대기"), 1, ["calib_traces"]),
         StageSpec("quant_eval", "양자화 모델 평가", quant_eval, 0.5, ["ptq", "bf16_eval"]),
         StageSpec("efficiency", "효율·CPS", efficiency, 0.1, ["quant_eval"]),
     ]

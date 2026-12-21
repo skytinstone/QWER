@@ -1,10 +1,10 @@
 """파이프라인 실행기: 단계를 순서대로 돌리고, 끊기면 이어서, 끝난 단계는 논문 조각 생성 + git 업로드.
 
-    python -m qwer.pipeline --config configs/qwen3_4b.json             # 실행 또는 재개
-    python -m qwer.pipeline --config configs/qwen3_4b.json --supervise 3   # 비정상 종료 시 3번까지 자동 재시작
-    python -m qwer.pipeline --config configs/qwen3_4b.json --redo ptq      # 특정 단계 다시
+    python -m calibinfl.pipeline --config configs/qwen3_4b.json             # 실행 또는 재개
+    python -m calibinfl.pipeline --config configs/qwen3_4b.json --supervise 3   # 비정상 종료 시 3번까지 자동 재시작
+    python -m calibinfl.pipeline --config configs/qwen3_4b.json --redo ptq      # 특정 단계 다시
 
-노트북에서는 launch() 로 백그라운드 실행하고 qwer.monitor.watch() 로 지켜본다.
+노트북에서는 launch() 로 백그라운드 실행하고 calibinfl.monitor.watch() 로 지켜본다.
 """
 import _thread
 import argparse
@@ -34,7 +34,7 @@ class Interrupted(BaseException):
 def load(config_path):
     cfg = json.loads(Path(config_path).read_text(encoding="utf-8"))
     paths = Paths.from_config(cfg, config_path)
-    module = importlib.import_module(f"qwer.stages.{cfg.get('pipeline', 'experiments')}")
+    module = importlib.import_module(f"calibinfl.stages.{cfg.get('pipeline', 'experiments')}")
     return cfg, paths, module.specs(cfg)
 
 
@@ -182,7 +182,7 @@ def run(config_path, redo=()):
             state.save()
             atomic_write_json(paths.results / "status.json", state.data)
             log(f"✔ {spec.title} 완료 ({int(st['active_seconds'] // 60)}분)")
-            gitsync.sync(paths, cfg.get("git", {}), f"[QWER] {paths.run}: {spec.title} 완료", log)
+            gitsync.sync(paths, cfg.get("git", {}), f"[REPO] {paths.run}: {spec.title} 완료", log)
     except (Interrupted, KeyboardInterrupt):
         final = "interrupted"
         log("중단 신호 받음 → 상태 저장 후 종료. 다시 실행하면 이어서 진행")
@@ -196,10 +196,10 @@ def run(config_path, redo=()):
         paper.update_index(paths, state, specs)
         atomic_write_json(paths.results / "status.json", state.data)
         if final != "interrupted":
-            gitsync.sync(paths, cfg.get("git", {}), f"[QWER] {paths.run}: 실행 종료 ({final})", log)
+            gitsync.sync(paths, cfg.get("git", {}), f"[REPO] {paths.run}: 실행 종료 ({final})", log)
         elif state.data.get("budget_stop"):
             # 예산 상한 정지는 의도된 정지: 그때까지의 문제별 결과도 GitHub 에 올린다(재개는 Drive 백업으로 한다)
-            gitsync.sync(paths, cfg.get("git", {}), f"[QWER] {paths.run}: 예산 상한 정지 (중간 결과)", log)
+            gitsync.sync(paths, cfg.get("git", {}), f"[REPO] {paths.run}: 예산 상한 정지 (중간 결과)", log)
     return {"finished": EXIT_FINISHED, "partial": EXIT_PARTIAL}.get(final, EXIT_INTERRUPTED)
 
 
@@ -216,7 +216,7 @@ def supervise(config_path, retries, redo=()):
     signal.signal(signal.SIGTERM, on_term)
     args = ["--redo", *redo] if redo else []
     for attempt in range(retries + 1):
-        child = subprocess.Popen([sys.executable, "-m", "qwer.pipeline", "--config", str(config_path), *args],
+        child = subprocess.Popen([sys.executable, "-m", "calibinfl.pipeline", "--config", str(config_path), *args],
                                  cwd=PKG_ROOT)
         rc = child.wait()
         args = []  # --redo 는 첫 실행에만
@@ -243,7 +243,7 @@ def launch(config_path, supervise_retries=3, redo=()):
         return None
     paths.work.mkdir(parents=True, exist_ok=True)
     out = open(paths.work / "stdout.txt", "a", encoding="utf-8")
-    cmd = [sys.executable, "-m", "qwer.pipeline", "--config", str(config_path), "--supervise", str(supervise_retries)]
+    cmd = [sys.executable, "-m", "calibinfl.pipeline", "--config", str(config_path), "--supervise", str(supervise_retries)]
     if redo:
         cmd += ["--redo", *redo]
     extra = {"start_new_session": True} if os.name == "posix" else {
@@ -271,7 +271,7 @@ def stop(config_path):
 
 
 def main():
-    p = argparse.ArgumentParser(description="QWER 실험 파이프라인")
+    p = argparse.ArgumentParser(description="REPO 실험 파이프라인")
     p.add_argument("--config", required=True)
     p.add_argument("--supervise", type=int, default=0, help="비정상 종료 시 자동 재시작 횟수")
     p.add_argument("--redo", nargs="*", default=[], help="다시 돌릴 단계 이름")

@@ -104,7 +104,7 @@
 - "증가 있음": 3절과 같다(95% CI 가 0을 제외하고 exp(L) − 1 ≥ 0.10, 점추정 기준).
 - **"증가 없음" = TOST**: L 의 90% 부트스트랩 구간(B=10,000 을 정렬해 0부터 센 인덱스 499와 9,499, 즉 5%·95% 분위수)이
   닫힌 구간 [−log 1.1, log 1.1] 안. 그 외는 "판정 불가".
-- 코드: `qwer/acl/stats.py` 의 `ci90`, `tost_no_inflation`, `verdict_dev1`, `boot_p`, `holm`, `contrast`, `confirmatory`.
+- 코드: `calibinfl/acl/stats.py` 의 `ci90`, `tost_no_inflation`, `verdict_dev1`, `boot_p`, `holm`, `contrast`, `confirmatory`.
 
 ### 6.3 근거 (원문 확인 2026-12-18; 학회명은 이 문서에 쓰지 않는다)
 - Lian et al. (arXiv:2606.25519): Qwen3-4B-Thinking-2507, GPTQ INT3(group 128), temperature 0 에서 CTIR +48.7%(여러 벤치마크 평균; AIME25 +19.2%).
@@ -142,7 +142,7 @@
 4. Kaplan–Meier 중앙값(잘린 샘플을 그 길이에서 censored). 생존 함수가 0.5 이하로 내려가지 않으면 "≥ 32,768".
 5. 문제별 (조건 샘플 중앙값 / 기준 샘플 중앙값)의 문제 간 중앙값.
 6. 반복 루프: 출력 마지막 4,096 토큰 안에서 같은 64토큰 연속열이 겹치지 않게(시작 위치가 64 이상 떨어져) 3번 이상 나오면 loop = 1.
-   생성 시점에 토큰 ID 로 계산해 레코드에 넣는다(`qwer/acl/loops.py`). 루프율 보고.
+   생성 시점에 토큰 ID 로 계산해 레코드에 넣는다(`calibinfl/acl/loops.py`). 루프율 보고.
 7. 루프 분해: CTIR 을 (a) 전체 샘플, (b) loop = 0 이고 잘리지 않은 샘플로 다시 계산하고 몫 = (CTIR_a − CTIR_b)/CTIR_a (CTIR_a > 0 일 때)를 보고.
    L 은 정답 샘플만 쓰므로 분해 대상이 아니다.
 8. 잡음 기준선: BF16 vs BF16 rep2(samp2, greedy2)의 L, CTIR, 정확도 차, Redline 손실·이득을 모든 표에 "noise floor" 행으로.
@@ -162,7 +162,7 @@ Deviation 1 커밋: `d76e356a82c4c16be99b514ba11f70ef4056f496` (2026-12-18). 구
 ## 7. Deviation 2 (2026-12-18): 담당자 결정, 결과 확인 전
 
 확증 셀(q4b MATH-500 2×2)은 아직 하나도 실행되지 않았다. 이 절은 재시작 전 검토 4건(수식·파이프라인·설계·정밀성)에 대한 담당자 결정이다.
-구현은 이 커밋 뒤의 커밋에 있다(`qwer/acl/stats.py` judgement, `analysis/acl_dev1.py`).
+구현은 이 커밋 뒤의 커밋에 있다(`calibinfl/acl/stats.py` judgement, `analysis/acl_dev1.py`).
 
 ### 7.1 핵심 2차 지표 (B1)
 같은 D, C, I 를 CTIR 척도(전체 샘플 평균 토큰의 log 비, 루프·잘림 포함)로 계산하고, L 과 별도의 Holm 가족(3개, α=0.05)으로 검정한다.
@@ -217,7 +217,7 @@ greedy batch-invariant 기본 끔, max_num_seqs 고정, 두 Pod A100 80GB 통일
 - **T2 (용량-반응):** Qwen3-4B-Thinking 에서 WikiText 비율 f = 0, .25, .5, .75, 1 (self, mix25, mix50, mix75, wiki)에 대한
   L 의 최소제곱 기울기 Σ c_f L_f, c = (−0.8, −0.4, 0, 0.4, 0.8). 여섯 셀(BF16 포함) 공통 P*.
 - **T3 (반성 구간):** 새 다섯 셀 중 기존 판정 규칙(6절)으로 '증가 있음'인 셀마다 구간 수 항 L_seg (사후 분석과 같은
-  표지 목록·구간 정의, `qwer/acl/textfeat.py`; 바꾸지 않는다). 교집합-합집합: 추정 = 최소값, p = 최대 p.
+  표지 목록·구간 정의, `calibinfl/acl/textfeat.py`; 바꾸지 않는다). 교집합-합집합: 추정 = 최소값, p = 최대 p.
   그런 셀이 없으면 T3 은 '해당 없음'이고 Holm 은 T1, T2 로만 한다.
 - p 는 대응 부트스트랩 양측 p(B = 10,000, 시드 0), 계산된 검정들에 Holm(α = 0.05). **주장 = Holm 기각 + 추정 > 0.**
   잡음 바닥·두 척도 규칙은 이 절에 적용하지 않는다(사전에 정한 단순 규칙). 기각되지 않은 검정은 효과 없음의 증거가 아니다.

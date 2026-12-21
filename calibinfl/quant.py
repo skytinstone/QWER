@@ -1,8 +1,8 @@
-"""가중치 양자화: RTN, GPTQ, AWQ(스케일 탐색), QWER-PTQ(엔트로피 가중 Hessian GPTQ). 모두 fake-quant(역양자화한 BF16 값으로 저장).
+"""가중치 양자화: RTN, GPTQ, AWQ(스케일 탐색), REPO-PTQ(엔트로피 가중 Hessian GPTQ). 모두 fake-quant(역양자화한 BF16 값으로 저장).
 
 정확도 평가는 fake-quant 모델로 하고(uniform weight-only 이므로 수치가 실제 packed 모델과 같음),
 속도는 efficiency 단계에서 같은 비트·그룹의 packed 모델(GPTQModel)로 따로 잰다.
-QWER-PTQ 는 GPTQ 의 Hessian H = Σ_t x_t x_tᵀ 를 H_w = Σ_t w_t x_t x_tᵀ 로 바꾼 것이다.
+REPO-PTQ 는 GPTQ 의 Hessian H = Σ_t x_t x_tᵀ 를 H_w = Σ_t w_t x_t x_tᵀ 로 바꾼 것이다.
 w_t = 1 + α · H_FP(t) / mean(H_FP), H_FP(t) 는 BF16 모델의 다음 토큰 엔트로피. α=0 이면 GPTQ 와 같다.
 """
 import os
@@ -230,7 +230,7 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
                 if method == "awq":
                     Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group)
                     errs[name + ".awq_alpha"] = a
-                elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
+                elif method in ("gptq", "calibinfl_ptq"):  # calibinfl_ptq 는 가중 Hessian 을 쓰는 GPTQ
                     fb = {}
                     Q = gptq(m.weight.data, H, bits, group, damp=damp, info=fb)
                     if fb:   # float32 Cholesky 실패 → 대체 계산(hessian_inverse) 을 쓴 층

@@ -21,9 +21,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from qwer.acl import stats as S  # noqa: E402
-from qwer.acl import store  # noqa: E402
-from qwer.acl.cells import parse  # noqa: E402
+from calibinfl.acl import stats as S  # noqa: E402
+from calibinfl.acl import store  # noqa: E402
+from calibinfl.acl.cells import parse  # noqa: E402
 
 PROBE = ROOT / "results" / "acl" / "probe"
 TEXT = ROOT / "results" / "acl" / "textstats"

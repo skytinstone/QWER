@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from qwer.acl import cells, evaluate
-from qwer.acl.cells import parse, tier_cells
+from calibinfl.acl import cells, evaluate
+from calibinfl.acl.cells import parse, tier_cells
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -141,7 +141,7 @@ def test_seed_replicates_and_cut(monkeypatch):
         "q4b__bf16__none__t03__math500")
     # 시드 반복 calibration 은 T=1.0 평가 뒤에
     assert st.index(["eval", "q4b__w3__self__t10__math500"]) < st.index(["calib", "q4b", "openr1", "--seed", "1"])
-    from qwer.acl import quantize
+    from calibinfl.acl import quantize
 
     assert quantize.spec(parse("q4b__w3__self_s1__samp__math500"))["windows"].endswith("openr1_s1/windows.pt")
     with pytest.raises(ValueError):
@@ -171,7 +171,7 @@ def test_reused_files_exist():
 
 
 def test_cell_label_readable():
-    from qwer.acl.cells import cell_label, config_label
+    from calibinfl.acl.cells import cell_label, config_label
     assert cell_label("q4b__w3__self_s1__samp__math500") == "Qwen3-4B-T W3-self, draw 1 (samp., MATH)"
     assert cell_label("r1q7__bf16__none__greedy2__aime") == "R1-7B BF16 (greedy rep., AIME)"
     assert config_label("w3_cl") == r"W3-\textsc{cl}"

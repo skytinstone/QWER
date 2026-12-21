@@ -2,7 +2,7 @@
  "prefix": "r1q1__w3__numina",
  "model": "r1q1",
  "hf_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
- "model_path": "/workspace/qwer/models/r1q1__w3__numina",
+ "model_path": "/workspace/calibinfl/models/r1q1__w3__numina",
  "trace_source": "r1q1__bf16__none__samp__math500",
  "n_traces": 64,
  "max_len": 16384,
@@ -861,6 +861,6 @@
  "gpu": "NVIDIA A100-SXM4-80GB",
  "minutes": 0.6,
  "requantized": true,
- "record": "/workspace/qwer/quant_records/r1q1__w3__numina.QUANT_DONE",
+ "record": "/workspace/calibinfl/quant_records/r1q1__w3__numina.QUANT_DONE",
  "cholesky_match": true
 }

@@ -1,8 +1,8 @@
 """vLLM 생성·채점 작업자. 단계 프로세스가 모델마다 별도 프로세스로 띄운다(GPU 메모리를 확실히 돌려받기 위해).
 
 문제 하나를 끝낼 때마다 결과를 jsonl 에 한 줄씩 쓰므로, 끊겨도 다음 실행은 남은 문제부터 한다.
-    python -m qwer.eval_worker gen --model M --problems P.jsonl --out R.jsonl [--text-out T.jsonl] ...
-    python -m qwer.eval_worker speed --model M --out S.json
+    python -m calibinfl.eval_worker gen --model M --problems P.jsonl --out R.jsonl [--text-out T.jsonl] ...
+    python -m calibinfl.eval_worker speed --model M --out S.json
 """
 import argparse
 import json
@@ -45,24 +45,24 @@ def _local_install(override, log):
 
 
 def _patch_skip(a):
-    """TurboQuant 가 압축에서 뺄 층을 바꾸고 실제로 쓰인 목록을 QWER_SKIP_LOG 에 기록한다.
+    """TurboQuant 가 압축에서 뺄 층을 바꾸고 실제로 쓰인 목록을 REPO_SKIP_LOG 에 기록한다.
 
-    기본: 환경 변수(QWER_KV_SKIP)를 두고 vLLM 플러그인(tools/qwer_vllm_plugin)이 엔진의 모든 프로세스에서 적용한다.
+    기본: 환경 변수(REPO_KV_SKIP)를 두고 vLLM 플러그인(tools/calibinfl_vllm_plugin)이 엔진의 모든 프로세스에서 적용한다.
     --kv-inproc 1: 엔진을 같은 프로세스에서 돌리고(처리량이 떨어짐) 이 프로세스만 패치한다. 플러그인이 없을 때의 대안.
     어느 쪽이든 이 프로세스도 패치해 둔다(엔진이 같은 프로세스에서 돌 때를 위해).
     """
     spec = _skip_spec(a)
-    os.environ["QWER_KV_SKIP"] = spec
-    log = os.environ.get("QWER_SKIP_LOG")
+    os.environ["REPO_KV_SKIP"] = spec
+    log = os.environ.get("REPO_SKIP_LOG")
     try:
-        import qwer_vllm_plugin as plugin
+        import calibinfl_vllm_plugin as plugin
 
         override, ok = plugin.parse(spec), plugin.install(plugin.parse(spec), log)
     except ImportError:
         if spec == "default" and not log:
             return  # 바꿀 것도 기록할 것도 없음
         if not a.kv_inproc:
-            raise RuntimeError("qwer_vllm_plugin 이 설치되지 않음: pip install ./tools/qwer_vllm_plugin 또는 --kv-inproc 1")
+            raise RuntimeError("calibinfl_vllm_plugin 이 설치되지 않음: pip install ./tools/calibinfl_vllm_plugin 또는 --kv-inproc 1")
         override = None if spec == "default" else [] if spec == "none" else [str(int(x)) for x in spec.split(",")]
         ok = _local_install(override, log)
     if not ok and spec != "default":

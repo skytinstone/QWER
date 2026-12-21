@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from qwer.acl import stats as S
+from calibinfl.acl import stats as S
 
 
 def _s(pid, idx, ok, tok, trunc=False, cand=False):

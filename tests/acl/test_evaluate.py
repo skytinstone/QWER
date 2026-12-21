@@ -4,8 +4,8 @@ import types
 
 import pytest
 
-from qwer.acl import evaluate, store
-from qwer.acl.cells import parse, sample_seed
+from calibinfl.acl import evaluate, store
+from calibinfl.acl.cells import parse, sample_seed
 
 from .test_prompts import _JinjaTok
 
