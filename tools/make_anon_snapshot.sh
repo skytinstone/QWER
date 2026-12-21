@@ -35,7 +35,7 @@ done < <(git ls-files -s -- runpod)
 
 # 이전 보고서와 실명 arXiv 판으로 이어지는 단서를 가린다 (2026-12-21):
 #  - 패키지 qwer/ → calibinfl/, 텍스트의 qwer·QWER 표기 치환 (import, 경로, Pod 클론 이름, QWER-CL)
-#  - docs/decision_log.md 에서 arXiv 실명판·이전 보고서·저자를 언급하는 행은 내용 칸만 가린다(날짜·전후 표시는 유지)
+#  - docs/decision_log.md 에서 arXiv 실명판·이전 보고서·저자를 언급하는 행(실명판·저장소 첫 ID)은 내용 칸만 가린다(날짜·전후 표시는 유지)
 ANON_PY=$(cat <<'PY'
 import re, sys
 path = sys.argv[1]
@@ -49,10 +49,12 @@ if "\x00" in s:
 if path == "docs/decision_log.md":
     out = []
     for line in s.split("\n"):
-        if line.startswith("| 20") and re.search(r"arXiv|실명|\bShin\b|shin2026|QWER|qwer|2612\.|Horcrux|horcrux|skytinstone", line):
+        if line.startswith("| 20") and re.search(r"실명|2612\.|shin2026|QWER-265C|qwer\.sty|Horcrux|horcrux|skytinstone", line):
             cells = line.split(" | ")
             if len(cells) >= 4:
-                line = " | ".join([cells[0], "(익명 심사를 위해 가림: 이전 보고서·실명 공개본 관련)"] + ["-"] * (len(cells) - 3) + [cells[-1]])
+                line = " | ".join([cells[0], "(익명 심사를 위해 가림: 실명 공개본 관련)"] + ["-"] * (len(cells) - 3) + [cells[-1]])
+        else:
+            line = line.replace("(`\\anonv{익명}{arXiv}` 매크로, arXiv v2 출력은 바이트 단위 불변)", "")
         out.append(line)
     s = "\n".join(out)
 s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
