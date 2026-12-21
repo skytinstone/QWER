@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ACL 심사용 익명 스냅샷 브랜치(acl2027-anon)를 만든다. 작업 트리는 건드리지 않는다(git plumbing 만 사용).
 #   bash tools/make_anon_snapshot.sh            # acl2027 → acl2027-anon (새 커밋 하나, 작성자 Anonymous)
-#   git push origin acl2027-anon                # 그 다음 anonymous.4open.science 에서 이 브랜치를 익명화
+#   git push origin acl2027-anon                # 그 다음 anonymous.4open.science My work → ⋯ → Edit 에서 Commit 을 새 스냅샷으로 바꾸고 Save changes (자동 갱신은 유료라 꺼져 있음)
 # 넣는 것: ACL 연구 코드·설정·사전등록·결정 기록·테스트·RunPod 스크립트·결과(jsonl, 표, 보고서, acl 그림).
 # 빼는 것: paper/(실명 PDF·이전 원고), 이전 프로젝트 결과·설정·문서, 노트북, tools/.
 # runpod/ 의 저장소 주소·git 사용자 이름·이메일은 자리표시자로 바꾼다(익명화 사이트의 용어 치환은 PDF 에 적용되지 않으므로
