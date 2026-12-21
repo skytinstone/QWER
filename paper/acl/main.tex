@@ -558,8 +558,8 @@ which holds exactly: length is the number of segments times their mean length. E
 and shorter ones (Figure~\ref{fig:decomp}). \qwen{} W3-wiki writes 2.2 times as many segments, each $22\%$ shorter, and
 uses 3.02 reflection markers per 1,000 characters against 2.35 in BF16; \qwenh{} W3-wiki shows the same pattern more
 strongly. The quantized model does not take longer steps; it reconsiders more often (Figure~\ref{fig:example}). \anonv{A weaker stop signal does not explain the most inflated cell:}{A weaker stop signal is not the
-general cause:} the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \qwenh{} W3-wiki,
-the most inflated cell. \rone{} W3-wiki, from the second
+general cause:} the probability of \texttt{</think>} where BF16 ends its reasoning does not drop on \anonv{\qwenh{} W3-wiki.}{\qwenh{} W3-wiki,
+the most inflated cell.} \rone{} W3-wiki, from the second
 study, shows the same split (Table~\ref{tab:study2}). R1-8B is excluded: its reasoning
 contains almost none of the markers.
 
@@ -984,7 +984,7 @@ exploratory. MATH = MATH-500 (one sample); AIME = AIME 2024 + 2025 (60 problems;
 greedy). $^\dagger$Only if budget allows. Cells run in a fixed priority order; if the budget runs out, cells are dropped
 in a preregistered order (R1-8B, \qwen{} AIME W4 and \textsc{cl}, \rone{} AIME W3-wiki, R1-1.5B, $T=0.3$, calibration
 replicates, $T=1.0$), and dropped cells are listed in Appendix~\ref{app:prereg}. A further tier (eight-sample AIME
-repeats and W3 round-to-nearest on AIME) was planned but is not run.}
+repeats and W3 round-to-nearest on AIME) was planned but is not run.\anonv{ The \qwen{} BF16 AIME cells are the two runs completed before the first deviation (Appendix~\ref{app:prereg}).}{}}
 \label{tab:cells}
 \end{table}
 
