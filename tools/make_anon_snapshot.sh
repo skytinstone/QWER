@@ -57,6 +57,9 @@ if path == "docs/decision_log.md":
             line = line.replace("(`\\anonv{익명}{arXiv}` 매크로, arXiv v2 출력은 바이트 단위 불변)", "")
         out.append(line)
     s = "\n".join(out)
+if path.startswith("results/") and (path.endswith(".jsonl") or path.endswith(".json")):
+    # 실행 커밋 해시는 공개 저장소로 이어지므로 상수로 바꾼다(다른 필드·수치는 그대로)
+    s = re.sub(r'("git_commit":\s*)"[0-9a-fA-F]+"', r'\1"redacted"', s)
 s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
 s = re.sub(r"QWER", "REPO", s)
 s = re.sub(r"(?<![A-Za-z0-9])qwer(?![A-Za-z0-9])", "calibinfl", s)
