@@ -578,8 +578,8 @@ unless noted.}
 
 \paragraph{The earlier reports.} Calibration data accounts for most of the disagreement in Table~\ref{tab:prior}.
 RATIO calibrates Qwen3-4B on WikiText-2 and reports $+132\%$ in mean length; our \qwenh{} W3-wiki cell, the closest
-to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, as our
-W3-self cells do. TempQuant does not state its calibration data. The $+48.7\%$ of \citet{lian2026quantizationinflates}
+to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, \anonv{as our draw-0 W3-self cells do; two of five self-trace draws exceed the 10\% margin (Table~\ref{tab:metrics}).}{as our
+W3-self cells do.} TempQuant does not state its calibration data. The $+48.7\%$ of \citet{lian2026quantizationinflates}
 is not explained: our closest cell is $-9.4\%$, and five calibration draws span only $-7.5\%$ to $+12.3\%$ on that scale.
 
 \paragraph{What a practitioner controls.} Calibration data, chosen once at quantization time, matters far more than
