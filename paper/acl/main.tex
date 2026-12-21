@@ -438,7 +438,7 @@ $I=+0.085$ ($p=0.008$) are rejected and $D$ is not. The per-contrast sets give t
 $C$ is therefore a \emph{strong} claim and $I$ a \emph{weak} claim on the all-sample scale: greedy decoding makes the
 WikiText penalty about $9\%$ larger. The effect is \emph{calibration-driven}. We do not read the non-rejected $D$ as the
 absence of a decoding effect; its $\Lm$ interval is $[-0.08, +0.03]$, and the detectable effect at the planned power
-\anonv{was about 0.21, although the realized interval is narrower (Limitations).}{was about 0.21 (Limitations).}
+\anonv{was about 0.21, although the realized interval is narrower (Appendix~\ref{app:prereg}).}{was about 0.21 (Limitations).}
 
 \paragraph{The setting close to \citet{lian2026quantizationinflates}.} In our (self, greedy) cell the three-bit model is
 \emph{shorter} than BF16: $-9.3\%$ [$-13.1$, $-5.3$] on solved problems and $-9.4\%$ on all samples
@@ -622,11 +622,11 @@ conclusions may not hold for other quantizers, activation or KV-cache quantizati
 answer.
 
 \paragraph{Sample size.} MATH-500 has one sample per problem in every cell, so per-problem lengths and correctness carry
-sampling noise of both the reference and the condition; the noise floor measures its size but does not remove it. A
+sampling noise of both the reference and the condition; the noise floor measures its size but does not remove it. \anonv{A power simulation recorded before any result (Appendix~\ref{app:prereg}) shows that effects smaller than about 0.2 on the log scale can go undetected and that the TOST rule often returns no verdict when the true effect is zero; restricting to the common set also shrinks a true interaction toward zero.}{A
 simulation recorded before any result, under assumed between- and within-problem variability, gives a minimum
 detectable effect at 80\% power under Holm of about 0.21 ($D$), 0.15 ($C$) and 0.21 ($I$) on the log scale, and the TOST
 rule returns ``no inflation'' only about 56\% of the time when the true effect is zero; restricting to the common set
-also shrinks a true interaction toward zero. Smaller effects can go undetected. AIME has 60 problems and its intervals
+also shrinks a true interaction toward zero. Smaller effects can go undetected.} AIME has 60 problems and its intervals
 are wide.
 
 \paragraph{Deviations from the original preregistration.} The main claim, the primary benchmark and the ``no
@@ -650,8 +650,8 @@ measure differs from CTIR, which we therefore also test on its own scale. \qwenh
 \paragraph{Fake quantization and nondeterminism.} Weights are stored in BF16 after rounding, so we measure the effect of
 the rounded weights on generated tokens, not the speed of a low-bit kernel. GPU kernels are not bitwise deterministic,
 and greedy outputs can depend on batching; we did not use batch-invariant execution, and the greedy2 noise floor
-measures this variation. Only $1.8\%$ of \qwen{} and $0.2\%$ of \rone{} greedy2 outputs are identical to the
-original; the rest diverge after a median of 176 and 151 tokens.
+\anonv{measures this variation (Table~\ref{tab:noise}).}{measures this variation. Only $1.8\%$ of \qwen{} and $0.2\%$ of \rone{} greedy2 outputs are identical to the
+original; the rest diverge after a median of 176 and 151 tokens.}
 
 \paragraph{Measurement choices.} $\Lm$ is measured on correct samples only, which answers whether solved problems take
 longer, not whether the model is more expensive per query; CTIR and truncation address the latter. The loop detector
@@ -759,7 +759,7 @@ calibration replicates, excluded from the risk analysis as repeats; the wording 
 earlier reports; the drop order of Table~\ref{tab:cells}; and the format check for new models. Batch-invariant execution
 was turned off and the number of concurrent sequences and the GPU type were fixed instead, because the option changes
 kernels between arms. Before any result was computed, the review also found and fixed an implementation error by which
-the per-contrast Holm decision for $I$ could overwrite the common-set decision.
+the per-contrast Holm decision for $I$ could overwrite the common-set decision.\anonv{ A power simulation recorded before any result, under assumed between- and within-problem variability, gave a minimum detectable effect at 80\% power under Holm of about 0.21 ($D$), 0.15 ($C$) and 0.21 ($I$) on the log scale, and the TOST rule returned ``no inflation'' only about 56\% of the time when the true effect is zero.}{}
 \paragraph{During the runs.} The first \rone{} W3-self quantization stopped when a single-precision Cholesky
 factorization failed; the double-precision fallback of \S\ref{sec:confirmdesign} was added before any quantized output
 of \rone{} was generated, and it leaves every layer that does not fail unchanged.
@@ -944,7 +944,7 @@ draw.}
 \restable{dev1_noise.tex}{noise floor: BF16 rep2 (samp2, greedy2) against BF16, same columns as the metrics table}
 \caption{Noise floor: a repeated BF16 run (sampling rep.: new seeds; greedy rep.: 16 instead of 256 concurrent sequences) against the original
 BF16 run, with the same columns as Table~\ref{tab:metrics}. A quantized effect of the size shown here is not
-distinguishable from run-to-run variation.}
+distinguishable from run-to-run variation.\anonv{ Only $1.8\%$ of \qwen{} and $0.2\%$ of \rone{} greedy2 outputs are identical to the original; the rest diverge after a median of 176 and 151 tokens.}{}}
 \label{tab:noise}
 \end{table*}
 
