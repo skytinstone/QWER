@@ -70,3 +70,4 @@
 | 2026-12-21 | 익명 저장소 갱신은 자동이 아님(Auto-update 는 유료 기능, 꺼져 있음): 2026-12-20 기록의 "자동 갱신"을 정정. 사용자가 Edit 에서 커밋 f880243 으로 저장해 반영 확인(사이트 갱신 2026-12-21 04:08 UTC). 이후 갱신은 Edit 에서 커밋 지정 후 Save changes | ARR 익명성 | 해당 없음 |
 | 2026-12-21 | 후속 수정(익명판만): §5.5 "the most inflated cell" 중복 삭제, Table 8 캡션에 BF16 AIME 기준 셀 문장 추가. 익명 미러: results 의 json/jsonl `git_commit` 을 "redacted" 로(24,813건, 다른 필드 불변), 문서에 남은 이 저장소 커밋 해시 8곳을 `<commit withheld>` 로 | 사용자 지시 | 후 |
 | 2026-12-21 | 익명판만: ARR 규정(Limitations 에 새 결과 금지)에 맞춰 Limitations 의 수치 이동. greedy2 일치율·분기 토큰 중앙값 → Table 7 캡션, 검정력 시뮬레이션 수치(0.21/0.15/0.21, 56%) → 부록 A Deviation 2 끝. Limitations 는 서술만 남김, §5.1 의 0.21 참조를 부록 A 로. 수치·판정 불변, 본문 8쪽 유지(부록이 늘어 20쪽) | 사용자 지시 | 후 |
+| 2026-12-21 | 익명판만: Limitations "One calibration draw" 의 "Two draws of W3-self differed by about 0.20" (다른 곳에 없는 수치) → "The five W3-self draws span −8.2% to +12.5% (§5.4)" 로. 수치 불변 | 사용자 지시 | 후 |
