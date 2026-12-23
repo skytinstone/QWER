@@ -97,10 +97,10 @@ Sections: §3.2–§3.3, §5, Appendix D.
 
 **C4. If you used existing packages, did you report the implementation, model, and parameter settings used?** — **Yes**
 Sections: §3.1, §3.2 and §4.
-- §4: vLLM 0.33.0 and Transformers 5.20.2.
+- §4: vLLM 0.33.0, Transformers 5.20.2 and our own GPTQ implementation in PyTorch.
 - §3.1: math-verify for grading, with a fallback rule.
-- §3.2: our own GPTQ implementation in PyTorch; the paired percentile bootstrap uses 10,000 resamples with seed 0.
-- §3.5, Appendix F: the answer-level risk certification of Lee et al. (2026), with the parameters given there.
+- §3.2: the paired percentile bootstrap uses 10,000 resamples with seed 0.
+- §3.5, Appendices D and F: the answer-level risk certification of Lee et al. (2026), with the parameters given there.
 
 ## D. Did you use human annotators (e.g., crowdworkers) or research with human participants? — **No**
 D1–D5: not applicable. No human annotators or participants were involved. All grading is automatic.
