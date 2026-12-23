@@ -185,7 +185,7 @@ DeepSeek-R1-Distill-Qwen-7B and a dose--response over mixed calibration sets} (\
 answer-level risk~\citep{lee2026redline} (\S\ref{sec:explore}); \anonv{divergence from BF16 on self traces, difficulty levels}{divergence from BF16 on the model's own traces,
 difficulty levels} and reflection segments (\S\ref{sec:mech}).
 \end{itemize}
-\paragraph{Findings.} \anonv{(1)~WikiText calibration lengthens solved problems by about $70\%$ under both decoding rules, on easy and hard problems alike; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on all samples, with more loops (weak). (4)~The effect recurs on \rone{}, and a quarter of self traces prevents it. (5)~Post hoc, inflated models reconsider more often.}{(1)~WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule
+\paragraph{Findings.} \anonv{(1)~WikiText calibration lengthens solved problems by about $70\%$ under both decoding rules, on easy and hard problems alike; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on all samples, with more loops (weak). (4)~The effect recurs on \rone{}, and on \qwen{} a quarter of self traces prevents it. (5)~Post hoc, inflated models reconsider more often.}{(1)~WikiText calibration lengthens solved problems by about $70\%$ under either decoding rule
 and on easy as on hard problems; self traces change them by $-8.2\%$ to $+12.5\%$ over five draws
 (Table~\ref{tab:confirm}). (2)~No decoding effect is detected; (3)~greedy decoding enlarges the WikiText penalty on
 \anonv{all samples alongside more loops (weak).}{all samples through loops (weak).} (4)~The effect recurs on DeepSeek-R1-Distill-Qwen-7B, and a quarter of self traces
@@ -359,8 +359,9 @@ Appendix~\ref{app:aux} defines these and three further metrics. Each table carri
 \subsection{Exploratory cells}
 \label{sec:explore}
 
-Table~\ref{tab:cells} (Appendix~\ref{app:more}) \anonv{lists all cells by tier. Beyond the three tests}{lists all cells by priority tier. Outside the three tests} of \S\ref{sec:confirm}, every analysis
-is exploratory.
+Table~\ref{tab:cells} (Appendix~\ref{app:more}) \anonv{lists all cells by tier. Beyond the three tests}{lists all cells by priority tier. Outside the three tests} of \S\ref{sec:confirm}\anonv{ and those of \S\ref{sec:study2}, every analysis
+is exploratory or post hoc.}{, every analysis
+is exploratory.}
 
 \paragraph{Models.} Besides \qwen{}: DeepSeek-R1-Distill-Qwen-7B~\citep{deepseek2025r1} (\rone); the original hybrid
 Qwen3-4B~\citep{yang2025qwen3} (\qwenh) with its thinking mode enabled and the same sampling settings as \qwen{}, whose
@@ -449,7 +450,7 @@ absence of a decoding effect; its $\Lm$ interval is $[-0.08, +0.03]$, and the de
 
 Does the calibration effect hold beyond one checkpoint, and how much generic text does it take? Five new MATH-500
 cells under sampling (Table~\ref{tab:study2}): \rone{} W3-wiki; \qwen{} W3 calibrated on 128 windows of which 32, 64 or
-96 are WikiText and the rest self traces, from the pools of draw~0; and, descriptive only, round-to-nearest W3 without
+96 are WikiText and the rest self traces, from the pools of draw~0; and, \anonv{descriptive except in T3}{descriptive only}, round-to-nearest W3 without
 calibration. Three tests were fixed before any of these cells was generated: \textbf{T1}, the calibration contrast $C'=\Lm(\text{wiki})-\Lm(\text{self})$ on \rone{};
 \textbf{T2}, the least-squares slope of $\Lm$ in the WikiText share $f\in\{0,\tfrac14,\tfrac12,\tfrac34,1\}$; and
 \textbf{T3}, the segment-count term of Eq.~\ref{eq:decomp} in every new cell with the verdict \emph{inflation}, tested
@@ -468,7 +469,7 @@ All three tests are claimed. On \rone{}, WikiText calibration lengthens solved p
 third of the \qwen{} value. The slope in $f$ is positive, but the response is a threshold, not a gradient: with
 25--75\% WikiText, length stays within $8\%$ of BF16 and accuracy within 2.5 points, so a quarter of self traces
 prevents the inflation. The endpoints $f=0$ and $f=1$ were known when T2 was fixed; only the three mixed cells were new.
-Both inflated new cells write more reflection segments (T3), but so do cells that do not inflate (mix25 $+0.16$,
+Both inflated new cells write more reflection segments (T3), but so do cells \anonv{without the inflation verdict}{that do not inflate} (mix25 $+0.16$,
 W4-self $+0.13$ on the log scale), so T3 confirms the direction of the split, not a marker of inflation.
 Round-to-nearest inflates most ($+136\%$, accuracy $-42$ points), but its perplexity also rises.
 
@@ -484,7 +485,7 @@ shortening). \textbf{W3-wiki} is $70.9\%$ longer
 under sampling and $69.5\%$ under greedy decoding, with accuracy 19.4 and 21.4 points lower. Under greedy decoding its
 truncation rises from $0.8\%$ to $7.8\%$ and loops from $0.4\%$ to $31.2\%$, which drives the interaction
 (Figures~\ref{fig:km} and~\ref{fig:outcomes}). Both \qwen{} noise-floor rows are within $2\%$ of BF16
-(Table~\ref{tab:noise}); on \rone{} the greedy2 row alone is $+6.1\%$, as large as its W3-self greedy effect.
+(Table~\ref{tab:noise}); on \rone{} the greedy2 row alone is $+6.1\%$, \anonv{nearly as large as}{as large as} its W3-self greedy effect.
 Inflation is not a side effect of failing hard problems (post hoc, Table~\ref{tab:level}): on MATH level~1, where
 W3-wiki loses 5 points of accuracy, solved problems are $84\%$ longer, against $62\%$ on level~5 with 42 points lost;
 \qwenh{} behaves alike. On \rone{}, inflation does grow with difficulty ($+2\%$ at level~1, $+37\%$ at level~5).
@@ -576,11 +577,11 @@ unless noted.}
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{The earlier reports.} Calibration data accounts for most of the disagreement in Table~\ref{tab:prior}.
+\paragraph{The earlier reports.} \anonv{Calibration data accounts for two of the four reports in Table~\ref{tab:prior}.}{Calibration data accounts for most of the disagreement in Table~\ref{tab:prior}.}
 RATIO calibrates Qwen3-4B on WikiText-2 and reports $+132\%$ in mean length; our \qwenh{} W3-wiki cell, the closest
-to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, \anonv{as our draw-0 W3-self cells do; two of five self-trace draws exceed the 10\% margin (Table~\ref{tab:metrics}).}{as our
+to that setting, gives $+170\%$ in all-sample tokens. \Pilot{} used self traces and found no clear change, \anonv{and our draw-0 W3-self cells are about 9\% shorter; two of five self-trace draws exceed the 10\% margin (Table~\ref{tab:metrics}).}{as our
 W3-self cells do.} TempQuant does not state its calibration data. The $+48.7\%$ of \citet{lian2026quantizationinflates}
-is not explained: our closest cell is $-9.4\%$, \anonv{and five draws span only $-7.5\%$ to $+12.3\%$ there.}{and five calibration draws span only $-7.5\%$ to $+12.3\%$ on that scale.}
+is not explained: our closest cell is $-9.4\%$, \anonv{and five sampled self-trace draws span only $-7.5\%$ to $+12.3\%$ on that scale.}{and five calibration draws span only $-7.5\%$ to $+12.3\%$ on that scale.}
 
 \paragraph{What a practitioner controls.} Calibration data, chosen once at quantization time, matters far more than
 \anonv{the decoding rule; Figure~\ref{fig:check} gives a checklist.}{the decoding rule. Figure~\ref{fig:check} turns the results into a checklist.}
@@ -607,9 +608,9 @@ models (R1-8B inflated), and decoding on AIME, where the $2\times2$ gives $D=+0.
 \section{Conclusion}
 \label{sec:conclusion}
 
-On one reasoning checkpoint, the calibration data, not the decoding rule, decides whether three-bit quantization
+On one reasoning checkpoint\anonv{ and MATH-500}{}, the calibration data, not the decoding rule, decides whether three-bit quantization
 inflates reasoning: WikiText calibration roughly doubles the length of solved problems relative to self traces. The
-effect recurs, smaller, on R1-7B, and a quarter of self traces prevents it. Inflated models reconsider more often.
+effect recurs, smaller, on R1-7B, and \anonv{on \qwen{} a quarter of self traces prevents it.}{a quarter of self traces prevents it.} Inflated models reconsider more often.
 Calibrate on the model's own traces, over more than one draw, and report length on solved problems.
 
 % ===========================================================================
@@ -764,7 +765,7 @@ the per-contrast Holm decision for $I$ could overwrite the common-set decision.\
 factorization failed; the double-precision fallback of \S\ref{sec:confirmdesign} was added before any quantized output
 of \rone{} was generated, and it leaves every layer that does not fail unchanged.
 No planned cell was dropped; every cell of Table~\ref{tab:cells} completed. From the step timestamps of the run logs,
-the study used about 92 A100 GPU-hours: 44 for the two Qwen3-4B checkpoints, 27 for the three R1 models, 7 for the
+the study used about 92 A100 GPU-hours\anonv{ (parts rounded)}{}: 44 for the two Qwen3-4B checkpoints, 27 for the three R1 models, 7 for the
 second confirmatory study, 11 for the post hoc probes and 4 for runs stopped before the first deviation (setup and idle
 time excluded).
 \paragraph{After unblinding.} The confirmatory analysis was run once all confirmatory and noise cells had finished;

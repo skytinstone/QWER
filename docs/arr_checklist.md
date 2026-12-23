@@ -36,7 +36,7 @@ Sections: §3.1, §3.5 and §4 cite the models, datasets and software:
 - models: Qwen3, DeepSeek-R1 and its distilled models, R1-0528-Qwen3-8B;
 - data: MATH-500 / MATH, AIME, OpenR1-Math, NuminaMath-1.5, WikiText-2;
 - methods: GPTQ;
-- software: vLLM, Transformers, math-verify, Redline.
+- software: vLLM, Transformers, math-verify, and the answer-level risk certification of Lee et al. (2026).
 
 **B2. Did you discuss the license or terms for use and/or distribution of any artifacts?** — **Yes**
 Section: Ethics Statement.
@@ -100,7 +100,7 @@ Sections: §3.1, §3.2 and §4.
 - §4: vLLM 0.33.0 and Transformers 5.20.2.
 - §3.1: math-verify for grading, with a fallback rule.
 - §3.2: our own GPTQ implementation in PyTorch; the paired percentile bootstrap uses 10,000 resamples with seed 0.
-- §3.5, Appendix F: the Redline risk certification, with the parameters given there.
+- §3.5, Appendix F: the answer-level risk certification of Lee et al. (2026), with the parameters given there.
 
 ## D. Did you use human annotators (e.g., crowdworkers) or research with human participants? — **No**
 D1–D5: not applicable. No human annotators or participants were involved. All grading is automatic.
