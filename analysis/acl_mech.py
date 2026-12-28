@@ -102,6 +102,8 @@ def load_probe():
     rows = []
     for f in sorted(PROBE.glob("*.json")):
         r = json.loads(f.read_text())
+        if is_dev4(r["prefix"]):
+            continue
         o = outcomes(r["prefix"])
         if o is None:
             continue
@@ -119,6 +121,18 @@ DEV3_CALIB = ("mix25", "mix50", "mix75", "rtn")
 
 def is_dev3(prefix):
     return prefix.split("__")[2] in DEV3_CALIB
+
+
+# Deviation 4 (2026-12-28) 셀은 analysis/acl_dev4.py 에서만 쓴다. 이 파일의 표·그림(M 분석의 all+ 포함)에는 넣지 않아
+# 새 결과가 들어와도 기존 산출물이 바뀌지 않게 한다.
+DEV4_CALIB = ("r1trace", "wikithink", "human", "selfchat")
+DEV4_PREFIX = ("q4b__w4__wiki",)
+DEV4_BENCH = ("gsm8k", "gpqa")
+
+
+def is_dev4(prefix, bench=None):
+    calib = prefix.split("__")[2].split("_s")[0]
+    return calib in DEV4_CALIB or prefix in DEV4_PREFIX or bench in DEV4_BENCH
 
 
 def predict(rows):
@@ -202,7 +216,7 @@ def text_rows():
         if f.stem.count("__") != 4:   # 스모크 등 셀이 아닌 파일
             continue
         cell = parse(f.stem)
-        if cell.is_bf16:
+        if cell.is_bf16 or is_dev4(cell.prefix, cell.bench):
             continue
         base_cell = cell.baseline()
         cond, base = load_textstats(cell.id), load_textstats(base_cell.id)

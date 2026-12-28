@@ -1,7 +1,7 @@
 """ACL 2027 실행기 (RunPod). 레포 루트에서:
 
     python scripts/run_acl.py eval  <cell_id> [--limit N]   # 셀 평가 → results/acl/<model>/<cell>.jsonl
-    python scripts/run_acl.py calib <model> <source> [--regenerate] [--seed S]   # calibration 궤적·창 (source: openr1|numina|wiki)
+    python scripts/run_acl.py calib <model> <source> [--regenerate] [--seed S]   # calibration 궤적·창 (source: openr1|numina|wiki|mix*|r1trace|human|wikithink|selfchat)
     python scripts/run_acl.py quant <cell_id>               # 셀의 양자화 모델만 만들기
     python scripts/run_acl.py steps <tier> <model>          # launch.sh 가 돌릴 순서 출력
     python scripts/run_acl.py pilot                         # 처리량 파일럿 → docs/runpod_timing.md
@@ -74,7 +74,8 @@ def main(argv=None):
     e.add_argument("--limit", type=int)
     c = sub.add_parser("calib")
     c.add_argument("model")
-    c.add_argument("source", choices=["openr1", "numina", "wiki", "mix25", "mix50", "mix75"])
+    c.add_argument("source", choices=["openr1", "numina", "wiki", "mix25", "mix50", "mix75",
+                                      "r1trace", "human", "wikithink", "selfchat"])
     c.add_argument("--regenerate", action="store_true")
     c.add_argument("--seed", type=int, default=0)   # calibration 시드 (B4 반복: 1)
     q = sub.add_parser("quant")

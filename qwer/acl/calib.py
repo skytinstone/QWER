@@ -56,8 +56,12 @@ def ensure_windows(model, source, regenerate=False, log=print, seed=0):
         log(f"[calib] {model}/{source}: git 의 창 사용 {committed}")
         shutil.copyfile(committed, out)
         return out
+    from . import calib4
+
     if source == "wiki":
         _wiki_windows(model, out, seed)
+    elif source in calib4.SOURCES:  # Deviation 4 (2026-12-28): 형식·내용·작성자 분리
+        calib4.build(model, source, out, log, seed)
     elif source.startswith("mix"):
         _mix_windows(model, source, out, log, seed)
     else:

@@ -49,6 +49,11 @@ def render(model, problem):
     return force_think(model, _TEMPLATES[model].format(content=user_message(model, problem)))
 
 
+def render_raw(model, content):
+    """사용자 메시지를 그대로(PROMPT_SUFFIX·R1 지시문 없이) 템플릿에 넣는다. Deviation 4 selfchat 보정 궤적 전용."""
+    return force_think(model, _TEMPLATES[model].format(content=content))
+
+
 def render_official(model, problem, tokenizer):
     """토크나이저의 공식 템플릿으로 렌더링(+ r1q7 의 <think>\\n 강제)."""
     msgs = [{"role": "user", "content": user_message(model, problem)}]

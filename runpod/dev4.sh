@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Deviation 4 (2026-12-28, docs/preregistration_acl.md 9절): 등급들을 차례로 calibration → 양자화 → 평가, 끝나면 사후 측정(probe.sh).
+#   Pod A: bash runpod/dev4.sh P6,P8 q4b          # E1 보정 성질 분리 + E2 W4-wiki, 그다음 E1 draw 1
+#   Pod B: bash runpod/dev4.sh P7,P8 q4b          # GSM8K·GPQA-Diamond 2×2, 그다음 E1 draw 1 (A 와 lock 으로 나눠 돈다)
+#   ... --stay                                    # 끝나도 Pod 를 정지하지 않는다
+#   bash runpod/dev4.sh check                     # 실행 전 점검만 (HF_TOKEN, GPQA 접근, 디스크, 기존 양자화 모델, 단계 목록)
+# 화면: tmux attach -t dev4, 로그 $ACL_WORK/logs/acl_dev4.log. 끊기면 같은 명령을 다시: 끝난 부분은 건너뛴다.
+# study2.sh 처럼 시작할 때 lock 을 지우지 않는다(두 Pod 가 같은 볼륨에서 함께 돈다).
+set -euo pipefail
+TIERS="${1:?등급 (예: P6,P8) 또는 check}"
+MODEL="${2:-q4b}"
+STAY="${3:-}"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+SESSION=dev4
+
+preflight() {
+  cd "$REPO"
+  source runpod/env.sh
+  echo "[check] commit $(git rev-parse --short HEAD) · GPU $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1)"
+  [ -n "${HF_TOKEN:-}" ] && echo "[check] HF_TOKEN 있음" || echo "[check] 경고: HF_TOKEN 없음 → GPQA(접근 승인 데이터셋) 셀이 실패한다"
+  python - <<'PY' || echo "[check] 경고: GPQA 접근 확인 실패 (huggingface.co/datasets/Idavidrein/gpqa 에서 접근 승인 후 HF_TOKEN 확인)"
+from huggingface_hub import auth_check
+auth_check("Idavidrein/gpqa", repo_type="dataset")
+print("[check] GPQA 접근 OK")
+PY
+  df -h "$ACL_WORK" | tail -1 | awk '{print "[check] 볼륨 여유 " $4 " / " $2 " (양자화 모델 하나 약 8 GB, 새로 9개)"}'
+  for p in q4b__w3__self q4b__w3__wiki q4b__w4__self; do
+    if [ -f "$ACL_WORK/models/$p/QUANT_DONE" ]; then
+      echo "[check] 기존 양자화 모델 $p: 있음 ($(date -r "$ACL_WORK/models/$p/QUANT_DONE" '+%F %T'))"
+    else
+      echo "[check] 기존 양자화 모델 $p: 없음 → 같은 창(git)으로 다시 만든다(결정 기록에 남길 것)"
+    fi
+  done
+  du -sh "$ACL_WORK"/models/* 2>/dev/null | sort -h | tail -25 || true
+  for t in P6 P7 P8; do echo "[check] $t: $(python scripts/run_acl.py steps "$t" "$MODEL" | wc -l) 단계"; done
+}
+
+if [ "$TIERS" = "check" ]; then preflight; exit 0; fi
+
+if [ "${ACL_INSIDE_TMUX:-0}" != "1" ]; then
+  if tmux has-session -t "$SESSION" 2>/dev/null; then echo "이미 실행 중: tmux attach -t $SESSION"; exit 1; fi
+  tmux new-session -d -s "$SESSION" "ACL_INSIDE_TMUX=1 bash '$REPO/runpod/dev4.sh' '$TIERS' '$MODEL' '$STAY'; echo '[dev4] 끝. 엔터로 닫기'; read"
+  echo "시작: tmux attach -t $SESSION  (로그 ${ACL_WORK:-/workspace}/logs/acl_dev4.log)"
+  exit 0
+fi
+
+cd "$REPO"
+source runpod/env.sh
+exec > >(tee -a "$ACL_WORK/logs/acl_dev4.log") 2>&1
+git pull -q --rebase --autostash origin "$ACL_BRANCH" || true
+echo "[launch] $(date '+%F %T') tiers=$TIERS model=$MODEL commit=$(git rev-parse --short HEAD) gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"
+OWNER_NAME="SHiBA's MASTER"
+if [ "$(git config user.email || true)" = "runpod@users.noreply.github.com" ]; then
+  git config user.name "${GIT_USER_NAME:-$OWNER_NAME}"
+  git config user.email "${GIT_USER_EMAIL:-110448207+skytinstone@users.noreply.github.com}"
+fi
+preflight
+python scripts/run_acl.py vllm-info || true
+
+IFS=',' read -r -a TLIST <<< "$TIERS"
+for TIER in "${TLIST[@]}"; do
+  STEPS_TXT="$(python scripts/run_acl.py steps "$TIER" "$MODEL")" || { echo "[launch] 중단: steps $TIER $MODEL 실패"; exit 1; }
+  mapfile -t STEPS <<< "$STEPS_TXT"
+  echo "[launch] $TIER: ${#STEPS[@]} 단계"
+  for STEP in "${STEPS[@]}"; do
+    ok=0
+    for attempt in 1 2 3; do
+      echo "[launch] $(date '+%F %T') ▶ $STEP (시도 $attempt)"
+      # shellcheck disable=SC2086
+      if python scripts/run_acl.py $STEP; then ok=1; break; fi
+      echo "[launch] 실패: $STEP → 30초 후 재시도 (다른 Pod 가 lock 을 잡고 있으면 그 Pod 가 끝낼 때까지 실패)"
+      sleep 30
+    done
+    if [ "$ok" != "1" ]; then
+      echo "[launch] 건너뜀: $STEP 가 3번 실패 (다음 단계로 계속)"
+      continue
+    fi
+    case "$STEP" in calib*|eval*) bash runpod/sync.sh "${STEP}" || true ;; esac
+  done
+  bash runpod/sync.sh "tier $TIER (${MODEL})" || true
+  echo "[launch] $(date '+%F %T') 완료: $TIER $MODEL"
+done
+
+if [ "$STAY" = "--stay" ]; then
+  ACL_INSIDE_TMUX=1 bash runpod/probe.sh
+else
+  ACL_INSIDE_TMUX=1 bash runpod/probe.sh --stop
+fi

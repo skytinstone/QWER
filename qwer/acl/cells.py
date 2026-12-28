@@ -90,6 +90,8 @@ def parse(cell_id, ax=None):
         raise ValueError(f"디코딩 {c.decoding} 에 {c.model} 설정 없음: {cell_id}")
     if c.bench not in ax["benchmarks"]:
         raise ValueError(f"벤치마크 없음: {c.bench}")
+    if c.bench not in ax["decoding"][c.decoding].get("samples", {}):
+        raise ValueError(f"디코딩 {c.decoding} 에 {c.bench} 샘플 수 없음: {cell_id}")
     return c
 
 
@@ -133,7 +135,7 @@ def sample_seed(cell_id, problem_id, sample_idx):
 MODEL_NAME = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
 DEC_NAME = {"samp": "samp.", "greedy": "greedy", "samp2": "samp.\\ rep.", "greedy2": "greedy rep.",
             "t03": "$T{=}0.3$", "t10": "$T{=}1.0$"}
-BENCH_NAME = {"math500": "MATH", "aime": "AIME"}
+BENCH_NAME = {"math500": "MATH", "aime": "AIME", "gsm8k": "GSM8K", "gpqa": "GPQA-D"}
 
 
 def config_label(prec, calib=None):
@@ -146,7 +148,8 @@ def config_label(prec, calib=None):
     if "_s" in calib:
         calib, s = calib.rsplit("_s", 1)
         seed = f", draw {s}"
-    name = {"cl": r"\textsc{cl}", "rtn": "RTN"}.get(calib, calib)
+    name = {"cl": r"\textsc{cl}", "rtn": "RTN", "r1trace": "R1-trace", "wikithink": "wiki-in-think",
+            "human": "ref.-solution", "selfchat": "self-chat"}.get(calib, calib)
     if calib.startswith("mix"):
         name = f"{calib[3:]}\\% wiki"
     return f"{prec.upper()}-{name}{seed}" if not calib.startswith("mix") else f"{prec.upper()}, {name}{seed}"

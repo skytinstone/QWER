@@ -225,3 +225,87 @@ greedy batch-invariant 기본 끔, max_num_seqs 고정, 두 Pod A100 80GB 통일
 
 ### 8.3 기술 (검정 밖)
 RTN 셀의 L·정확도, 새 설정들의 teacher-forced KL 과 WikiText PPL(사후 분석 (M)과 같은 절차), 새 셀의 분해(그림 H 형식).
+
+## 9. Deviation 4 (2026-12-28): 보정 성질 분리와 벤치마크 확장, 출력 생성 전 고정
+
+맹검 해제(2026-12-19) 뒤에 정했지만, 아래 셀은 이 커밋 시점에 하나도 생성되지 않았다(보정 창·양자화 모델도 없음). 따라서 이 절의
+검정은 새 데이터에 대한 확증 검정이다. 1차(7절)·2차(8절) 확증 판정은 바꾸지 않는다. 동기: 내부 검토(2026-12-27)의 공통 지적
+두 가지. (a) 보정 데이터는 형식(chat 템플릿·`<think>`)·내용(수학)·작성자(자기 모델)의 묶음이라 무엇이 길이를 바꾸는지 모른다.
+(b) 확증 결과가 MATH-500 하나에만 있다. 모델은 모두 Qwen3-4B-Thinking-2507, 그 밖의 설정(GPTQ W3/W4 g128, damp 0.01,
+128×2048 창, vLLM 0.33, 32k 예산, 권장 샘플링)은 1차와 같다.
+
+### 9.1 셀 (`configs/acl/plan.yaml` P6·P7·P8, 실행 `runpod/dev4.sh`)
+- **P6 (E1 draw 0 + E2):** `q4b__w3__{r1trace, wikithink, human, selfchat}__samp__math500`, `q4b__w4__wiki__samp__math500`.
+- **P7 (벤치마크 확장):** GSM8K(openai/gsm8k main test 1,319문제)와 GPQA-Diamond(198문제, 보기 4개를 문제 ID 로 섞은 객관식,
+  `qwer/grading._gpqa`) 각각 BF16·W3-self·W3-wiki × samp·greedy 2×2. 문제당 샘플: GSM8K samp 1, GPQA samp 4(AIME 와 같은 이유),
+  greedy 는 둘 다 1. 양자화 모델은 MATH-500 셀과 같은 것(`q4b__w3__self`, `q4b__w3__wiki`)을 쓴다.
+  GPQA 문제 원문과 생성 텍스트는 git 에 올리지 않는다(데이터셋 요청). 결과 jsonl 에는 보기 글자만 남는다.
+- **P8 (E1 draw 1):** `q4b__w3__{r1trace, wikithink, human, selfchat}_s1__samp__math500`.
+- 기준 셀은 이미 있는 것을 쓴다: BF16 samp, W3-self·W3-wiki draw 0–4(MATH-500 samp), W4-self.
+
+### 9.2 E1 보정 소스 (`qwer/acl/calib4.py`, `configs/acl/axes.yaml` calib_sources)
+| 소스 | 형식 | 내용 | 작성자 | 정의 |
+|---|---|---|---|---|
+| wiki (기존) | 평문 | 일반 | 사람 | WikiText-2 train |
+| **human** | 평문 | 수학 | 사람(참고 해설) | OpenR1-Math-220k(openr1 부분집합과 같은 revision)의 `solution`(NuminaMath-1.5 참고 해설). "문제\n\n해설" |
+| **wikithink** | 템플릿 + `<think>` | 일반 | 사람 | self 와 같은 문제·같은 q4b 프롬프트, 응답 자리에 WikiText 토큰. 문제별 길이 = v1 self 궤적 길이, 잘리지 않은 궤적은 90% 지점에 `\n</think>\n\n` |
+| **r1trace** | 템플릿 + `<think>` | 수학 추론 | DeepSeek-R1 | 같은 데이터셋의 `generations[0]`, self 와 같은 문제 순서·같은 q4b 프롬프트(맨 앞 `<think>` 제거) |
+| self (기존) | 템플릿 + `<think>` | 수학 추론 | 자기 모델 | v1 창 |
+| **selfchat** | 템플릿 + `<think>` | 일반 대화 | 자기 모델 | UltraChat 첫 턴 프롬프트 1,024개(`configs/subsets/ultrachat_1024.json`, 수학·코드 표지 제외 규칙은 `tools/make_ultrachat_subset.py`)에 대한 q4b 궤적. 생성 설정은 openr1 궤적과 같음, 프롬프트 접미사 없음 |
+- 창: 항목(토큰 + eos)을 정해진 순서로 이어 붙이되 **항목 ≥ 256 이고 스트림 ≥ 1,000,000 토큰**이 될 때까지(openr1 부분집합
+  256문제가 먼저, 모자라면 같은 seed-0 순열의 다음 문제). 그 스트림에서 기존과 같은 128 × 2,048 무작위 창(시드 0 + draw).
+  참고: v1 self 스트림 약 2.56M, WikiText 약 2.4M 토큰. 128 창 = 262k 토큰이라 1M 이상이면 창 겹침이 작다. 쓴 항목 목록과
+  스트림 길이는 `results/acl/calib/q4b_<source>.json` 에 남는다.
+- draw 1: 창 시드 1. selfchat 은 궤적 샘플링 시드도 crc32(id) + 1(self 반복과 같은 규칙), wikithink 는 WikiText 시작 위치를
+  1,000,003 토큰 옮긴다. r1trace·human 은 같은 텍스트에서 창만 바뀐다.
+
+### 9.3 검정 (`analysis/acl_dev4.py`, 합성 데이터 시험 `tests/acl/test_dev4.py`)
+L 은 2절 정의(같은 디코딩 BF16 대비, P* 위 정답 샘플 평균 토큰 비의 로그). 대비마다 그 대비에 들어가는 셀 전부(BF16 포함)의
+공통 P*, 문제 단위 대응 부트스트랩(B = 10,000, 시드 0, `stats.boot_p` 양측 p).
+
+**(B) 벤치마크 확장, 검정 네 개에 Holm(α = 0.05).**
+- C_b = L(W3-wiki) − L(W3-self) (samp; BF16 samp·self samp·wiki samp 공통 P*), b ∈ {GSM8K, GPQA}. **주장 = 기각 + 추정 > 0.**
+- D_b = L(W3-self greedy, BF16 greedy 대비) − L(W3-self samp, BF16 samp 대비) (네 셀 공통 P*). **주장 = 기각**(부호를 함께 보고).
+- 상호작용 I 와 CTIR 은 기술.
+
+**(E) 보정 성질, 검정 다섯 개에 Holm(α = 0.05).** 여러 draw 가 있는 설정은 L 의 draw 평균(같은 공통 P* 위).
+- E_F 형식 = L(wikithink) − L(wiki); E_K 내용 = L(human) − L(wiki); E_A 작성자 = L(r1trace) − L(self);
+  E_S 비수학 self 생성 = L(selfchat) − L(self); E_W4 = L(W4-wiki) − L(W4-self).
+- self·wiki 는 draw 0–4(다섯 개), arm 은 draw 0, W4 는 각 하나.
+- **draw 규칙:** 2026-12-31 12:00 KST 까지 P8 네 셀이 모두 끝나면 arm = draw 0·1 평균, 하나라도 못 끝나면 네 arm 모두 draw 0 만.
+  최종 분석은 P6–P8 이 모두 끝난 때와 이 시각 중 이른 때에 한 번 돌린다(`--draws auto`).
+- **주장 = Holm 기각 + |추정| > δ.** 부트스트랩은 문제 표본만 반영하고 보정 draw 간 변동은 반영하지 않으므로,
+  δ = 1.96 · σ · √(1/n_a + 1/n_r) 를 둔다(n = 두 항의 draw 수). σ = 0.0778 은 출력 전에 고정한 값으로, 기존 MATH-500 samp
+  draw 0–4 의 L(각 셀 자기 P*): self −0.086, +0.117, −0.033, +0.064, +0.108 (SD 0.0897), wiki +0.536, +0.623, +0.514,
+  +0.510, +0.447 (SD 0.0636) 의 합동 SD. 따라서 δ = 0.167 (arm 1 draw 대 기준 5 draw), 0.128 (2 대 5), 0.216 (W4, 1 대 1).
+- 기각되지 않았거나 δ 를 넘지 못한 대비는 효과 없음의 증거가 아니다(동등성 주장은 하지 않는다).
+
+### 9.4 기술 (검정 밖)
+- 위치 π_a = (L_a − L_self)/(L_wiki − L_self) (E1 셀 전부의 공통 P*, draw 평균, 부트스트랩 구간). 이름은 π < 1/3 "self 쪽",
+  > 2/3 "wiki 쪽", 그 사이 "중간"(기술용 이름이며 주장이 아니다).
+- 다른 작성자 네 설정의 형식 × 내용 2×2: 형식 주효과 ½[(wikithink − wiki) + (r1trace − human)], 내용 주효과
+  ½[(human − wiki) + (r1trace − wikithink)], 상호작용 (r1trace − human) − (wikithink − wiki).
+- 셀별 정확도·Δacc·CTIR·잘림, 보정 스트림 정보, 새 설정의 teacher-forced KL·WikiText PPL(사후 분석 (M)과 같은 절차, probe.sh).
+  M1(KL 이 L 을 예측)의 표본 밖 점검으로 새 설정의 KL–L 순위를 기술한다(n 이 작아 검정하지 않음).
+
+### 9.5 해석 (결과 전에 정한 대응)
+| 결과 | 원고에 쓸 해석 |
+|---|---|
+| E_A 주장 없음, r1trace 가 self 쪽 | 자기 생성은 필요 없다. 강한 추론 모델의 궤적이면 된다 |
+| E_A 주장, 추정 > 0 | 자기 생성이 중요하다(자기 궤적 보정의 길이 차원) |
+| E_F 주장, 추정 < 0 | 템플릿·`<think>` 형식만으로 증가가 준다. wikithink 가 self 쪽이면 형식으로 충분하다 |
+| E_F 주장 없음 | 형식만으로는 부족하다 |
+| E_K 주장, 추정 < 0 | 추론 형식 없는 수학 텍스트로도 증가가 준다 |
+| E_K 주장 없음 | 도메인 텍스트만으로는 부족하다 |
+| E_S 주장, 추정 > 0 | 자기 생성이어도 수학 내용이 필요하다 |
+| E_S 주장 없음, selfchat 이 self 쪽 | 자기 생성이면 도메인과 무관하다 |
+| E_W4 주장, 추정 > 0 | 배포 비트폭(4비트)에서도 보정 데이터가 길이를 바꾼다 |
+| E_W4 주장 없음 | 효과를 3비트 범위로 한정해 쓴다 |
+| C_b 주장 (b 별) | 보정 효과가 그 벤치마크에서 재현된다. 주장 없는 벤치마크는 그대로 적는다 |
+| D_b 주장 (b 별) | 디코딩 효과를 부호와 함께 그 벤치마크 범위로 적는다(MATH-500 결론의 범위를 벤치마크별로 한정) |
+
+### 9.6 운영
+- 셀이 덜 끝나면 그 셀을 쓰는 검정은 보고하지 않고 이유를 적는다(부분 결과로 대체하지 않는다).
+- 시간이 모자라면 빼는 순서: P8 전체 → GPQA greedy → GSM8K greedy → GPQA samp → selfchat. 빠진 셀의 검정은 "계산 안 됨".
+- 기존 분석(`analysis/acl_mech.py` 등)의 표·그림에는 이 절의 셀을 넣지 않는다(`is_dev4`). 이 절의 결과는 `acl_dev4.py` 산출물에만.
+- 기존 양자화 모델(`q4b__w3__self`, `q4b__w3__wiki`, `q4b__w4__self`)이 볼륨에 없으면 git 의 같은 창으로 다시 만들고 결정 기록에 적는다.

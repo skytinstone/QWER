@@ -117,3 +117,16 @@ tmux attach -t autostop_acl_q4h-q4b           # 감시 화면, 끄기: tmux kill
 ```
 - 유예 시간 안에 launch 를 다시 시작하면 정지를 취소한다. `tmux kill-server` 는 감시도 끄므로 launch 를 다시 시작한 뒤 autostop 도 다시 켠다.
 - 정지는 `runpodctl stop pod $RUNPOD_POD_ID`(RunPod Pod 기본 제공). 멈춘 채 응답이 없는(중단 줄을 남기지 않는) 경우는 잡지 못한다.
+
+## Deviation 4 (2026-12-28): 보정 성질 분리 + GSM8K·GPQA
+
+정의는 [`docs/preregistration_acl.md`](../docs/preregistration_acl.md) 9절. 두 Pod 모두 q4b, 같은 볼륨.
+
+```bash
+bash runpod/dev4.sh check            # 먼저 점검: HF_TOKEN·GPQA 접근, 볼륨 여유(새 양자화 모델 9개 ≈ 72 GB), 기존 양자화 모델
+bash runpod/dev4.sh P6,P8 q4b        # Pod A: E1 네 arm + W4-wiki → E1 draw 1 → probe → 정지
+bash runpod/dev4.sh P7,P8 q4b        # Pod B: GSM8K·GPQA 2×2 → E1 draw 1 → probe → 정지
+tmux attach -t dev4                  # 진행 보기 (로그 /workspace/logs/acl_dev4.log)
+python -m analysis.acl_dev4          # 분석 (Mac 에서도 됨) → results/reports/acl_dev4.md
+```
+GPQA 는 접근 승인 데이터셋이라 Pod 의 `HF_TOKEN` 계정이 승인돼 있어야 한다. 문제 원문·생성 텍스트는 `/workspace` 밖으로 내보내지 않는다.

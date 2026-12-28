@@ -49,6 +49,17 @@ quant:
   w3/mix25: {method: gptq, bits: 3, source: mix25, models: [q4b]}
   w3/mix50: {method: gptq, bits: 3, source: mix50, models: [q4b]}
   w3/mix75: {method: gptq, bits: 3, source: mix75, models: [q4b]}
+  # Deviation 4 (2026-12-28, 출력 생성 전 고정; docs/preregistration_acl.md 9절): 보정 데이터의 형식·내용·작성자 분리(E1)와
+  # 4비트 WikiText 보정(E2). 소스 정의 qwer/acl/calib4.py. _s1 = draw 1 (창 시드 1; selfchat 은 궤적 시드도 +1).
+  w3/r1trace: {method: gptq, bits: 3, source: r1trace, models: [q4b]}
+  w3/wikithink: {method: gptq, bits: 3, source: wikithink, models: [q4b]}
+  w3/human: {method: gptq, bits: 3, source: human, models: [q4b]}
+  w3/selfchat: {method: gptq, bits: 3, source: selfchat, models: [q4b]}
+  w3/r1trace_s1: {method: gptq, bits: 3, source: r1trace, seed: 1, models: [q4b]}
+  w3/wikithink_s1: {method: gptq, bits: 3, source: wikithink, seed: 1, models: [q4b]}
+  w3/human_s1: {method: gptq, bits: 3, source: human, seed: 1, models: [q4b]}
+  w3/selfchat_s1: {method: gptq, bits: 3, source: selfchat, seed: 1, models: [q4b]}
+  w4/wiki: {method: gptq, bits: 4, source: wiki, models: [q4b]}
 
 group: {3: 128, 4: 128}
 ptq: {damp: 0.01, mb: 4}
@@ -62,6 +73,12 @@ calib_sources:
   openr1: {subset: configs/subsets/openr1_math_256.json, max_tokens: 16384, temperature: 0.6, top_p: 0.95, top_k: -1}
   numina: {subset: configs/subsets/numinamath15_256.json, max_tokens: 16384, temperature: 0.6, top_p: 0.95, top_k: -1}
   wiki: {dataset: [Salesforce/wikitext, wikitext-2-raw-v1, train]}
+  # Deviation 4: 항목을 정해진 순서로 이어 붙이되 항목 ≥ min_items 이고 스트림 ≥ min_tokens 가 될 때까지 (qwer/acl/calib4.py)
+  r1trace: {subset: configs/subsets/openr1_math_256.json, min_items: 256, min_tokens: 1000000}     # 데이터셋의 R1 궤적 generations[0]
+  human: {subset: configs/subsets/openr1_math_256.json, min_items: 256, min_tokens: 1000000}       # 참고 해설(solution) 평문
+  wikithink: {lengths: results/qwen3-4b_cl/fp_traces/fp.jsonl, think_frac: 0.9, min_items: 256, min_tokens: 1000000}
+  selfchat: {subset: configs/subsets/ultrachat_1024.json, max_tokens: 16384, temperature: 0.6, top_p: 0.95, top_k: -1,
+             min_items: 256, min_tokens: 1000000}
 calib_windows: {n_windows: 128, seq_len: 2048, seed: 0}
 
 # 모델별 권장 샘플링: q4b·q4h 는 T 0.6, top-p 0.95, top-k 20 (generation_config 확인).
@@ -73,7 +90,7 @@ decoding:
     r1q7: {temperature: 0.6, top_p: 0.95, top_k: -1}
     r1q1: {temperature: 0.6, top_p: 0.95, top_k: -1}
     q3r1: {temperature: 0.6, top_p: 0.95, top_k: -1}
-    samples: {aime: 4, math500: 1}
+    samples: {aime: 4, math500: 1, gsm8k: 1, gpqa: 4}   # gsm8k·gpqa: Deviation 4 (문제가 적은 gpqa 는 AIME 처럼 4샘플)
     engine: {max_num_seqs: 256}   # A100 에서의 vLLM 0.33 기본값을 고정 (H100 기본값은 1024)
   greedy: &DEC_GREEDY
     q4b: {temperature: 0.0, top_p: 1.0, top_k: -1}
@@ -81,7 +98,7 @@ decoding:
     r1q7: {temperature: 0.0, top_p: 1.0, top_k: -1}
     r1q1: {temperature: 0.0, top_p: 1.0, top_k: -1}
     q3r1: {temperature: 0.0, top_p: 1.0, top_k: -1}
-    samples: {aime: 1, math500: 1}
+    samples: {aime: 1, math500: 1, gsm8k: 1, gpqa: 1}
     engine: {max_num_seqs: 256}
   samp8:
     <<: *DEC_SAMP
@@ -110,3 +127,6 @@ max_model_len: 34816   # 32768 + 2048 (v1 과 같음)
 benchmarks:
   aime: [aime24, aime25]   # 30 + 30 문제, 문제 ID 는 aime24-<id>, aime25-<i>
   math500: [math500]
+  # Deviation 4 (2026-12-28): Lian et al. 과 겹치는 벤치마크. gpqa 는 접근 승인 데이터셋(HF_TOKEN), 문제 원문은 git 밖에만 둔다
+  gsm8k: [gsm8k]           # openai/gsm8k main test 1,319문제, 문제 ID gsm8k-<행 번호>
+  gpqa: [gpqa_diamond]     # 198문제, 보기 순서는 문제 ID 로 고정(qwer/grading._gpqa), 문제 ID gpqa_diamond-<Record ID>

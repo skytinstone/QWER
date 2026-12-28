@@ -26,7 +26,9 @@ def test_parse_roundtrip():
     "r1q7__w3__cl__samp__aime",            # cl 은 q4b 전용
     "r1q7__w3__rtn__samp__aime",           # rtn 은 q4b 전용
     "q4b__w3__self__beam__aime",           # 디코딩 없음
-    "q4b__w3__self__samp__gsm8k",          # 벤치마크 없음
+    "q4b__w3__self__samp__mbpp",           # 벤치마크 없음
+    "q4b__w3__self__t03__gsm8k",           # 온도 스윕에는 gsm8k 샘플 수가 없음 (Deviation 4 벤치마크는 samp·greedy 만)
+    "r1q7__w3__r1trace__samp__math500",    # Deviation 4 보정 소스는 q4b 전용
     "q4h__bf16__none__t03__math500",       # 온도 스윕은 q4b 전용
     "q4b__w3__numina__samp__math500",      # numina 는 r1q7·r1q1 전용
 ])

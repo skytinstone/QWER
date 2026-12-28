@@ -113,3 +113,29 @@ conditional:
     - q4b__w3__mix25__samp__math500
     - q4b__w3__mix75__samp__math500
     - q4b__w3__rtn__samp__math500
+  # Deviation 4 (2026-12-28, 출력 생성 전 고정): docs/preregistration_acl.md 9절, 분석 analysis/acl_dev4.py.
+  # Pod A: bash runpod/dev4.sh P6,P8 q4b     Pod B: bash runpod/dev4.sh P7,P8 q4b   (lock 이 겹침을 막는다)
+  P6:   # E1 보정 성질 분리 draw 0 (작성자 → 형식 → 내용 → self 생성 비수학 순) + E2 W4-wiki. 모두 MATH-500 samp
+    - q4b__w3__r1trace__samp__math500
+    - q4b__w3__wikithink__samp__math500
+    - q4b__w3__human__samp__math500
+    - q4b__w3__selfchat__samp__math500
+    - q4b__w4__wiki__samp__math500
+  P7:   # 벤치마크 확장 2×2. 샘플링 셀을 먼저(보정 대비 C 를 두 벤치마크에서 먼저 확보), greedy 는 뒤
+    - q4b__bf16__none__samp__gsm8k
+    - q4b__w3__self__samp__gsm8k
+    - q4b__w3__wiki__samp__gsm8k
+    - q4b__bf16__none__samp__gpqa
+    - q4b__w3__self__samp__gpqa
+    - q4b__w3__wiki__samp__gpqa
+    - q4b__bf16__none__greedy__gsm8k
+    - q4b__w3__self__greedy__gsm8k
+    - q4b__w3__wiki__greedy__gsm8k
+    - q4b__bf16__none__greedy__gpqa
+    - q4b__w3__self__greedy__gpqa
+    - q4b__w3__wiki__greedy__gpqa
+  P8:   # E1 draw 1. 2026-12-31 12:00 KST 까지 네 셀이 모두 끝나면 arm 추정 = draw 0·1 평균, 아니면 draw 0 만(9절)
+    - q4b__w3__r1trace_s1__samp__math500
+    - q4b__w3__wikithink_s1__samp__math500
+    - q4b__w3__human_s1__samp__math500
+    - q4b__w3__selfchat_s1__samp__math500
