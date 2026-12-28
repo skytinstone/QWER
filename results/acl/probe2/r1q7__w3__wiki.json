@@ -1,0 +1,71 @@
+{
+ "prefix": "r1q7__w3__wiki",
+ "model": "r1q7",
+ "hf_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+ "model_path": "/workspace/qwer/models/r1q7__w3__wiki",
+ "version": 2,
+ "trace_source": "r1q7__bf16__none__samp__math500",
+ "n_traces": 64,
+ "max_len": 16384,
+ "ent_edges": [
+  0.1,
+  1.0
+ ],
+ "reflect_tokens": [
+  " wait",
+  "wait",
+  " Wait",
+  "Wait",
+  " Alternatively",
+  "\twait",
+  " WAIT",
+  " alternatively",
+  "WAIT",
+  "Hmm",
+  " hmm",
+  " Hmm",
+  "Alternatively"
+ ],
+ "agg": {
+  "kl": 0.06714701852221795,
+  "kl_share_high": 0.49889295572318787,
+  "kl_share_mid": 0.44229464598099616,
+  "frac_pos_high": 0.1532065437829555,
+  "frac_pos_mid": 0.2506684994066129,
+  "kl_mean_by_bin": [
+   0.006624579549285712,
+   0.11847825656700883,
+   0.21865367961049062
+  ],
+  "refl_b": 0.10497060630111411,
+  "refl_q": 0.1091436584113059,
+  "d_log_refl": 0.038984610571482586,
+  "d_log_refl_hi": 0.05541309839021812,
+  "n_tokens": 266268,
+  "n_bnd": 16702,
+  "n_bnd_hi": 6359
+ },
+ "sums": {
+  "n": 266268,
+  "n_bnd": 16702,
+  "refl_b_bnd": 1753.2190664412078,
+  "refl_q_bnd": 1822.9173827856312,
+  "n_bnd_hi": 6359,
+  "refl_b_bnd_hi": 943.0408615715983,
+  "refl_q_bnd_hi": 996.7726516887342,
+  "n_bin": [
+   158729,
+   66745,
+   40794
+  ],
+  "kl_bin": [
+   1051.5128872785717,
+   7907.831234565005,
+   8919.758206030354
+  ]
+ },
+ "git_commit": "a1f1e4e",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "minutes": 1.6,
+ "requantized": false
+}
