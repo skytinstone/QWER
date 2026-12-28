@@ -4,7 +4,7 @@
 #   bash gcp/job.sh resume                  # 부팅 때 gcp/startup.sh 가 호출: 기록된 작업이 끝나지 않았으면 이어서(끝난 단계는 건너뜀)
 #   bash gcp/job.sh status                  # 기록·세션·로그 끝부분·GPU
 #   bash gcp/job.sh cancel                  # 기록 삭제 (돌고 있는 세션은 tmux kill-session -t dev4 로 따로 끈다)
-# 끝나면: results/acl/gcp/<VM>__<등급>.json (상태 done|failed) 을 push 하고 VM 을 끈다(GPU 과금 중지, 디스크는 남음).
+# 끝나면: results/acl/gcp/<VM>__<등급>.json (상태 done|partial|failed; partial = 건너뛴 단계 있음) 을 push 하고 VM 을 끈다(GPU 과금 중지, 디스크는 남음).
 #   Mac 의 gcp/watch.sh 는 이 파일이 원격에 생길 때까지 정지된 VM 을 다시 켠다(Spot 회수 대비).
 # 환경변수: QWER_KEEP_VM=1 이면 끝나도 VM 을 끄지 않는다.
 set -euo pipefail
@@ -83,11 +83,16 @@ case "$cmd" in
     mkdir -p "$(dirname "$LOG")"
     echo "[gcp] $(date '+%F %T') 작업 $TIERS $MODEL (처음 시작 $STARTED)" | tee -a "$LOG"
     rc=0
+    # dev4.sh: 0 = 모든 단계 완료, 1 = 건너뛴 단계 있음(기록 $ACL_RUNREC, 상태 partial), 그 밖 = 실패
+    export ACL_RUNREC="$REPO/results/acl/runs/$(hostname -s)__${TIERS//,/-}__${MODEL//,/-}.json"
     ACL_INSIDE_TMUX=1 ACL_NO_PROBE=1 bash runpod/dev4.sh "$TIERS" "$MODEL" --stay || rc=$?
-    status=done; [ "$rc" = "0" ] || status=failed
+    if [ "$rc" = "0" ]; then status=done
+    elif [ "$rc" = "1" ] && grep -q '"status": "partial"' "$ACL_RUNREC" 2>/dev/null; then status=partial
+    else status=failed; fi
+    nskip="$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["skipped"]))' "$ACL_RUNREC" 2>/dev/null || echo null)"
     M="$(marker "$TIERS")"; mkdir -p "$(dirname "$M")"
-    printf '{"vm": "%s", "tiers": "%s", "models": "%s", "status": "%s", "exit_code": %s, "started": "%s", "finished": "%s", "commit": "%s"}\n' \
-      "$(hostname -s)" "$TIERS" "$MODEL" "$status" "$rc" "$STARTED" "$(date '+%FT%T%z')" "$(git rev-parse --short HEAD)" > "$M"
+    printf '{"vm": "%s", "tiers": "%s", "models": "%s", "status": "%s", "exit_code": %s, "skipped_steps": %s, "started": "%s", "finished": "%s", "commit": "%s"}\n' \
+      "$(hostname -s)" "$TIERS" "$MODEL" "$status" "$rc" "$nskip" "$STARTED" "$(date '+%FT%T%z')" "$(git rev-parse --short HEAD)" > "$M"
     bash runpod/sync.sh "gcp $(hostname -s) $TIERS $status" || true
     echo "[gcp] $(date '+%F %T') 작업 끝: $status (exit $rc). 표시 파일 $M" | tee -a "$LOG"
     if [ "${QWER_KEEP_VM:-0}" != "1" ]; then

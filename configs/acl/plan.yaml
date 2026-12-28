@@ -153,3 +153,11 @@ conditional:
   P11:  # R1-7B draw 1 (2차 확증 T1 을 draw 두 개로). self 는 궤적 시드 crc32(id)+1 로 새 궤적
     - r1q7__w3__self_s1__samp__math500
     - r1q7__w3__wiki_s1__samp__math500
+  # Deviation 6 (2026-12-28, 출력 생성 전 고정): docs/preregistration_acl.md 11절. 양자화 모델은 P10 과 공유하므로
+  # P12 가 끝날 때까지 prune 이 self_s1·self_s2 를 지우지 않는다. 실행 순서(2026-12-28 결정): Pod B P7 → P10 → P8 → P12,
+  # Pod A P6 → P9 → P11. 시간이 모자라면 P12 를 가장 먼저 뺀다.
+  P12:  # AIME 디코딩 효과의 draw 반복(검정 A_D = 새 draw 1·2 만). greedy 먼저(짧다), draw 1 먼저
+    - q4b__w3__self_s1__greedy__aime
+    - q4b__w3__self_s1__samp__aime
+    - q4b__w3__self_s2__greedy__aime
+    - q4b__w3__self_s2__samp__aime
