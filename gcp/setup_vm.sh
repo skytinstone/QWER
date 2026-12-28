@@ -24,10 +24,13 @@ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader ||
 
 export PATH="$HOME/.local/bin:$PATH"
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
-[ -x "$HOME/venv/bin/python" ] || uv venv -q -p 3.11 "$HOME/venv"
+# Python 3.11 은 uv 로 받고, 패키지는 RunPod 과 같은 pip 로 설치한다
+# (uv pip 은 nvidia-nvvm 13.5.79 휠의 WHEEL 메타데이터를 거부한다: "Invalid Wheel-Version". pip 는 받아들인다)
+[ -x "$HOME/venv/bin/pip" ] || { rm -rf "$HOME/venv"; uv venv -q --seed -p 3.11 "$HOME/venv"; }
 # shellcheck disable=SC1091
 source "$HOME/venv/bin/activate"
-uv pip install -q -r "$REPO/requirements-acl.txt"
+python -m pip install -q --upgrade pip
+python -m pip install -q -r "$REPO/requirements-acl.txt"
 
 if [ ! -s "$SECRETS" ] && [ -t 0 ]; then
   read -r -s -p "GH_TOKEN (skytinstone/QWER contents 쓰기 권한): " GH; echo
