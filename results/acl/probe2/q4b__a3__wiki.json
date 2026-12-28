@@ -1,0 +1,71 @@
+{
+ "prefix": "q4b__a3__wiki",
+ "model": "q4b",
+ "hf_id": "Qwen/Qwen3-4B-Thinking-2507",
+ "model_path": "/workspace/qwer/models/q4b__a3__wiki",
+ "version": 2,
+ "trace_source": "q4b__bf16__none__samp__math500",
+ "n_traces": 64,
+ "max_len": 16384,
+ "ent_edges": [
+  0.1,
+  1.0
+ ],
+ "reflect_tokens": [
+  " wait",
+  "wait",
+  " Wait",
+  "Wait",
+  " Alternatively",
+  "\twait",
+  " WAIT",
+  " alternatively",
+  "WAIT",
+  "Hmm",
+  " hmm",
+  " Hmm",
+  "Alternatively"
+ ],
+ "agg": {
+  "kl": 0.23908261514052773,
+  "kl_share_high": 0.29416299945015,
+  "kl_share_mid": 0.5834049206921278,
+  "frac_pos_high": 0.07081350076336684,
+  "frac_pos_mid": 0.2700496056378207,
+  "kl_mean_by_bin": [
+   0.044408653367375255,
+   0.5165050094981197,
+   0.9931617336803964
+  ],
+  "refl_b": 0.09476848149241529,
+  "refl_q": 0.11624335775579218,
+  "d_log_refl": 0.20424902497982858,
+  "d_log_refl_hi": 0.41789246236702127,
+  "n_tokens": 378586,
+  "n_bnd": 17774,
+  "n_bnd_hi": 2568
+ },
+ "sums": {
+  "n": 378586,
+  "n_bnd": 17774,
+  "refl_b_bnd": 1684.4149900461894,
+  "refl_q_bnd": 2066.10944075145,
+  "n_bnd_hi": 2568,
+  "refl_b_bnd_hi": 232.94473894702946,
+  "refl_q_bnd_hi": 353.78653256785594,
+  "n_bin": [
+   249540,
+   102237,
+   26809
+  ],
+  "kl_bin": [
+   11081.73536129482,
+   52805.922656059265,
+   26625.672918237746
+  ]
+ },
+ "git_commit": "9174c46",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "minutes": 1.9,
+ "requantized": false
+}
