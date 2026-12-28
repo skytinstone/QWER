@@ -1,0 +1,12 @@
+{
+ "host": "202129f14ba4",
+ "tiers": "P8,P11",
+ "models": "q4b,r1q7",
+ "commit": "63a27f2",
+ "status": "partial",
+ "skipped": [
+  "P11 quant r1q7__w3__self_s1__samp__math500",
+  "P11 eval r1q7__w3__self_s1__samp__math500"
+ ],
+ "finished": "2026-12-28T23:31:03+00:00"
+}
