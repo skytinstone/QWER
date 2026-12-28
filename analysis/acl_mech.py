@@ -11,6 +11,7 @@
 모두 사후(post hoc) 탐색이다.
 """
 import json
+from functools import lru_cache
 import math
 import sys
 import time
@@ -102,7 +103,7 @@ def load_probe():
     rows = []
     for f in sorted(PROBE.glob("*.json")):
         r = json.loads(f.read_text())
-        if is_dev4(r["prefix"]):
+        if is_dev4(r["prefix"]) or is_late_prefix(r["prefix"]):
             continue
         o = outcomes(r["prefix"])
         if o is None:
@@ -117,10 +118,14 @@ def load_probe():
 
 # Deviation 3 (2026-12-20) 셀(혼합 보정, RTN)은 M1 을 정한 뒤 생긴 설정이라 M1·M2·M3 에 넣지 않는다(기술 범위 "all+" 에만).
 DEV3_CALIB = ("mix25", "mix50", "mix75", "rtn")
+# 2차 연구(Deviation 3)의 T1 셀: 양자화 모델 r1q7__w3__wiki 는 AIME(P1) 용으로 먼저 있었지만, 이 분석의 결과 변수인
+# MATH-500 samp 셀은 Deviation 3 에서 처음 생겼다. 캡션·부록 A 의 "2차 연구 설정 제외"와 맞추려고 함께 뺀다
+# (2026-12-28 수정 전에는 mix·RTN 만 빠져 '모델 통합' n 이 20 이었다; 수정 후 19. q4b 안의 M1(n=12)은 그대로).
+DEV3_PREFIX = ("r1q7__w3__wiki",)
 
 
 def is_dev3(prefix):
-    return prefix.split("__")[2] in DEV3_CALIB
+    return prefix.split("__")[2] in DEV3_CALIB or prefix in DEV3_PREFIX
 
 
 # Deviation 4 (2026-12-28) 셀은 analysis/acl_dev4.py 에서만 쓴다. 이 파일의 표·그림(M 분석의 all+ 포함)에는 넣지 않아
@@ -133,6 +138,31 @@ DEV4_BENCH = ("gsm8k", "gpqa")
 def is_dev4(prefix, bench=None):
     calib = prefix.split("__")[2].split("_s")[0]
     return calib in DEV4_CALIB or prefix in DEV4_PREFIX or bench in DEV4_BENCH
+
+
+# Deviation 5 (2026-12-28)도 같은 원칙: plan.yaml 의 P6 이후 등급에만 있는 셀·설정은 이 파일(과 acl_reanalysis)에 넣지 않는다.
+# 셀 단위(greedy draw 1·2 처럼 기존 설정의 새 디코딩)와 설정 단위(AWQ, R1-7B draw 1 처럼 새 양자화 모델)를 나눠 본다.
+LATE_TIERS = ("P6", "P7", "P8", "P9", "P10", "P11")
+
+
+@lru_cache(maxsize=None)
+def _late_sets():
+    from qwer.acl.cells import plan
+
+    p = plan()
+    groups = {**p["tiers"], **p.get("conditional", {})}
+    early = {c for k, v in groups.items() if k not in LATE_TIERS for c in v}
+    late = {c for k in LATE_TIERS for c in groups.get(k, [])} - early
+    early_pre = {c.rsplit("__", 2)[0] for c in early}
+    return frozenset(late), frozenset({c.rsplit("__", 2)[0] for c in late} - early_pre)
+
+
+def is_late_cell(cell_id):
+    return cell_id in _late_sets()[0]
+
+
+def is_late_prefix(prefix):
+    return prefix in _late_sets()[1]
 
 
 def predict(rows):
@@ -216,7 +246,7 @@ def text_rows():
         if f.stem.count("__") != 4:   # 스모크 등 셀이 아닌 파일
             continue
         cell = parse(f.stem)
-        if cell.is_bf16 or is_dev4(cell.prefix, cell.bench):
+        if cell.is_bf16 or is_dev4(cell.prefix, cell.bench) or is_late_cell(cell.id):
             continue
         base_cell = cell.baseline()
         cond, base = load_textstats(cell.id), load_textstats(base_cell.id)
@@ -307,7 +337,7 @@ def tex_text(trows):
     return "\n".join(lines) + "\n"
 
 
-MODEL_LABEL = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B (hybrid)", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
+MODEL_LABEL = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
 MODEL_COLOR = {"q4b": "#257de0", "q4h": "#f47230"}            # dataviz 기본 슬롯 1·2; R1 계열은 회색 + 직접 라벨
 CALIB_MARKER = {"self": "o", "wiki": "^", "numina": "D", "cl": "s"}
 CALIB_LABEL = {"self": "self", "wiki": "WikiText", "numina": "NuminaMath", "cl": "self, KL-weighted"}
@@ -324,7 +354,7 @@ def _plt():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+    plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
                          "axes.edgecolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
     return plt
 
@@ -353,7 +383,7 @@ def figure(rows, path):
     if len(pts) < 3:
         return False
     plt = _plt()
-    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.15), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(3.03, 2.45), sharey=True)   # ACL 단 폭(7.7 cm) 그대로: 축소 없이 글자 크기 유지
     ys = [r["L"] for r in pts]
     lo, hi = min(ys + [0]) - 0.08, max(ys) + 0.12
     for ax, pk, xl in ((axs[0], "kl", "KL(BF16 \u2016 quantized)\non own traces (log)"), (axs[1], "wiki", "WikiText-2\nlog PPL ratio")):
@@ -365,7 +395,7 @@ def figure(rows, path):
         for (m, cal, seed, prec), r in by.items():
             if cal == "self" and prec == "w3" and (m, "wiki", seed, prec) in by:
                 w = by[(m, "wiki", seed, prec)]
-                ax.plot([r[pk], w[pk]], [r["L"], w["L"]], color=MODEL_COLOR.get(m, "#b0b0b0"), lw=0.6, alpha=0.6,
+                ax.plot([r[pk], w[pk]], [r["L"], w["L"]], color=MODEL_COLOR.get(m, "#b0b0b0"), lw=1.0, alpha=0.8,
                         zorder=1)
         for (m, cal, seed, prec), r in by.items():
             col = MODEL_COLOR.get(m, "#8c8c8c")
@@ -373,15 +403,22 @@ def figure(rows, path):
                        facecolor=col if seed == 0 else "white", edgecolor=col, linewidth=1.0, zorder=3)
             if pk == "wiki" and (prec == "w4" or (m not in MODEL_COLOR and cal != "numina" or m == "r1q1")):
                 tag = (MODEL_LABEL[m] + " " if m not in MODEL_COLOR else "") + ("W4" if prec == "w4" else "")
-                ax.annotate(tag.strip(), (r[pk], r["L"]), xytext=(4, 0), textcoords="offset points", fontsize=4.8,
-                            color=TEXT2, va="center")
+                # R1-7B W4 는 R1-7B W3-self 라벨과 겹쳐서 가로선 아래에 쓴다
+                below = m == "r1q7" and prec == "w4"
+                ax.annotate(tag.strip(), (r[pk], r["L"]), xytext=(3, -5) if below else (4, 0), textcoords="offset points",
+                            fontsize=6, color=TEXT2, va="top" if below else "center")
         if pk == "kl":
             ax.set_xscale("log")
         ax.set_xlabel(xl, color=TEXT2)
         q = [r for r in pts if r["model"] == "q4b" and not is_dev3(r["prefix"])]
         rq, ra = spearman([r[pk] for r in q], [r["L"] for r in q]), spearman([r[pk] for r in pts], [r["L"] for r in pts])
-        ax.text(0.03 if pk == "kl" else 0.97, 0.98, f"\u03c1 q4b {_signed(rq)} (n={len(q)})\n\u03c1 all {_signed(ra)} (n={len(pts)})",
-                transform=ax.transAxes, va="top", ha="left" if pk == "kl" else "right", fontsize=5.4, color="#191919")
+        # 패널 안 짧은 세 줄(n 은 캡션에): 긴 한 줄은 옆 패널과 겹쳤다
+        # 오른쪽 패널은 좁아서 네 줄로 (한 줄짜리 'Qwen3-4B-T −0.66' 이 Qwen3-4B-H 점과 겹쳤다)
+        txt = (f"Spearman \u03c1\nQwen3-4B-T {_signed(rq)}\nall {_signed(ra)}" if pk == "kl"
+               else f"Spearman \u03c1\nQwen3-4B-T\n{_signed(rq)}\nall {_signed(ra)}")
+        ax.text(0.03 if pk == "kl" else 0.97, 0.80 if pk == "kl" else 0.98, txt,
+                transform=ax.transAxes, va="top", ha="left" if pk == "kl" else "right", fontsize=6.3, color="#191919",
+                linespacing=1.15)
     axs[0].set_ylim(lo, hi)
     _pct_ticks(axs[0], lo, hi)
     axs[0].set_ylabel("L vs BF16 (MATH-500)", color=TEXT2)
@@ -393,9 +430,9 @@ def figure(rows, path):
     lab += [CALIB_LABEL[c] for c in CALIB_MARKER]
     h += [Line2D([], [], ls="", marker="o", ms=3.5, mfc="white", mec="#4d4d4d")]
     lab += ["calibration draw \u2265 1"]
-    fig.legend(h, lab, frameon=False, fontsize=5.2, loc="upper center", ncol=3, handletextpad=0.2,
+    fig.legend(h, lab, frameon=False, fontsize=6.2, loc="upper center", ncol=3, handletextpad=0.2,
                columnspacing=0.8, bbox_to_anchor=(0.5, 1.01))
-    fig.tight_layout(pad=0.3, w_pad=0.5, rect=(0, 0, 1, 0.80))
+    fig.tight_layout(pad=0.3, w_pad=0.5, rect=(0, 0, 1, 0.78))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
@@ -410,7 +447,7 @@ DECOMP_ROWS = [  # (셀, 표시 이름). R1-8B 는 재검토 표지가 없어 �
     ("q4b__w3__wiki__samp__math500", "W3-wiki"),
     ("q4b__w3__wiki_s1__samp__math500", "W3-wiki, draw 1"),
     ("q4b__w3__wiki__greedy__math500", "W3-wiki, greedy"),
-    ("q4h__w3__self__samp__math500", "Qwen3-4B (hyb.)  W3-self"),
+    ("q4h__w3__self__samp__math500", "Qwen3-4B-H  W3-self"),
     ("q4h__w3__wiki__samp__math500", "W3-wiki"),
     ("r1q7__w3__self__samp__math500", "R1-7B  W3-self"),
     ("r1q7__w3__numina__samp__math500", "W3-numina"),
@@ -429,7 +466,7 @@ def figure_decomp(trows, path):
     if len(rows) < 3:
         return False
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(3.3, 2.7))
+    fig, ax = plt.subplots(figsize=(3.03, 2.75))
     ys = list(range(len(rows)))[::-1]
     gap = {}
     for y, (c, n, d) in zip(ys, rows):
@@ -444,16 +481,18 @@ def figure_decomp(trows, path):
         if rows[i][0].split("__")[0] != rows[i - 1][0].split("__")[0]:
             ax.axhline(ys[i] + 0.5, color="#e0e0e0", lw=0.6)
     ax.axvline(0, color="#9a9a9a", lw=0.7)
-    ax.set_yticks(ys, [n for _, n, _ in rows], fontsize=5.8)
+    ax.set_yticks(ys, [n for _, n, _ in rows], fontsize=6.5)
     ticks = [0.6, 1, 1.5, 2, 3, 4]
     vals = [v for _, _, d in rows for k in ("L_seg", "L_seglen", "L_chars") for v in d[k]]
     lo, hi = min(vals) - 0.05, max(vals) + 0.05
     keep = [t for t in ticks if lo <= math.log(t) <= hi]
     ax.set_xticks([math.log(t) for t in keep], [f"\u00d7{t:g}" for t in keep])
     ax.set_xlim(lo, hi)
-    ax.set_xlabel("ratio vs BF16 on solved problems (log scale)", color=TEXT2)
-    ax.legend(frameon=False, fontsize=5.4, loc="upper right", handlelength=1.2)
-    fig.tight_layout(pad=0.3)
+    ax.set_xlabel("ratio vs BF16, solved problems (log)", color=TEXT2)
+    h, lab = ax.get_legend_handles_labels()   # 그림 위 바깥에 (안에 두면 막대와 겹친다)
+    fig.legend(h, lab, frameon=False, fontsize=6.3, loc="upper center", ncol=2, handlelength=1.2,
+               bbox_to_anchor=(0.55, 1.0), columnspacing=1.0)
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.9))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)

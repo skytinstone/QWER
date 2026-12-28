@@ -331,32 +331,110 @@ def write_tex(res, tdir):
                     t.append(f"{scale} & {m} & {name} & -- & -- & {r['n']} & -- \\\\")
                     continue
                 hr = r.get("holm_reject")
-                t.append(f"{scale} & {m} & {name} & ${r['est']:+.3f}$ [{r['lo']:+.3f}, {r['hi']:+.3f}] & {r['p']:.4f} & "
+                # p 가 부트스트랩 해상도 하한(B=10,000 → 2/10,001 ≈ 0.0002) 근처이면 "<0.001" (원고 전체 같은 규칙, 리뷰 F9)
+                ps = "$<$0.001" if r["p"] < 1e-3 else f"{r['p']:.3f}"
+                t.append(f"{scale} & {m} & {name} & ${r['est']:+.3f}$ [${r['lo']:+.3f}$, ${r['hi']:+.3f}$] & {ps} & "
                          f"{r['n']} & {'--' if hr is None else 'reject' if hr else 'not rejected'} \\\\")
     t += [r"\bottomrule", r"\end{tabular}"]
     (tdir / "dev1_confirm.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
     write_confirm_main(res, tdir)
-    for fname, noise in (("dev1_metrics.tex", False), ("dev1_noise.tex", True)):
-        rows = [r"\begin{tabular}{lrrrrrrl}", r"\toprule",
-                r"Cell & $\exp(L)-1$ [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ (pt) & Loop (\%) & $\Delta$acc (pt) "
-                r"& Loss/Gain (\%) & Verdict \\",
-                r"\midrule"]
-        for p in res["pairs"]:
-            if p["noise"] != noise:
-                continue
-            m = p["m"]
-            L = m["L"]
-            el = "--" if L.get("L") is None else (
-                f"{100 * (math.exp(L['L']) - 1):+.1f} [{100 * (math.exp(L['lo']) - 1):+.1f}, {100 * (math.exp(L['hi']) - 1):+.1f}]")
-            ct = "--" if m["ctir"]["ctir"] is None else f"{100 * m['ctir']['ctir']:+.1f}"
-            tr = "--" if m["trunc"]["diff"] is None else f"{100 * m['trunc']['diff']:+.1f}"
-            lp = "--" if m["loop_c"] is None else f"{100 * m['loop_c']:.1f}"
-            ac = "--" if m["acc"]["diff"] is None else f"{100 * m['acc']['diff']:+.1f}"
-            rl = m.get("redline")
-            lg = "--" if not rl or rl["loss"] is None else f"{100 * rl['loss']:.1f}/{100 * rl['gain']:.1f}"
-            rows.append(f"{cell_label(p['cell'].id)} & {el} & {ct} & {tr} & {lp} & {ac} & {lg} & {V_EN[m['verdict']]} \\\\")
-        rows += [r"\bottomrule", r"\end{tabular}"]
-        (tdir / fname).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    write_metrics_tables(res, tdir)
+
+
+# ---- 부록 지표 표 (2026-12-28 3차 리뷰 반영, 수치 불변): 확증 / 2차 연구 / 탐색 블록, 행마다 |P*|, 모델·벤치마크 묶음 머리줄.
+SECOND_STUDY = {"r1q7__w3__wiki__samp__math500", "q4b__w3__mix25__samp__math500", "q4b__w3__mix50__samp__math500",
+                "q4b__w3__mix75__samp__math500", "q4b__w3__rtn__samp__math500"}
+CONFIRM_IDS = [f"q4b__w3__{c}__{d}__math500" for c in ("self", "wiki") for d in ("samp", "greedy")]
+GROUP_ORDER = [("q4b", "math500"), ("q4b", "aime"), ("q4h", "math500"), ("r1q7", "math500"), ("r1q7", "aime"),
+               ("r1q1", "math500"), ("q3r1", "math500")]
+BENCH_LONG = {"math500": "MATH-500", "aime": "AIME 2024+2025"}
+VERDICT_SHORT = {"inflation": "inflation", "no inflation": "no infl.", "inconclusive": "inconcl."}
+
+
+def _m(x, fmt):
+    """부호 있는 수를 LaTeX 빼기 기호로 (하이픈 대신)."""
+    return format(x, fmt).replace("-", "$-$")
+
+
+def _metric_row(label, m):
+    L = m["L"]
+    e = lambda x: 100 * (math.exp(x) - 1)  # noqa: E731
+    el = "--" if L.get("L") is None else f"{_m(e(L['L']), '+.1f')} [{_m(e(L['lo']), '+.1f')}, {_m(e(L['hi']), '+.1f')}]"
+    n = "--" if L.get("n") is None else str(L["n"])
+    ct = "--" if m["ctir"]["ctir"] is None else _m(100 * m["ctir"]["ctir"], "+.1f")
+    tr = "--" if m["trunc"]["diff"] is None else _m(100 * m["trunc"]["diff"], "+.1f")
+    lp = "--" if m["loop_c"] is None else f"{100 * m['loop_c']:.1f}"
+    ac = "--" if m["acc"]["diff"] is None else _m(100 * m["acc"]["diff"], "+.1f")
+    rl = m.get("redline")
+    lg = "--" if not rl or rl["loss"] is None else f"{100 * rl['loss']:.1f}/{100 * rl['gain']:.1f}"
+    return f"{label} & {n} & {el} & {ct} & {tr} & {lp} & {ac} & {lg} & {VERDICT_SHORT[V_EN[m['verdict']]]} \\\\"
+
+
+def _short(cell):
+    """묶음 머리줄 아래 짧은 이름: 'W3-self, draw 1 (samp.)'."""
+    from qwer.acl.cells import DEC_NAME, config_label
+
+    return f"{config_label(cell.precision, cell.calib)} ({DEC_NAME.get(cell.decoding, cell.decoding)})"
+
+
+def _block_head(text, ncol=9):
+    return f"\\multicolumn{{{ncol}}}{{@{{}}l}}{{\\emph{{{text}}}}} \\\\"
+
+
+def write_metrics_tables(res, tdir):
+    head = [r"\begin{tabular}{@{}lrrrrrrrl@{}}", r"\toprule",
+            r"Cell & $|\Pstar|$ & $e^{\Lm}-1$ (\%) [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ & Loop (\%) & $\Delta$acc "
+            r"& Loss/Gain (\%) & Verdict \\", r"\midrule"]
+    pairs = {p["cell"].id: p for p in res["pairs"] if not p["noise"]}
+    rows, used = list(head), set()
+    from qwer.acl.cells import MODEL_NAME
+
+    def emit(ids, sub=None):
+        out = []
+        for cid in ids:
+            if cid in pairs and cid not in used:
+                used.add(cid)
+                c = pairs[cid]["cell"]
+                lab = (f"{MODEL_NAME.get(c.model, c.model)} " if sub is None else "\\quad ") + _short(c)
+                out.append(_metric_row(lab, pairs[cid]["m"]))
+        return out
+
+    blk = emit(CONFIRM_IDS, sub=True)
+    if blk:
+        rows += [_block_head("Confirmatory $2\\times2$: \\qwen{}, MATH-500")] + blk
+    blk = emit(["r1q7__w3__wiki__samp__math500"]) + emit(sorted(SECOND_STUDY - {"r1q7__w3__wiki__samp__math500"}))
+    if blk:
+        rows += [r"\midrule", _block_head("Second confirmatory study: MATH-500, sampling")] + blk
+    rest = [cid for cid in pairs if cid not in used]
+    if rest:
+        rows += [r"\midrule", _block_head("Exploratory")]
+        for model, bench in GROUP_ORDER + sorted({(pairs[c]["cell"].model, pairs[c]["cell"].bench) for c in rest}
+                                                 - set(GROUP_ORDER)):
+            ids = [c for c in rest if pairs[c]["cell"].model == model and pairs[c]["cell"].bench == bench]
+            # 정렬: 보정원(self, self draws, wiki, wiki draws, 그 밖) → 디코딩(samp, greedy, 온도)
+            dec_ord = {"samp": 0, "greedy": 1, "t03": 2, "t10": 3}
+            def key(c, cell=None):
+                cell = pairs[c]["cell"]
+                base = cell.calib.split("_s")[0]
+                return (cell.precision, base != "self", base, cell.decoding in ("t03", "t10"), cell.calib,
+                        dec_ord.get(cell.decoding, 9))
+            ids.sort(key=key)
+            if ids:
+                rows.append(f"\\quad\\emph{{{MODEL_NAME.get(model, model)}, {BENCH_LONG.get(bench, bench)}}} & & & & & & & & \\\\")
+                rows += emit(ids, sub=True)
+    rows += [r"\bottomrule", r"\end{tabular}"]
+    (tdir / "dev1_metrics.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    nrows = list(head)
+    for p in res["pairs"]:
+        if p["noise"]:
+            c = p["cell"]
+            nrows.append(_metric_row(f"{MODEL_NAME.get(c.model, c.model)} BF16 ({DEC_NAME_NOISE.get(c.decoding, c.decoding)}, "
+                                     f"{BENCH_LONG.get(c.bench, c.bench)})", p["m"]))
+    nrows += [r"\bottomrule", r"\end{tabular}"]
+    (tdir / "dev1_noise.tex").write_text("\n".join(nrows) + "\n", encoding="utf-8")
+
+
+DEC_NAME_NOISE = {"samp2": "samp.\\ rep.", "greedy2": "greedy rep."}
 
 
 def fig_temp(res, path):
@@ -424,7 +502,7 @@ def fig_interaction(res, path):
     floors = res.get("floors") or {}
     vals = [r[e] for sc in res["cells2x2"].values() for r in sc.values() for e in ("lo", "hi") if r[e] is not None]
     lo_y, hi_y = min(vals + [0.0]) - 0.06, max(vals + [0.0]) + 0.30
-    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.5), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(3.03, 2.6), sharey=True)   # ACL 단 폭 그대로(축소 없음)
     for ax, sc in zip(axs, ("L", "ctir")):
         cells = res["cells2x2"][sc]
         fl = max((floors.get(sc) or {}).values(), default=None)
@@ -454,7 +532,7 @@ def fig_interaction(res, path):
         for k in ("D", "C", "I"):
             mark = "*" if c6[k].get("holm_reject") else ""
             lines.append(f"{k} {_signed(c6[k]['est'])}{mark} [{_signed(c6[k]['lo'])}, {_signed(c6[k]['hi'])}]")
-        ax.text(0.02, 0.99, "\n".join(lines), transform=ax.transAxes, va="top", ha="left", fontsize=5.6,
+        ax.text(0.02, 0.99, "\n".join(lines), transform=ax.transAxes, va="top", ha="left", fontsize=6.2,
                 color="#191919", linespacing=1.25)
     ticks = [-0.1, 0.0, 0.25, 0.5, 0.75, 1.0]
     pct = [math.log(1 + t) for t in ticks if lo_y <= math.log(1 + t) <= hi_y]
@@ -467,7 +545,7 @@ def fig_interaction(res, path):
          for d in ("greedy", "samp")]
     h.append(plt.Rectangle((0, 0), 1, 1, color="#e6e6e6"))
     lab = [DEC_STYLE["greedy"][2], DEC_STYLE["samp"][2], "BF16 noise floor"]
-    fig.legend(h, lab, frameon=False, fontsize=6.2, loc="upper center", ncol=3, handlelength=1.6,
+    fig.legend(h, lab, frameon=False, fontsize=6.5, loc="upper center", ncol=3, handlelength=1.6,
                bbox_to_anchor=(0.5, 1.0), columnspacing=1.0)
     fig.tight_layout(pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.92))
     path.parent.mkdir(parents=True, exist_ok=True)

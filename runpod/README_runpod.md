@@ -130,3 +130,18 @@ tmux attach -t dev4                  # 진행 보기 (로그 /workspace/logs/acl
 python -m analysis.acl_dev4          # 분석 (Mac 에서도 됨) → results/reports/acl_dev4.md
 ```
 GPQA 는 접근 승인 데이터셋이라 Pod 의 `HF_TOKEN` 계정이 승인돼 있어야 한다. 문제 원문·생성 텍스트는 `/workspace` 밖으로 내보내지 않는다.
+
+## Deviation 5 (2026-12-28): AWQ · draw 1·2 greedy · R1-7B draw 1 · 메커니즘 (Deviation 4 와 한 번에)
+
+정의는 [`docs/preregistration_acl.md`](../docs/preregistration_acl.md) 10절. 위 Deviation 4 명령 대신 아래로 한 번에 돈다.
+
+```bash
+bash runpod/dev4.sh check                       # 점검 (새 양자화 모델 최대 약 150 GB, P10 모델은 끝나면 지움 → 최대 약 120 GB)
+bash runpod/dev4.sh P6,P9,P10,P8 q4b            # Pod A: E1 + W4-wiki → AWQ → draw 1·2 greedy → E1 draw 1 → probe·probe2 → 정지
+bash runpod/dev4.sh P7,P11,P8 q4b,r1q7          # Pod B: GSM8K·GPQA → R1-7B draw 1 → E1 draw 1 → probe·probe2 → 정지
+# Pod 세 대: A "P6,P9,P8 q4b", B "P7,P8 q4b", C "P10,P11,P8 q4b,r1q7"
+# RunPod 2대 + GCP 1대 (2026-12-28 실제 분담, gcp/README_gcp.md): A "P6,P9 q4b", B "P7,P10 q4b", GCP "P8,P11 q4b,r1q7"
+python -m analysis.acl_dev5                     # 분석 (Mac 에서도 됨) → results/reports/acl_dev5.md
+```
+probe.sh 는 끝에 textfeat2(첫 정답 후보 위치, CPU)와 probe2(메커니즘 측정 v2, `probe.MECH_PREFIXES` 순서, 지워진 모델은 다시 만들고
+측정 뒤 지움)를 더 돈다. 두 Pod 가 함께 돌면 lock 으로 나눠 잰다.

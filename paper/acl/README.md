@@ -21,7 +21,10 @@
 ## 수치 규칙
 결과 표와 그림은 손으로 쓰지 않는다. `\restable{...}`·`\resfig{...}` 가 `results/tables/*.tex`, `results/figures/*.pdf` 를 읽는다.
 생성: `analysis/acl_dev1.py`, `acl_report.py --stage all`, `acl_risk.py`, `acl_figures.py --stage all`, `python -m analysis.acl_study2`,
-`python -m analysis.acl_mech`, `python -m qwer.acl.examples`. 모두 `results/acl/**.jsonl` 에서 계산한다.
+`python -m analysis.acl_mech`, `python -m qwer.acl.examples`, `python analysis/acl_main_table.py`(본문 Table 2: 주 결과,
+Deviation 4 셀은 완료되면 자동으로 채워지고 그 전에는 "--"), `python analysis/acl_reanalysis.py`(사후 재분석: draw 평균 C,
+변동 원천 표, Lian 대조 표, 본문 수치 매크로 `results/tables/reanalysis_macros.tex`). 모두 `results/acl/**.jsonl` 에서 계산한다.
+본문에 인용하는 수치는 표의 값이거나 `reanalysis_macros.tex` 의 매크로다. Deviation 4 결과가 들어갈 자리는 `% TODO(dev4)` 주석.
 
 ## 빌드
 ```bash
@@ -33,7 +36,10 @@ bash ../../tools/make_arxiv_bundle.sh   # arXiv 업로드 소스 → dist/arxiv/
 실명판은 newtx, titlesec, enumitem, algorithm2e, adjustbox, caption 등 `qwer.sty` 의 패키지가 필요하다.
 
 ## 제출 전 확인
-- 심사판: 결론이 8쪽 안 (`pdftotext -f 9 -l 9 acl_review.pdf - | head` 첫 줄 근처에 Limitations). Limitations 필수.
+- 심사판: 결론이 8쪽 안 (Limitations 가 8쪽 안에서 시작해도 된다: `pdftotext -f 8 -l 8 acl_review.pdf - | grep -n "Conclusion\|Limitations"`,
+  9쪽 첫 줄에는 Conclusion 문장이 없어야 한다). Limitations 필수.
+- 표 글자: 표는 제 크기(본문 \footnotesize = 9pt, 부록 큰 표 \scriptsize = 8pt)로 들어가야 한다. 단보다 넓으면 `\restable` 이 줄이고
+  로그에 `RESTABLE SHRUNK` 를 남긴다 (`grep "RESTABLE SHRUNK" acl_review.log`; 예시 그림 examples.tex 의 0.6% 축소만 허용).
 - 익명성: `pdftotext ../ACL.pdf - | grep -i -E "qwer|horcrux|minseok|skytinstone|034fcdb|d76e356|b720e7e|b472739|our earlier"`
   결과는 참고문헌의 3인칭 항목 "Minseok Shin. 2026. QWER: …" 하나뿐이어야 한다.
 - arXiv 검사기는 `\resultsdir` 매크로를 풀지 못해 `tables/`·`figures/` 를 "Not used" 로 표시한다. Review Files 에서 **Keep All**.

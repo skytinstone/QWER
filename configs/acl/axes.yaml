@@ -36,8 +36,9 @@ quant:
   w3/rtn: {method: rtn, bits: 3, models: [q4b]}
   # 담당자 결정 B4 (2026-12-18): calibration 반복. 같은 소스, calibration 시드 1
   # (self: 궤적 샘플링 시드 crc32(id)+1 로 새 궤적 + 창 추출 시드 1, wiki: 창 추출 시드 1). q4b samp × MATH-500 만.
-  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b]}
-  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b]}
+  # Deviation 5 (2026-12-28): r1q7 도 draw 1 (2차 확증 T1 을 draw 두 개로). 규칙은 q4b 와 같음
+  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b, r1q7]}
+  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b, r1q7]}
   # 사후 탐색(2026-12-19, 맹검 해제 후): calibration 표본 간 변동 추정용 시드 2–4. 규칙은 시드 1 과 같음(crc32(id)+시드, 창 시드).
   w3/self_s2: {method: gptq, bits: 3, source: openr1, seed: 2, models: [q4b]}
   w3/wiki_s2: {method: gptq, bits: 3, source: wiki, seed: 2, models: [q4b]}
@@ -60,6 +61,10 @@ quant:
   w3/human_s1: {method: gptq, bits: 3, source: human, seed: 1, models: [q4b]}
   w3/selfchat_s1: {method: gptq, bits: 3, source: selfchat, seed: 1, models: [q4b]}
   w4/wiki: {method: gptq, bits: 4, source: wiki, models: [q4b]}
+  # Deviation 5 (2026-12-28, 출력 생성 전 고정; docs/preregistration_acl.md 10절): 양자화기 일반성. AWQ W3 g128
+  # (스케일 탐색 + 클리핑 탐색, qwer/quant.awq), 창은 GPTQ 와 같은 것(draw 0). precision 'a3' = AWQ 3비트.
+  a3/self: {method: awq, bits: 3, source: openr1, clip: true, models: [q4b]}
+  a3/wiki: {method: awq, bits: 3, source: wiki, clip: true, models: [q4b]}
 
 group: {3: 128, 4: 128}
 ptq: {damp: 0.01, mb: 4}

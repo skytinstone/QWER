@@ -139,3 +139,17 @@ conditional:
     - q4b__w3__wikithink_s1__samp__math500
     - q4b__w3__human_s1__samp__math500
     - q4b__w3__selfchat_s1__samp__math500
+  # Deviation 5 (2026-12-28, 출력 생성 전 고정): docs/preregistration_acl.md 10절, 분석 analysis/acl_dev5.py.
+  # Deviation 4 와 한 번에 실행 (runpod/dev4.sh 가 등급을 차례로; 모델이 둘이면 q4b,r1q7):
+  #   Pod A: bash runpod/dev4.sh P6,P9,P10,P8 q4b      Pod B: bash runpod/dev4.sh P7,P11,P8 q4b,r1q7
+  P9:   # 양자화기 일반성: AWQ W3 g128 (스케일 + 클리핑 탐색), draw 0 창. self 먼저
+    - q4b__a3__self__samp__math500
+    - q4b__a3__wiki__samp__math500
+  P10:  # draw 1·2 의 greedy (양자화 모델은 MATH-500 samp draw 1·2 와 같은 것; 창은 git)
+    - q4b__w3__self_s1__greedy__math500
+    - q4b__w3__wiki_s1__greedy__math500
+    - q4b__w3__self_s2__greedy__math500
+    - q4b__w3__wiki_s2__greedy__math500
+  P11:  # R1-7B draw 1 (2차 확증 T1 을 draw 두 개로). self 는 궤적 시드 crc32(id)+1 로 새 궤적
+    - r1q7__w3__self_s1__samp__math500
+    - r1q7__w3__wiki_s1__samp__math500

@@ -106,20 +106,65 @@ def gptq(W, H, bits, group, damp=0.01, block=128, info=None):
 
 
 AWQ_GRID = 20
+AWQ_CLIP_GRID = 20        # AutoAWQ auto_clip 기본값: n_grid 20, max_shrink 0.5 → 축소 비율 0, 0.05, ..., 0.45
+AWQ_MAX_SHRINK = 0.5
+AWQ_NO_CLIP = ("q_proj", "k_proj")   # AutoAWQ 와 같이 q·k 는 클리핑하지 않는다(어텐션 점수 민감)
 
 
-def awq(W, H, act_mean, bits, group, grid=AWQ_GRID):
+def awq_clip(W, H, bits, group, grid=AWQ_CLIP_GRID, max_shrink=AWQ_MAX_SHRINK):
+    """AWQ 의 가중치 클리핑 탐색(AutoAWQ auto_clip)을 fake-quant 로. 반환: 클리핑 후 역양자화한 가중치.
+
+    (행, 그룹)마다 최대 절대값을 (1 - i/grid) 배로 줄여 [-m, m] 로 자른 뒤 비대칭 RTN 하고, 그 그룹의 출력 오차
+    d_g H_gg d_gᵀ (d_g = 원래 가중치 - 역양자화 값, H_gg = H 의 그 그룹 대각 블록) 가 가장 작은 i 를 고른다.
+    AutoAWQ 는 표본 토큰으로 같은 양을 직접 계산한다(그룹 간 교차항 없음, 같은 정의). i = 0 은 클리핑 없는 RTN 과 같다.
+    """
+    W = W.float()
+    maxq = 2**bits - 1
+    R, C = W.shape
+    if C % group:
+        raise ValueError(f"입력 차원 {C} 가 그룹 {group} 로 나뉘지 않음")
+    G = C // group
+    Wg = W.reshape(R, G, group)
+    Hb = torch.stack([H[g * group:(g + 1) * group, g * group:(g + 1) * group] for g in range(G)]).float()
+    org_max = Wg.abs().amax(-1, keepdim=True)
+    best_q, best_err = None, None
+    for i in range(int(max_shrink * grid)):
+        m = org_max * (1 - i / grid)
+        Wc = torch.maximum(torch.minimum(Wg, m), -m)
+        xmin = Wc.amin(-1, keepdim=True).clamp(max=0)
+        xmax = Wc.amax(-1, keepdim=True).clamp(min=0)
+        same = xmin == xmax
+        xmin = torch.where(same, torch.full_like(xmin, -1), xmin)
+        xmax = torch.where(same, torch.ones_like(xmax), xmax)
+        scale = (xmax - xmin) / maxq
+        zero = torch.round(-xmin / scale)
+        q = scale * (torch.clamp(torch.round(Wc / scale) + zero, 0, maxq) - zero)
+        D = Wg - q
+        err = torch.einsum("rgi,gij,rgj->rg", D, Hb, D)
+        if best_err is None:
+            best_q, best_err = q, err
+        else:
+            better = err < best_err
+            best_q = torch.where(better.unsqueeze(-1), q, best_q)
+            best_err = torch.where(better, err, best_err)
+    return best_q.reshape(R, C)
+
+
+def awq(W, H, act_mean, bits, group, grid=AWQ_GRID, clip=False):
     """AWQ (Lin et al., 2024) 의 채널별 스케일 탐색을 fake-quant 로 구현한다.
 
     s = mean|x|^a (a 는 0..1 격자) 로 입력 채널을 키운 뒤 RTN 하고 다시 나눈다: Q = RTN(W diag(s)) diag(s)^-1.
     원 논문은 1/s 를 앞 연산(norm 등)에 접어 넣지만, fake-quant 에서는 가중치에서 바로 나눠도 같은 함수가 된다.
     오차는 출력 재구성 오차 tr(D H D^T) (D = W - Q) 로 재고, 가장 작은 a 를 고른다.
-    원 구현과의 차이: 같은 입력을 공유하는 선형층(q/k/v 등)마다 따로 탐색하고, 클리핑 탐색은 하지 않는다.
+    clip=True 이면 고른 스케일에서 클리핑 탐색(awq_clip)을 더 한다(원 구현과 같은 순서: 스케일 → 클리핑).
+    스케일된 가중치 W diag(s) 의 입력은 x / s 이므로 그 Hessian 은 diag(1/s) H diag(1/s) 이다.
+    원 구현과의 차이: 같은 입력을 공유하는 선형층(q/k/v 등)마다 따로 탐색하고, 앞 층은 양자화된 상태로 다음 층 입력을 만든다
+    (GPTQ 와 같은 순차 방식). clip=False 는 v1 구현 그대로다.
     반환: (Q, 고른 a).
     """
     W = W.float()
     x = act_mean.float().clamp(min=1e-8)
-    best, best_err, best_a = None, None, None
+    best, best_err, best_a, best_s = None, None, None, None
     for k in range(grid + 1):
         a = k / grid if grid else 0.0
         s = x.pow(a)
@@ -128,7 +173,10 @@ def awq(W, H, act_mean, bits, group, grid=AWQ_GRID):
         D = W - Q
         err = ((D @ H) * D).sum().item()
         if best_err is None or err < best_err:
-            best, best_err, best_a = Q, err, a
+            best, best_err, best_a, best_s = Q, err, a, s
+    if clip:
+        Hs = H / (best_s.unsqueeze(1) * best_s.unsqueeze(0))
+        best = awq_clip(W * best_s, Hs, bits, group) / best_s
     return best, best_a
 
 
@@ -163,10 +211,11 @@ def _linears(layer):
 
 @torch.no_grad()
 def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_dir=None,
-                   damp=0.01, mb=4, progress=None):
+                   damp=0.01, mb=4, progress=None, awq_clip=False):
     """디코더 층을 앞에서부터 하나씩 양자화한다(앞 층은 이미 양자화된 상태로 다음 층 입력을 만든다).
 
     층마다 ckpt_dir/layer_XXX.pt 에 저장하므로 끊기면 마지막으로 끝낸 층 다음부터 이어 간다.
+    awq_clip: AWQ 에서 클리핑 탐색도 한다(q_proj·k_proj 제외, AWQ_NO_CLIP). Deviation 5 (2026-12-28).
     반환: 층별 {linear 이름: 상대 오차}.
     """
     if method == "awq" and weights is not None:
@@ -228,7 +277,8 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
             for name, m in lin.items():
                 H = Hs.pop(name) * (2 / counts[name])
                 if method == "awq":
-                    Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group)
+                    Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group,
+                               clip=awq_clip and not any(t in name for t in AWQ_NO_CLIP))
                     errs[name + ".awq_alpha"] = a
                 elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
                     fb = {}

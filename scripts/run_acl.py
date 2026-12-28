@@ -14,6 +14,10 @@
     python scripts/run_acl.py probe-list                    # 사후 예측 분석(M) 대상 prefix (MATH-500 samp 완료, 미측정)
     python scripts/run_acl.py probe <prefix> [--cleanup]    # 설정 하나 측정 → results/acl/probe/<prefix>.json (--cleanup: 새로 만든 모델은 측정 후 삭제)
     python scripts/run_acl.py textfeat [model ...]          # 사후 텍스트 분석(T): 생성 텍스트 → results/acl/textstats/
+    python scripts/run_acl.py probe2-list                   # 메커니즘 측정 v2 대상 (probe.MECH_PREFIXES 순서, MATH-500 samp 완료, 미측정)
+    python scripts/run_acl.py probe2 <prefix> [--cleanup]   # 메커니즘 측정 v2 → results/acl/probe2/<prefix>.json (Deviation 5)
+    python scripts/run_acl.py textfeat2 [model ...]         # 첫 정답 후보 위치 → results/acl/textstats2/ (Deviation 5)
+    python scripts/run_acl.py prune <tier>                  # 다 쓴 양자화 모델 삭제 (계획 셀 완료 + 사후 측정 있음 + v2 대상 아님)
 
 환경변수: ACL_WORK(/workspace), ACL_LOCK_DIR(/workspace/locks), HF_HOME, HF_TOKEN, ACL_SYNC(1), ACL_GPU_UTIL(0.9),
           ACL_TEXTS($ACL_WORK/texts), ACL_BATCH_INVARIANT(0; 1 이면 greedy 에서 켬), ACL_CUT_LEVEL(0; plan.yaml cut_order 앞 n 묶음 제외),
@@ -41,6 +45,69 @@ def probe_targets():
             continue
         if len({r["problem_id"] for r in store.read(f)}) >= 500:
             out.append(cell.prefix)
+    return out
+
+
+def _complete_math500(prefix):
+    f = store.cell_path(parse(f"{prefix}__samp__math500"))
+    return f.exists() and len({r["problem_id"] for r in store.read(f)}) >= 500
+
+
+def probe2_targets():
+    """메커니즘 측정 v2: MECH_PREFIXES 중 MATH-500 samp 가 끝났고 아직 재지 않은 것 (사전 고정 순서)."""
+    from qwer.acl import probe
+
+    return [p for p in probe.MECH_PREFIXES if not probe.out_path_v2(p).exists() and _complete_math500(p)]
+
+
+def run_probe2(prefix, cleanup=False):
+    import shutil
+
+    from qwer.acl import probe
+
+    if probe.out_path_v2(prefix).exists():
+        print(f"[probe2] 이미 있음: {probe.out_path_v2(prefix)}")
+        return 0
+    cell = parse(f"{prefix}__samp__math500")
+    existed = quantize.is_done(cell)
+    with store.Lock(f"quant__{cell.prefix}"):
+        path = quantize.ensure(cell)
+    with store.Lock(f"probe2__{cell.prefix}"):
+        probe.run_v2(prefix, path, extra={"requantized": not existed})
+    if cleanup and not existed:
+        shutil.rmtree(path, ignore_errors=True)
+        print(f"[probe2] 다시 만든 모델 삭제: {path}")
+    return 0
+
+
+def _cell_complete(cell):
+    from qwer.acl import data
+    from qwer.acl.cells import axes
+
+    _, k = cell.sampling()
+    need = sum(data.EXPECTED[b] for b in axes()["benchmarks"][cell.bench]) * k
+    return len({(r["problem_id"], r["sample_idx"]) for r in store.read(store.cell_path(cell))}) >= need
+
+
+def prune(tier):
+    """등급의 양자화 모델 중 다시 쓸 일이 없는 것을 지운다 (Deviation 5, 디스크 절약; dev4.sh 가 P10 뒤에 부른다).
+    조건: 그 모델을 쓰는 계획 셀(모든 등급)이 다 끝났고, 사후 측정(M, v1)이 있고, 메커니즘 측정 v2 대상이 아님."""
+    import shutil
+
+    from qwer.acl import probe
+    from qwer.acl.cells import plan, tier_cells
+
+    p = plan()
+    every = [parse(c) for g in ({**p["tiers"], **p.get("conditional", {})}).values() for c in g]
+    out = []
+    for pre in dict.fromkeys(c.prefix for c in tier_cells(tier) if not c.is_bf16):
+        path = quantize.models_dir() / pre
+        if not path.exists() or pre in probe.MECH_PREFIXES or not probe.out_path(pre).exists():
+            continue
+        if all(_cell_complete(c) for c in every if c.prefix == pre):
+            shutil.rmtree(path, ignore_errors=True)
+            out.append(pre)
+            print(f"[prune] 삭제: {path}")
     return out
 
 
@@ -100,6 +167,14 @@ def main(argv=None):
     pr.add_argument("--cleanup", action="store_true")
     tf = sub.add_parser("textfeat")
     tf.add_argument("models", nargs="*")
+    pn = sub.add_parser("prune")
+    pn.add_argument("tier")
+    sub.add_parser("probe2-list")
+    p2 = sub.add_parser("probe2")
+    p2.add_argument("prefix")
+    p2.add_argument("--cleanup", action="store_true")
+    t2 = sub.add_parser("textfeat2")
+    t2.add_argument("models", nargs="*")
     st = sub.add_parser("status")
     st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
@@ -156,6 +231,20 @@ def main(argv=None):
         from qwer.acl import examples   # 본문 예시 (선택 규칙은 qwer/acl/examples.py 머리말)
 
         print(f"[examples] {examples.run()} 셀")
+        return 0
+    if a.cmd == "prune":
+        prune(a.tier)
+        return 0
+    if a.cmd == "probe2-list":
+        for pfx in probe2_targets():
+            print(pfx)
+        return 0
+    if a.cmd == "probe2":
+        return run_probe2(a.prefix, a.cleanup)
+    if a.cmd == "textfeat2":
+        from qwer.acl import textfeat
+
+        print(f"[textfeat2] {textfeat.run_v2(a.models or None)} 셀 처리")
         return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))

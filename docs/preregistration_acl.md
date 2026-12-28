@@ -308,4 +308,86 @@ L 은 2절 정의(같은 디코딩 BF16 대비, P* 위 정답 샘플 평균 토�
 - 셀이 덜 끝나면 그 셀을 쓰는 검정은 보고하지 않고 이유를 적는다(부분 결과로 대체하지 않는다).
 - 시간이 모자라면 빼는 순서: P8 전체 → GPQA greedy → GSM8K greedy → GPQA samp → selfchat. 빠진 셀의 검정은 "계산 안 됨".
 - 기존 분석(`analysis/acl_mech.py` 등)의 표·그림에는 이 절의 셀을 넣지 않는다(`is_dev4`). 이 절의 결과는 `acl_dev4.py` 산출물에만.
+- 보충(2026-12-28, 이 절의 출력 생성 전): 예외는 두 표뿐이다. 본문 주 결과 표(`analysis/acl_main_table.py` → `main_results.tex`)와 선행 보고 대조 표(`analysis/acl_reanalysis.py` → `lian_reconcile.tex`)에는 완료된 셀의 정확도와 BF16 대비 길이 변화(구간 포함)를 서술 통계로만 싣는다. 검정·Holm·주장 판정은 `acl_dev4.py` 산출물에서만 하며, 두 표의 수치로 (B)·(E) 의 주장을 대신하지 않는다.
 - 기존 양자화 모델(`q4b__w3__self`, `q4b__w3__wiki`, `q4b__w4__self`)이 볼륨에 없으면 git 의 같은 창으로 다시 만들고 결정 기록에 적는다.
+
+## 10. Deviation 5 (2026-12-28): 양자화기 일반성, draw 수준 디코딩, R1-7B draw 1, 메커니즘, 출력 생성 전 고정
+
+이 절의 셀은 이 커밋 시점에 하나도 생성되지 않았다(AWQ 양자화 모델·R1-7B draw 1 궤적도 없음). Deviation 4(9절)의 셀도
+아직 생성 전이며, 두 절은 한 번에 실행한다. 1차(7절)·2차(8절)·Deviation 4(9절)의 판정은 바꾸지 않는다.
+동기: 내부 검토(2026-12-27)에서 9절이 다루지 않은 요청. (a) 결과가 GPTQ 에만 해당하는지(리뷰어 A 1순위, C),
+(b) 디코딩·상호작용 판정이 draw 0 하나에서 나왔다(B), (c) 2차 확증 T1(R1-7B)이 draw 하나다(C), (d) 보정 데이터가
+길이를 바꾸는 경로(C), (e) 서빙 비용 수치가 없다(A, B, C). 그 밖의 설정(32k 예산, 권장 샘플링, vLLM 0.33, A100 80GB)은 1차와 같다.
+
+### 10.1 셀 (`configs/acl/plan.yaml` P9·P10·P11, 실행 `runpod/dev4.sh`)
+- **P9 (양자화기):** `q4b__a3__self__samp__math500`, `q4b__a3__wiki__samp__math500`. precision `a3` = AWQ W3 g128(10.2).
+  창은 GPTQ draw 0 과 같은 것(self = v1 창, wiki = WikiText 시드 0 창).
+- **P10 (draw 수준 디코딩):** `q4b__w3__{self, wiki}_s{1, 2}__greedy__math500`. 양자화 모델은 MATH-500 samp draw 1·2 와 같은
+  설정이다. 볼륨에서 지워졌으면 git 의 같은 창으로 다시 만든다(GPTQ 는 창이 같으면 부동소수점 합 순서 차이 말고는 같다;
+  다시 만들었는지는 결과에 남는다). draw 0 의 greedy 셀은 1차 확증 셀이다.
+- **P11 (R1-7B draw 1):** `r1q7__w3__{self, wiki}_s1__samp__math500`. 규칙은 q4b draw 1 과 같다: self 는 같은 256문제에서
+  궤적 시드 crc32(id) + 1 로 새 궤적을 만들고 창 시드 1, wiki 는 창 시드 1.
+- 기준 셀은 이미 있는 것: q4b BF16 samp·greedy, W3-self·W3-wiki draw 0–4(samp), draw 0(greedy), R1-7B BF16·W3-self·W3-wiki draw 0.
+
+### 10.2 AWQ 정의 (`qwer/quant.awq`, `awq_clip`)
+- 스케일 탐색(Lin et al., 2024): 입력 채널 스케일 s = mean|x|^a / √(max·min), a ∈ {0, 0.05, …, 1}. Q = RTN(W·diag(s))·diag(s)⁻¹
+  (비대칭 g128). 목적 함수는 출력 재구성 오차 tr(D H Dᵀ), H = 보정 입력의 2차 모멘트.
+- 클리핑 탐색(AutoAWQ auto_clip 과 같은 격자): 고른 스케일에서 (행, 그룹)마다 최대 절대값을 (1 − i/20) 배, i = 0..9 로 줄여 자르고
+  RTN, 그 그룹의 출력 오차 d_g H'_gg d_gᵀ (H' = diag(1/s) H diag(1/s)) 가 가장 작은 i. q_proj·k_proj 는 클리핑하지 않는다.
+- 원 구현과의 차이(기록): 입력을 공유하는 선형층(q/k/v 등)도 따로 탐색한다. 앞 층을 양자화한 상태로 다음 층 입력을 만든다
+  (GPTQ 와 같은 순차 방식). 가짜 양자화(역양자화 값을 BF16 로 저장)이고 라이브러리(AutoAWQ)가 아닌 자체 구현이다.
+  보정 창 수·길이(128 × 2,048)는 GPTQ 와 같게 둔다(원 논문 기본값 128 × 512 와 다르다).
+
+### 10.3 검정 (`analysis/acl_dev5.py`, 합성 데이터 시험 `tests/acl/test_dev5.py`)
+L·공통 P*·부트스트랩은 9.3 과 같다(B = 10,000, 시드 0). 검정 다섯 개에 **Holm(α = 0.05)**. σ = 0.0778(9.3 에서 고정).
+| 검정 | 정의 | 주장 |
+|---|---|---|
+| Q_C | L(AWQ-wiki) − L(AWQ-self) | 기각 + 추정 > δ(1,1) = 0.216 |
+| Q_dC | Q_C − C̄_GPTQ, C̄_GPTQ = draw 0–4 의 L(wiki_d) − L(self_d) 평균 (셀 12개 공통 P*) | 기각 + \|추정\| > δ_Q = 1.96σ√(1 + 1 + 1/5 + 1/5) = 0.236 |
+| G_D | ⅓ Σ_{d=0,1,2} [L_greedy(self_d) − L_samp(self_d)] (같은 디코딩 BF16 대비) | 기각 + 모든 draw 의 추정 부호 같음 |
+| G_I | ⅓ Σ_d [(L_g − L_s)(wiki_d) − (L_g − L_s)(self_d)] | 기각 + 모든 draw 의 추정 부호 같음 |
+| R_C | ½ Σ_{d=0,1} [L(wiki_d) − L(self_d)] (R1-7B, MATH-500 samp) | 기각 + 추정 > δ(2,2) = 0.152 |
+- G_D·G_I: draw 2 의 셀이 마감까지 끝나지 않으면 draw 0·1 의 평균으로(규칙 같음). draw 1 이 없으면 계산하지 않는다.
+  주장이 없을 때 90% 구간이 [−log 1.1, log 1.1] 안이면 "draw 평균 ±10% 안"이라고 적는다(Deviation 1 TOST 와 같은 여유).
+- R_C 의 δ 는 q4b 에서 잰 σ 를 쓴다(R1-7B 의 draw 간 SD 는 모른다; 이 가정을 본문에 적는다).
+- 주장이 없는 검정은 효과 없음의 증거가 아니다(G 의 ±10% 기술만 예외).
+
+### 10.4 기술 (검정 밖)
+- AWQ 셀: 정확도·Δacc·CTIR·잘림, teacher-forced KL·WikiText PPL(사후 분석 M, probe.sh), 층별 고른 스케일 지수(QUANT_DONE).
+- draw 별 D_d·I_d·greedy C_d, R1-7B draw 별 C_d.
+- **메커니즘 측정 v2** (`qwer/acl/probe.run_v2`, results/acl/probe2): 사후 분석 M 과 같은 BF16 추적 64개(16,384 토큰까지)를
+  teacher forcing. 응답 토큰마다 BF16 다음 토큰 엔트로피 H_b 를 구간(낮음 < 0.1 ≤ 중간 < 1.0 ≤ 높음, nats)으로 나눠
+  (i) KL(BF16‖Q) 중 높은 엔트로피 위치의 몫, (ii) 경계 위치(직전 토큰에 줄바꿈이 있거나 . ? ! 로 끝남)에서 재검토 첫 토큰
+  집합(디코딩하면 공백·대소문자 무시하고 wait, hmm, hmmm, alternatively)에 주는 확률 질량의 로그 비 log(p_Q/p_BF16),
+  (iii) 같은 로그 비를 경계 중 높은 엔트로피 위치에서. 64개 추적의 모든 응답 토큰을 모은 합(토큰 가중).
+  대상과 순서(사전 고정): q4b W3 self, wiki, r1trace, wikithink, human, selfchat, AWQ self·wiki, W4 self·wiki, 혼합 25·50·75%,
+  RTN, R1-7B W3 self·wiki, Qwen3-4B-H W3 self·wiki. q4b 설정 안에서 각 지표와 L(MATH-500 samp) 의 Spearman ρ 를 기술한다
+  (n 이 작아 검정하지 않는다). 1차 사후 분석 M1(KL 이 L 을 예측)의 표본 밖 점검을 겸한다.
+- **첫 정답 후보 뒤 추론** (`qwer/acl/textfeat.run_v2`, results/acl/textstats2): 추론 구간의 답 후보(\boxed{}·"answer is X",
+  scoring 과 같은 규칙)를 등장 순서로 보고 정답인 첫 후보의 끝 위치. BF16 과 그 설정이 모두 맞힌 문제의 sample 0 에서
+  추론 글자 수를 첫 정답 전·후로 나누고, BF16 대비 늘어난 추론 중 첫 정답 뒤에서 늘어난 몫을 기술한다.
+- **서빙 비용 모델**: 바이트/정답 = Σ_샘플 [n·W/배치 + KV·n(n+1)/2] / 정답 샘플 수. n = 생성 토큰, W = 가중치 바이트
+  (BF16 16비트, W3·AWQ-W3 3.25비트, W4 4.25비트 = g128 의 scale·zero 포함, 묶인 임베딩은 BF16), KV = 2·층·KV 머리·머리 차원·2바이트
+  (Qwen3-4B: 147,456 바이트/토큰), 프롬프트 길이 0(디코딩 하한). 배치 1·256, BF16 = 1 로 나눈 값. 기존 셀(BF16·W3-self·W3-wiki·
+  W4-self, samp·greedy)에도 같은 식을 쓴다.
+
+### 10.5 해석 (결과 전에 정한 대응)
+| 결과 | 원고에 쓸 해석 |
+|---|---|
+| Q_C 주장, Q_dC 주장 없음 | 보정 데이터 효과가 AWQ 에서도 비슷한 크기로 나타난다(양자화기 일반성) |
+| Q_C 주장, Q_dC 주장(추정 < 0) | AWQ 에서도 나타나지만 GPTQ 보다 작다 |
+| Q_C 주장 없음, Q_dC 주장(추정 < 0) | AWQ 는 보정 데이터에 덜 민감하다: GPTQ 의 오차 보정이 보정 분포를 따라가는 것이 원인 후보 |
+| 둘 다 주장 없음 | 판정 불가로 적는다 |
+| G_D 주장 | 디코딩 효과가 draw 에 걸쳐 같은 방향이다(부호와 함께). MATH-500 의 "디코딩 효과 없음" 서술을 고친다 |
+| G_D 주장 없음, ±10% 안 | draw 평균으로도 MATH-500 디코딩 효과가 ±10% 안이다 |
+| G_I 주장 | 상호작용이 draw 에 걸쳐 같은 방향이다 |
+| R_C 주장 | R1-7B 의 보정 효과가 draw 두 개 평균으로도 draw 간 여유를 넘는다 |
+| R_C 주장 없음 | T1 결과를 draw 하나의 결과로 한정해 쓴다 |
+
+### 10.6 운영
+- 셀이 덜 끝나면 그 셀을 쓰는 검정은 보고하지 않고 이유를 적는다(부분 결과로 대체하지 않는다). 최종 분석은 P6–P11 이 모두
+  끝난 때와 2026-12-31 12:00 KST 중 이른 때에 한 번 돌린다(9절과 같은 시각).
+- 시간이 모자라면 빼는 순서: P11 → P10 draw 2 → 메커니즘 v2 의 뒤쪽(혼합·RTN·다른 모델) → P10 draw 1. P9 는 빼지 않는다.
+- 기존 분석(`analysis/acl_mech.py`, `acl_reanalysis.py`)의 표·그림에는 P6 이후 등급에만 있는 셀·설정을 넣지 않는다
+  (`is_late_cell`, `is_late_prefix`). 이 절의 결과는 `acl_dev5.py` 산출물에만 쓴다.
+- 디스크: P10 양자화 모델 네 개는 그 셀이 끝나고 사후 측정(M)이 있으면 지운다(`run_acl.py prune P10`).

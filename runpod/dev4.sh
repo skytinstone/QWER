@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# Deviation 4 (2026-12-28, docs/preregistration_acl.md 9절): 등급들을 차례로 calibration → 양자화 → 평가, 끝나면 사후 측정(probe.sh).
-#   Pod A: bash runpod/dev4.sh P6,P8 q4b          # E1 보정 성질 분리 + E2 W4-wiki, 그다음 E1 draw 1
-#   Pod B: bash runpod/dev4.sh P7,P8 q4b          # GSM8K·GPQA-Diamond 2×2, 그다음 E1 draw 1 (A 와 lock 으로 나눠 돈다)
-#   ... --stay                                    # 끝나도 Pod 를 정지하지 않는다
-#   bash runpod/dev4.sh check                     # 실행 전 점검만 (HF_TOKEN, GPQA 접근, 디스크, 기존 양자화 모델, 단계 목록)
+# Deviation 4·5 (2026-12-28, docs/preregistration_acl.md 9·10절): 등급들을 차례로 calibration → 양자화 → 평가,
+# 끝나면 사후 측정(probe.sh: textfeat·textfeat2 → probe → probe2).
+#   Pod A: bash runpod/dev4.sh P6,P9,P10,P8 q4b          # E1 + W4-wiki → AWQ → draw 1·2 greedy → E1 draw 1
+#   Pod B: bash runpod/dev4.sh P7,P11,P8 q4b,r1q7        # GSM8K·GPQA 2×2 → R1-7B draw 1 → E1 draw 1 (lock 으로 나눠 돈다)
+#   (Pod 세 대면) A: P6,P9,P8 q4b   B: P7,P8 q4b   C: P10,P11,P8 q4b,r1q7
+#   (RunPod 2대 + GCP 1대) Pod A: P6,P9 q4b   Pod B: P7,P10 q4b   GCP: bash gcp/job.sh start P8,P11 q4b,r1q7
+#     lock 이 볼륨을 넘어 공유되지 않으므로 P8 은 GCP 에만 준다. GCP 는 ACL_NO_PROBE=1 (사후 측정은 RunPod 에서)
+#   ... --stay                                           # 끝나도 Pod 를 정지하지 않는다
+#   bash runpod/dev4.sh check                            # 실행 전 점검만 (HF_TOKEN, GPQA 접근, 디스크, 기존 양자화 모델, 단계 목록)
+# 모델 인자가 q4b,r1q7 이면 등급마다 q4b 셀 다음 r1q7 셀 (P6–P10 은 q4b 만, P11 은 r1q7 만 있다).
 # 화면: tmux attach -t dev4, 로그 $ACL_WORK/logs/acl_dev4.log. 끊기면 같은 명령을 다시: 끝난 부분은 건너뛴다.
 # study2.sh 처럼 시작할 때 lock 을 지우지 않는다(두 Pod 가 같은 볼륨에서 함께 돈다).
 set -euo pipefail
@@ -23,7 +28,7 @@ from huggingface_hub import auth_check
 auth_check("Idavidrein/gpqa", repo_type="dataset")
 print("[check] GPQA 접근 OK")
 PY
-  df -h "$ACL_WORK" | tail -1 | awk '{print "[check] 볼륨 여유 " $4 " / " $2 " (양자화 모델 하나 약 8 GB, 새로 9개)"}'
+  df -h "$ACL_WORK" | tail -1 | awk '{print "[check] 볼륨 여유 " $4 " / " $2 " (새 양자화 모델: 4B 약 8 GB × 최대 15 + 7B 약 15 GB × 2 ≈ 150 GB; P10 모델 4개는 끝나면 prune 으로 지움 → 최대 약 120 GB)"}'
   for p in q4b__w3__self q4b__w3__wiki q4b__w4__self; do
     if [ -f "$ACL_WORK/models/$p/QUANT_DONE" ]; then
       echo "[check] 기존 양자화 모델 $p: 있음 ($(date -r "$ACL_WORK/models/$p/QUANT_DONE" '+%F %T'))"
@@ -32,7 +37,14 @@ PY
     fi
   done
   du -sh "$ACL_WORK"/models/* 2>/dev/null | sort -h | tail -25 || true
-  for t in P6 P7 P8; do echo "[check] $t: $(python scripts/run_acl.py steps "$t" "$MODEL" | wc -l) 단계"; done
+  for t in P6 P7 P8 P9 P10 P11; do echo "[check] $t: $(python scripts/run_acl.py steps "$t" q4b,r1q7 | wc -l) 단계"; done
+  python - <<'PY' || echo "[check] 경고: AWQ 클리핑 함수 점검 실패"
+import torch
+from qwer.quant import awq, rtn
+W = torch.randn(64, 256); X = torch.randn(512, 256); H = X.T @ X / 512
+Q, a = awq(W, H, X.abs().mean(0), 3, 128, clip=True)
+print(f"[check] AWQ(클리핑) 동작 OK: a={a}, 상대 오차 {(((W-Q)@H)*(W-Q)).sum()/((W@H)*W).sum():.4f}")
+PY
 }
 
 if [ "$TIERS" = "check" ]; then preflight; exit 0; fi
@@ -77,11 +89,16 @@ for TIER in "${TLIST[@]}"; do
     fi
     case "$STEP" in calib*|eval*) bash runpod/sync.sh "${STEP}" || true ;; esac
   done
+  if [ "$TIER" = "P10" ]; then python scripts/run_acl.py prune P10 || true; fi   # draw 1·2 모델은 greedy 셀 뒤 다시 쓰지 않음
   bash runpod/sync.sh "tier $TIER (${MODEL})" || true
   echo "[launch] $(date '+%F %T') 완료: $TIER $MODEL"
 done
 
-if [ "$STAY" = "--stay" ]; then
+if [ "${ACL_NO_PROBE:-0}" = "1" ]; then
+  # GCP VM(gcp/job.sh): 사후 측정은 RunPod 볼륨(기준 궤적이 있는 곳)에서 한다. 여기서는 push 만 하고 끝낸다.
+  bash runpod/sync.sh "dev4 $TIERS ($MODEL)" || true
+  echo "[launch] $(date '+%F %T') 사후 측정 건너뜀 (ACL_NO_PROBE=1)"
+elif [ "$STAY" = "--stay" ]; then
   ACL_INSIDE_TMUX=1 bash runpod/probe.sh
 else
   ACL_INSIDE_TMUX=1 bash runpod/probe.sh --stop

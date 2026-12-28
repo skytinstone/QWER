@@ -136,6 +136,7 @@ MODEL_NAME = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1":
 DEC_NAME = {"samp": "samp.", "greedy": "greedy", "samp2": "samp.\\ rep.", "greedy2": "greedy rep.",
             "t03": "$T{=}0.3$", "t10": "$T{=}1.0$"}
 BENCH_NAME = {"math500": "MATH", "aime": "AIME", "gsm8k": "GSM8K", "gpqa": "GPQA-D"}
+PREC_NAME = {"a3": "AWQ-W3"}   # Deviation 5: precision 'a3' = AWQ 3비트 (나머지는 대문자: W3, W4)
 
 
 def config_label(prec, calib=None):
@@ -152,7 +153,8 @@ def config_label(prec, calib=None):
             "human": "ref.-solution", "selfchat": "self-chat"}.get(calib, calib)
     if calib.startswith("mix"):
         name = f"{calib[3:]}\\% wiki"
-    return f"{prec.upper()}-{name}{seed}" if not calib.startswith("mix") else f"{prec.upper()}, {name}{seed}"
+    pname = PREC_NAME.get(prec, prec.upper())
+    return f"{pname}-{name}{seed}" if not calib.startswith("mix") else f"{pname}, {name}{seed}"
 
 
 def cell_label(cell_id):

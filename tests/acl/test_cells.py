@@ -146,8 +146,9 @@ def test_seed_replicates_and_cut(monkeypatch):
     from qwer.acl import quantize
 
     assert quantize.spec(parse("q4b__w3__self_s1__samp__math500"))["windows"].endswith("openr1_s1/windows.pt")
+    parse("r1q7__w3__self_s1__samp__math500")   # Deviation 5 (2026-12-28): R1-7B draw 1 허용
     with pytest.raises(ValueError):
-        parse("r1q7__w3__self_s1__samp__math500")
+        parse("q4h__w3__self_s1__samp__math500")
     monkeypatch.setenv("ACL_CUT_LEVEL", "5")   # q3r1, AIME w4/cl, r1q7 AIME wiki, r1q1, T=0.3 제외
     ids = [c.id for c in tier_cells("all")]
     assert not any(i.startswith(("q3r1__", "r1q1__")) or "__t03__" in i or i.startswith("r1q7__w3__wiki__") for i in ids)

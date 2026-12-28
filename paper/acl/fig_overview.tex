@@ -50,11 +50,13 @@
 \draw[dashed, ovLine, rounded corners=2pt] (0,-2.22) rectangle (15.6,-2.65);
 \node[anchor=west, text=ovInk] at (0.08,-2.435)
   {\textbf{Post hoc} (after unblinding, \S\ref{sec:mech}):\enspace KL(BF16\,$\|$\,W3) on BF16 traces\enspace$\cdot$\enspace
-   WikiText-2 perplexity\enspace$\cdot$\enspace reflection segments\enspace$\cdot$\enspace $\log p(\texttt{</think>})$};
+   WikiText-2 perplexity\enspace$\cdot$\enspace reflection segments\enspace$\cdot$\enspace length by difficulty level};
 \end{tikzpicture}
 \caption{Study design. One checkpoint is quantized with two calibration sets and decoded two ways; each W3 cell is
 compared with BF16 under the same decoding on the problems both solve. The grid gives the confirmatory result: the
-calibration data, not the decoding rule, decides whether the quantized model writes longer
-(\S\ref{sec:confirm}). The dashed band lists analyses added after unblinding. Grid values use the common six-cell set and differ slightly from Table~\ref{tab:metrics}.}
+calibration data, not the decoding rule, decides whether solved MATH-500 problems get longer (\S\ref{sec:resmain}).
+The dashed band lists analyses added after unblinding. Grid values use the $n$ problems solved in all six cells; the
+cell-wise values of Table~\ref{tab:main} use each cell's own problem set ($-8.2\%$ for W3-self under sampling): the
+common set drops the harder problems that W3-wiki fails, and W3-self shortens easy problems most.}
 \label{fig:overview}
 \end{figure*}
