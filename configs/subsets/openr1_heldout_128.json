@@ -1,0 +1,811 @@
+{
+ "dataset": "open-r1/OpenR1-Math-220k",
+ "config": "default",
+ "split": "train",
+ "revision": "e4e141ec9dea9f8326f4d347be56105859b2bd68",
+ "n_rows": 93733,
+ "data_files": [
+  "data/train-00000-of-00010.parquet",
+  "data/train-00001-of-00010.parquet",
+  "data/train-00002-of-00010.parquet",
+  "data/train-00003-of-00010.parquet",
+  "data/train-00004-of-00010.parquet",
+  "data/train-00005-of-00010.parquet",
+  "data/train-00006-of-00010.parquet",
+  "data/train-00007-of-00010.parquet",
+  "data/train-00008-of-00010.parquet",
+  "data/train-00009-of-00010.parquet"
+ ],
+ "selection": "rows = numpy.random.default_rng(0).permutation(n_rows) (same permutation as openr1_math_256), scanned from the LAST position backwards; first 128 rows with a non-empty answer that are not in openr1_math_256, not used by the E1 r1trace/human windows (results/acl/calib/q4b_{r1trace,human}*.json), not a NuminaMath-1.5 subset problem (normalized string), and do not overlap MATH-500, AIME 2024/2025, GSM8K test or GPQA-Diamond (scripts/check_overlap.py: normalized exact or char 13-gram overlap >= 0.5). ids keep the permutation position. Deviation 7 (docs/preregistration_acl.md section 12).",
+ "n": 128,
+ "items": [
+  {
+   "id": "openr1_heldout-93732",
+   "row": 33375,
+   "answer": "x_{1}=\\frac{\\pi}{6}(6k+1),x_{2}=\\operatorname{arctg}\\frac{-2\\sqrt{3}-3}{3}+\\pin,x_{3}=\\operatorname{arctg}\\frac{-2\\sqrt{3}+3}{3}+\\pi,\\text{where}k,n\\text{}\\inZ",
+   "problem_sha1": "cc24ce4c77927d3b"
+  },
+  {
+   "id": "openr1_heldout-93731",
+   "row": 48632,
+   "answer": "\\text{The locus of the centers of gravity of triangles is a circle centered at } \\left( \\frac{2a}{3}, 0 \\right) \\text{ with radius } \\frac{4R}{3}.",
+   "problem_sha1": "1446c4662faa54be"
+  },
+  {
+   "id": "openr1_heldout-93730",
+   "row": 81321,
+   "answer": "30",
+   "problem_sha1": "5f0d87eaceb07896"
+  },
+  {
+   "id": "openr1_heldout-93729",
+   "row": 61469,
+   "answer": "A+5p+25\\pi",
+   "problem_sha1": "8f8b75cc26466a27"
+  },
+  {
+   "id": "openr1_heldout-93728",
+   "row": 75702,
+   "answer": "32",
+   "problem_sha1": "d1cec7ab0b94bd72"
+  },
+  {
+   "id": "openr1_heldout-93727",
+   "row": 20795,
+   "answer": "90",
+   "problem_sha1": "f5c95f90c725489b"
+  },
+  {
+   "id": "openr1_heldout-93726",
+   "row": 31352,
+   "answer": "20",
+   "problem_sha1": "57e154278c54ef3f"
+  },
+  {
+   "id": "openr1_heldout-93725",
+   "row": 7246,
+   "answer": "\\frac{\\pi}{2}",
+   "problem_sha1": "5b80faaefb38d561"
+  },
+  {
+   "id": "openr1_heldout-93724",
+   "row": 22905,
+   "answer": "243",
+   "problem_sha1": "ac39bfcacb504bc3"
+  },
+  {
+   "id": "openr1_heldout-93723",
+   "row": 31601,
+   "answer": "881",
+   "problem_sha1": "721bf25d7b261b7f"
+  },
+  {
+   "id": "openr1_heldout-93722",
+   "row": 39493,
+   "answer": "3",
+   "problem_sha1": "d6c6c1eabc5e697d"
+  },
+  {
+   "id": "openr1_heldout-93721",
+   "row": 18783,
+   "answer": "15",
+   "problem_sha1": "bb6ad99dbc4206df"
+  },
+  {
+   "id": "openr1_heldout-93720",
+   "row": 32703,
+   "answer": "x_{1}=0,x_{2}=\\frac{-9+\\sqrt{12}}{3},x_{3}=\\frac{-9-\\sqrt{12}}{3}",
+   "problem_sha1": "f1ddeba049bb1c6f"
+  },
+  {
+   "id": "openr1_heldout-93719",
+   "row": 66023,
+   "answer": "4k",
+   "problem_sha1": "ab8cee5145f207ec"
+  },
+  {
+   "id": "openr1_heldout-93718",
+   "row": 49133,
+   "answer": "7",
+   "problem_sha1": "e0224b1ec01ffbed"
+  },
+  {
+   "id": "openr1_heldout-93717",
+   "row": 59399,
+   "answer": "v\\in(56;120)",
+   "problem_sha1": "2c6980525b8b1505"
+  },
+  {
+   "id": "openr1_heldout-93716",
+   "row": 14156,
+   "answer": "[\\frac{\\sqrt{5}}{5},\\frac{1}{2}]",
+   "problem_sha1": "436030ab7bebcaad"
+  },
+  {
+   "id": "openr1_heldout-93715",
+   "row": 37040,
+   "answer": "\\frac{\\sqrt{3}}{\\sqrt{5}}",
+   "problem_sha1": "c76b10a8806458f3"
+  },
+  {
+   "id": "openr1_heldout-93714",
+   "row": 62960,
+   "answer": "7",
+   "problem_sha1": "03b681203de107f4"
+  },
+  {
+   "id": "openr1_heldout-93713",
+   "row": 55487,
+   "answer": "7or38",
+   "problem_sha1": "ae8cda5d3bdeafad"
+  },
+  {
+   "id": "openr1_heldout-93712",
+   "row": 69747,
+   "answer": "9800",
+   "problem_sha1": "422ce1424886e3b6"
+  },
+  {
+   "id": "openr1_heldout-93711",
+   "row": 45831,
+   "answer": "800",
+   "problem_sha1": "562d9cd183069941"
+  },
+  {
+   "id": "openr1_heldout-93710",
+   "row": 75686,
+   "answer": "C",
+   "problem_sha1": "215d84c4af2e731f"
+  },
+  {
+   "id": "openr1_heldout-93709",
+   "row": 84794,
+   "answer": "\\frac{2009!+1}{2009!}",
+   "problem_sha1": "d0a4a34a5d2f42cc"
+  },
+  {
+   "id": "openr1_heldout-93708",
+   "row": 31022,
+   "answer": "B",
+   "problem_sha1": "b5d3a673802387f9"
+  },
+  {
+   "id": "openr1_heldout-93707",
+   "row": 78809,
+   "answer": "a",
+   "problem_sha1": "61b64606b4e9977f"
+  },
+  {
+   "id": "openr1_heldout-93706",
+   "row": 70200,
+   "answer": "5",
+   "problem_sha1": "2089303917eef5bf"
+  },
+  {
+   "id": "openr1_heldout-93705",
+   "row": 55025,
+   "answer": "1, e^{2\\pi i / 5}, e^{4\\pi i / 5}, e^{6\\pi i / 5}, e^{8\\pi i / 5}",
+   "problem_sha1": "fe1af926c7ebf67f"
+  },
+  {
+   "id": "openr1_heldout-93704",
+   "row": 80591,
+   "answer": "\\frac{\\sqrt{21}}{3}",
+   "problem_sha1": "a870c27555b92aff"
+  },
+  {
+   "id": "openr1_heldout-93703",
+   "row": 41740,
+   "answer": "182",
+   "problem_sha1": "530d3eb27e23842d"
+  },
+  {
+   "id": "openr1_heldout-93702",
+   "row": 51816,
+   "answer": "2",
+   "problem_sha1": "b839744d04aa061b"
+  },
+  {
+   "id": "openr1_heldout-93701",
+   "row": 67424,
+   "answer": "300",
+   "problem_sha1": "61323eb865e8cc1e"
+  },
+  {
+   "id": "openr1_heldout-93700",
+   "row": 60328,
+   "answer": "9",
+   "problem_sha1": "da933cfc4c3e110d"
+  },
+  {
+   "id": "openr1_heldout-93699",
+   "row": 2729,
+   "answer": "(1;1),(1;2),(2;4)",
+   "problem_sha1": "3024833bab2867b3"
+  },
+  {
+   "id": "openr1_heldout-93698",
+   "row": 58043,
+   "answer": "1369",
+   "problem_sha1": "75cca3c129ab66e0"
+  },
+  {
+   "id": "openr1_heldout-93697",
+   "row": 13882,
+   "answer": "\\frac{1}{\\sinh^3x}",
+   "problem_sha1": "bfce04a88c7e1c16"
+  },
+  {
+   "id": "openr1_heldout-93696",
+   "row": 26161,
+   "answer": "C",
+   "problem_sha1": "468910473e536ff4"
+  },
+  {
+   "id": "openr1_heldout-93695",
+   "row": 72293,
+   "answer": "48\\sqrt{3}",
+   "problem_sha1": "2fe0a82cb553202d"
+  },
+  {
+   "id": "openr1_heldout-93694",
+   "row": 45363,
+   "answer": "119",
+   "problem_sha1": "0d9e82e069a90eae"
+  },
+  {
+   "id": "openr1_heldout-93693",
+   "row": 62746,
+   "answer": "\\frac{}{2\\sin2\\alpha}",
+   "problem_sha1": "890aa524f3ba97ed"
+  },
+  {
+   "id": "openr1_heldout-93692",
+   "row": 75389,
+   "answer": "(m,n) = (1,1), (43,13), (49,37)",
+   "problem_sha1": "c26c863ffc3387bd"
+  },
+  {
+   "id": "openr1_heldout-93691",
+   "row": 1622,
+   "answer": "\\mathbb{R}\\setminus{\\frac{\\pi}{2}+\\pik\\midk\\in\\mathbb{Z}}",
+   "problem_sha1": "2841c996458a2e44"
+  },
+  {
+   "id": "openr1_heldout-93690",
+   "row": 28973,
+   "answer": "\\frac{5}{4}-\\frac{3\\pi}{8}",
+   "problem_sha1": "4b9812b052d07ac2"
+  },
+  {
+   "id": "openr1_heldout-93689",
+   "row": 32710,
+   "answer": "18",
+   "problem_sha1": "9626f7cbfc431fb8"
+  },
+  {
+   "id": "openr1_heldout-93688",
+   "row": 42428,
+   "answer": "36",
+   "problem_sha1": "588a0492587c9d96"
+  },
+  {
+   "id": "openr1_heldout-93687",
+   "row": 2944,
+   "answer": "3",
+   "problem_sha1": "416ea343822a41d9"
+  },
+  {
+   "id": "openr1_heldout-93686",
+   "row": 92591,
+   "answer": "17",
+   "problem_sha1": "64dd790755c6a4dc"
+  },
+  {
+   "id": "openr1_heldout-93685",
+   "row": 23228,
+   "answer": "11",
+   "problem_sha1": "735cda5a6427d08b"
+  },
+  {
+   "id": "openr1_heldout-93684",
+   "row": 15290,
+   "answer": "BP:PK=1,AP:PM=3:1",
+   "problem_sha1": "16a7961e0404aa1f"
+  },
+  {
+   "id": "openr1_heldout-93683",
+   "row": 66581,
+   "answer": "3",
+   "problem_sha1": "2ebb754e862ce9fb"
+  },
+  {
+   "id": "openr1_heldout-93682",
+   "row": 92731,
+   "answer": ":b=\\sqrt{3}:1",
+   "problem_sha1": "10d312e87cdb7598"
+  },
+  {
+   "id": "openr1_heldout-93681",
+   "row": 85528,
+   "answer": "5",
+   "problem_sha1": "9e5526cbcc2d6906"
+  },
+  {
+   "id": "openr1_heldout-93680",
+   "row": 757,
+   "answer": "P(x) = c (x^2 + 3)",
+   "problem_sha1": "5f93f8d820d06413"
+  },
+  {
+   "id": "openr1_heldout-93679",
+   "row": 68888,
+   "answer": "\\widehat{H_{A}H_{B}H_{C}}=180-2\\widehat{B},\\widehat{H_{B}H_{C}H_{A}}=180-2\\widehat{C},\\widehat{H_{C}H_{A}H_{B}}=180-2\\widehat{A}",
+   "problem_sha1": "38bc82c2429cadbf"
+  },
+  {
+   "id": "openr1_heldout-93678",
+   "row": 45891,
+   "answer": "2018",
+   "problem_sha1": "de655d4af701ed15"
+  },
+  {
+   "id": "openr1_heldout-93677",
+   "row": 42642,
+   "answer": "7",
+   "problem_sha1": "e0e50e05b2ad0e96"
+  },
+  {
+   "id": "openr1_heldout-93676",
+   "row": 8348,
+   "answer": "2025,5609,proof",
+   "problem_sha1": "7ae74563e82d481b"
+  },
+  {
+   "id": "openr1_heldout-93675",
+   "row": 30540,
+   "answer": "2^{2020}",
+   "problem_sha1": "6af85b2a63943b92"
+  },
+  {
+   "id": "openr1_heldout-93674",
+   "row": 42449,
+   "answer": "4494",
+   "problem_sha1": "a64de64d217e4fe8"
+  },
+  {
+   "id": "openr1_heldout-93673",
+   "row": 2124,
+   "answer": "C",
+   "problem_sha1": "8653df6a6a966a0b"
+  },
+  {
+   "id": "openr1_heldout-93672",
+   "row": 3065,
+   "answer": "z=1orz=2",
+   "problem_sha1": "edaa089b4b9343b4"
+  },
+  {
+   "id": "openr1_heldout-93671",
+   "row": 88478,
+   "answer": "Yes",
+   "problem_sha1": "81e375f908ac9c54"
+  },
+  {
+   "id": "openr1_heldout-93670",
+   "row": 37564,
+   "answer": "30",
+   "problem_sha1": "825c37e32e949363"
+  },
+  {
+   "id": "openr1_heldout-93669",
+   "row": 74895,
+   "answer": "\\frac{2023}{4044}",
+   "problem_sha1": "dd26acfdc859eb92"
+  },
+  {
+   "id": "openr1_heldout-93668",
+   "row": 84458,
+   "answer": "12",
+   "problem_sha1": "de587d910d4e337b"
+  },
+  {
+   "id": "openr1_heldout-93667",
+   "row": 66842,
+   "answer": "(1, 1, 1)",
+   "problem_sha1": "1fc969867da832b5"
+  },
+  {
+   "id": "openr1_heldout-93666",
+   "row": 47779,
+   "answer": "90",
+   "problem_sha1": "f83914d959eacf2a"
+  },
+  {
+   "id": "openr1_heldout-93665",
+   "row": 65539,
+   "answer": "28",
+   "problem_sha1": "e93fe93d5953563e"
+  },
+  {
+   "id": "openr1_heldout-93664",
+   "row": 700,
+   "answer": "\\Sigma_{}=\\frac{\\sqrt[100]{}-}",
+   "problem_sha1": "e3724ec0607b0e38"
+  },
+  {
+   "id": "openr1_heldout-93663",
+   "row": 78165,
+   "answer": "1",
+   "problem_sha1": "862d279df106dcdf"
+  },
+  {
+   "id": "openr1_heldout-93662",
+   "row": 1937,
+   "answer": "15",
+   "problem_sha1": "496f5268678bd3c3"
+  },
+  {
+   "id": "openr1_heldout-93661",
+   "row": 11452,
+   "answer": "5",
+   "problem_sha1": "19236b1ba212dc94"
+  },
+  {
+   "id": "openr1_heldout-93660",
+   "row": 10935,
+   "answer": "B",
+   "problem_sha1": "0d1122a1a5074b18"
+  },
+  {
+   "id": "openr1_heldout-93659",
+   "row": 83537,
+   "answer": "\\frac{+-}{2}",
+   "problem_sha1": "993c85ca92522606"
+  },
+  {
+   "id": "openr1_heldout-93658",
+   "row": 86233,
+   "answer": "\\sqrt{3}+\\sqrt{5}-2",
+   "problem_sha1": "197856c350704507"
+  },
+  {
+   "id": "openr1_heldout-93657",
+   "row": 7940,
+   "answer": "12",
+   "problem_sha1": "e52ab56b6c4f8644"
+  },
+  {
+   "id": "openr1_heldout-93656",
+   "row": 83266,
+   "answer": "(2, 2)",
+   "problem_sha1": "8f634b5e02889ebf"
+  },
+  {
+   "id": "openr1_heldout-93655",
+   "row": 64620,
+   "answer": "320",
+   "problem_sha1": "8f1c9abf97bb7e97"
+  },
+  {
+   "id": "openr1_heldout-93654",
+   "row": 20626,
+   "answer": "3",
+   "problem_sha1": "9eeddcc1b5be8598"
+  },
+  {
+   "id": "openr1_heldout-93653",
+   "row": 42168,
+   "answer": "C",
+   "problem_sha1": "7c07b9980ca160d3"
+  },
+  {
+   "id": "openr1_heldout-93652",
+   "row": 46867,
+   "answer": "146",
+   "problem_sha1": "5608c634b4ba42d3"
+  },
+  {
+   "id": "openr1_heldout-93651",
+   "row": 19119,
+   "answer": "B",
+   "problem_sha1": "39ea8dac9702b143"
+  },
+  {
+   "id": "openr1_heldout-93650",
+   "row": 87404,
+   "answer": "B",
+   "problem_sha1": "485c99b99599942a"
+  },
+  {
+   "id": "openr1_heldout-93649",
+   "row": 89640,
+   "answer": "10",
+   "problem_sha1": "d13277c7fb0496b9"
+  },
+  {
+   "id": "openr1_heldout-93648",
+   "row": 48520,
+   "answer": "60",
+   "problem_sha1": "071a6b143b4abd0c"
+  },
+  {
+   "id": "openr1_heldout-93647",
+   "row": 83098,
+   "answer": "\\langle-\\infty,-\\sqrt{5}\\rangle\\cup[2+\\sqrt{2},+\\infty\\rangle",
+   "problem_sha1": "e1dd65b9b3614507"
+  },
+  {
+   "id": "openr1_heldout-93646",
+   "row": 46489,
+   "answer": "\\frac{1}{3} \\leqslant a^{2}-a b+b^{2} \\leqslant 3",
+   "problem_sha1": "aacd8d10c3f22f5a"
+  },
+  {
+   "id": "openr1_heldout-93645",
+   "row": 5564,
+   "answer": "\\text{Alice}",
+   "problem_sha1": "4035881c5a192215"
+  },
+  {
+   "id": "openr1_heldout-93644",
+   "row": 15131,
+   "answer": "3^{n}-3\\cdot2^{n}+3",
+   "problem_sha1": "47b7d9357d42ee55"
+  },
+  {
+   "id": "openr1_heldout-93643",
+   "row": 43466,
+   "answer": "2",
+   "problem_sha1": "4968f8526c93f94d"
+  },
+  {
+   "id": "openr1_heldout-93642",
+   "row": 82466,
+   "answer": "\\frac{\\sqrt{3}}{3}",
+   "problem_sha1": "ce65613ecc6b93dc"
+  },
+  {
+   "id": "openr1_heldout-93641",
+   "row": 88457,
+   "answer": "B<C<A<D",
+   "problem_sha1": "8eaf9c1208a0eafb"
+  },
+  {
+   "id": "openr1_heldout-93640",
+   "row": 24852,
+   "answer": "f(x)={\\begin{pmatrix}\\frac{1}{0.5+x},x\\neq-0.5,\\\\0.5,-0.50\\end{pmatrix}.}",
+   "problem_sha1": "93754320e900ec32"
+  },
+  {
+   "id": "openr1_heldout-93639",
+   "row": 68334,
+   "answer": "2^{\\frac{8}{3}}^{\\frac{10}{9}}b^{-\\frac{11}{9}}",
+   "problem_sha1": "ca372ba0ea3c2aef"
+  },
+  {
+   "id": "openr1_heldout-93638",
+   "row": 10468,
+   "answer": "D",
+   "problem_sha1": "06c0c8ec6b3bf242"
+  },
+  {
+   "id": "openr1_heldout-93637",
+   "row": 21286,
+   "answer": "3\\alpha-\\beta=180",
+   "problem_sha1": "14d177043b556bda"
+  },
+  {
+   "id": "openr1_heldout-93636",
+   "row": 54804,
+   "answer": "2^n",
+   "problem_sha1": "307adc3e979e2641"
+  },
+  {
+   "id": "openr1_heldout-93635",
+   "row": 33260,
+   "answer": "532",
+   "problem_sha1": "6068260e4e74dd1d"
+  },
+  {
+   "id": "openr1_heldout-93634",
+   "row": 80728,
+   "answer": "unstablenode",
+   "problem_sha1": "4d7df8eff61cc9a2"
+  },
+  {
+   "id": "openr1_heldout-93633",
+   "row": 44687,
+   "answer": "409",
+   "problem_sha1": "382f7047f883c4ad"
+  },
+  {
+   "id": "openr1_heldout-93632",
+   "row": 51,
+   "answer": "9",
+   "problem_sha1": "9f111e97bded5a85"
+  },
+  {
+   "id": "openr1_heldout-93631",
+   "row": 17588,
+   "answer": "1",
+   "problem_sha1": "71d55ad987c34691"
+  },
+  {
+   "id": "openr1_heldout-93630",
+   "row": 36517,
+   "answer": "f(n)=n+667",
+   "problem_sha1": "8ba1de8f33594659"
+  },
+  {
+   "id": "openr1_heldout-93629",
+   "row": 2791,
+   "answer": "\\frac{\\pi^2}{4}",
+   "problem_sha1": "d240040d474e189e"
+  },
+  {
+   "id": "openr1_heldout-93628",
+   "row": 57907,
+   "answer": "0.032",
+   "problem_sha1": "636c3bc6d4ce33cc"
+  },
+  {
+   "id": "openr1_heldout-93627",
+   "row": 76811,
+   "answer": "15",
+   "problem_sha1": "22b4f44d1655d1a1"
+  },
+  {
+   "id": "openr1_heldout-93626",
+   "row": 3761,
+   "answer": "3355,2002001,399960001,12024014",
+   "problem_sha1": "8cfc3bd7116826b6"
+  },
+  {
+   "id": "openr1_heldout-93625",
+   "row": 20236,
+   "answer": "635",
+   "problem_sha1": "97266fdaa3d07dff"
+  },
+  {
+   "id": "openr1_heldout-93624",
+   "row": 3944,
+   "answer": "\\sqrt{\\frac{12}{n(n^{2}-1)}}",
+   "problem_sha1": "4849f017166f7565"
+  },
+  {
+   "id": "openr1_heldout-93623",
+   "row": 42242,
+   "answer": "289578289or361722361",
+   "problem_sha1": "72b7a0723307e006"
+  },
+  {
+   "id": "openr1_heldout-93622",
+   "row": 21608,
+   "answer": "x-1",
+   "problem_sha1": "cac443ad8ab8f728"
+  },
+  {
+   "id": "openr1_heldout-93621",
+   "row": 33921,
+   "answer": "\\frac{3}{10}\\pi",
+   "problem_sha1": "c4a18095f659b33f"
+  },
+  {
+   "id": "openr1_heldout-93620",
+   "row": 84674,
+   "answer": "\\frac{4}{20-\\pi}",
+   "problem_sha1": "456d4271db271914"
+  },
+  {
+   "id": "openr1_heldout-93619",
+   "row": 71681,
+   "answer": "7399.26",
+   "problem_sha1": "5ab7b042e4da3264"
+  },
+  {
+   "id": "openr1_heldout-93618",
+   "row": 63518,
+   "answer": "24 \\sqrt{2}",
+   "problem_sha1": "2f2adb3f9b80e29e"
+  },
+  {
+   "id": "openr1_heldout-93617",
+   "row": 65649,
+   "answer": "(p-1)(q+1)",
+   "problem_sha1": "ff6ea78d451f3b71"
+  },
+  {
+   "id": "openr1_heldout-93616",
+   "row": 82030,
+   "answer": "Q",
+   "problem_sha1": "b091e0891e948184"
+  },
+  {
+   "id": "openr1_heldout-93615",
+   "row": 48973,
+   "answer": "(\\sqrt{A}+\\sqrt{B})^{2}",
+   "problem_sha1": "ea922bc914a8e21e"
+  },
+  {
+   "id": "openr1_heldout-93614",
+   "row": 58048,
+   "answer": "3",
+   "problem_sha1": "a3d2be3ba574efcb"
+  },
+  {
+   "id": "openr1_heldout-93613",
+   "row": 2389,
+   "answer": "k=0 \\text{ or } 2",
+   "problem_sha1": "2c51806bc2894fab"
+  },
+  {
+   "id": "openr1_heldout-93612",
+   "row": 73096,
+   "answer": "3\\sqrt{10}",
+   "problem_sha1": "d20dd6ee0548ae61"
+  },
+  {
+   "id": "openr1_heldout-93611",
+   "row": 75792,
+   "answer": "\\sqrt{5}",
+   "problem_sha1": "ddb8ace7fb9c0f22"
+  },
+  {
+   "id": "openr1_heldout-93610",
+   "row": 14749,
+   "answer": "A",
+   "problem_sha1": "e4d1d90a2fbc6a70"
+  },
+  {
+   "id": "openr1_heldout-93609",
+   "row": 23683,
+   "answer": "64",
+   "problem_sha1": "1490a1ad389022bc"
+  },
+  {
+   "id": "openr1_heldout-93608",
+   "row": 48150,
+   "answer": "\\frac{9\\pi}{2}-8",
+   "problem_sha1": "cffc3dda09625bb8"
+  },
+  {
+   "id": "openr1_heldout-93607",
+   "row": 72613,
+   "answer": "\\frac{3}{8}",
+   "problem_sha1": "489cd6052a29ac20"
+  },
+  {
+   "id": "openr1_heldout-93606",
+   "row": 706,
+   "answer": "f(x)={\\begin{pmatrix}\\frac{2}{2-x},&0\\leqslantx<2\\\\0,&x\\geqslant2\\end{pmatrix}.}",
+   "problem_sha1": "f6ece5ea48107934"
+  },
+  {
+   "id": "openr1_heldout-93605",
+   "row": 74211,
+   "answer": "\\frac{27}{13}",
+   "problem_sha1": "a24f19f19352d64e"
+  }
+ ],
+ "excluded": [],
+ "n_empty_answer_skipped": 0,
+ "checked_against": {
+  "benchmarks": {
+   "math500": 500,
+   "aime24": 30,
+   "aime25": 30,
+   "gsm8k": 1319,
+   "gpqa_diamond": 198
+  },
+  "e1_manifests": [
+   "q4b_r1trace.json",
+   "q4b_r1trace_s1.json",
+   "q4b_human.json",
+   "q4b_human_s1.json"
+  ],
+  "numinamath15_256": 256,
+  "openr1_math_256": 256
+ },
+ "git_commit": "8f9acea"
+}

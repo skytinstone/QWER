@@ -14,6 +14,10 @@
     python scripts/run_acl.py probe-list                    # 사후 예측 분석(M) 대상 prefix (MATH-500 samp 완료, 미측정)
     python scripts/run_acl.py probe <prefix> [--cleanup]    # 설정 하나 측정 → results/acl/probe/<prefix>.json (--cleanup: 새로 만든 모델은 측정 후 삭제)
     python scripts/run_acl.py textfeat [model ...]          # 사후 텍스트 분석(T): 생성 텍스트 → results/acl/textstats/
+    python scripts/run_acl.py rres-heldout                  # Deviation 7: 보류 128문제 → configs/subsets/openr1_heldout_128.json (CPU)
+    python scripts/run_acl.py rres-detcheck <prefix>        # Deviation 7: 같은 창으로 메모리에서 다시 양자화해 저장된 가중치와 비트 비교
+    python scripts/run_acl.py rres-hs                       # Deviation 7: 보류 궤적(BF16) → H_s ($ACL_WORK/rres/q4b/)
+    python scripts/run_acl.py rres [--main] [--extra] [--cleanup] [prefix ...]   # Deviation 7: R → results/acl/rres/<prefix>.json
     python scripts/run_acl.py probe2-list                   # 메커니즘 측정 v2 대상 (probe.MECH_PREFIXES 순서, MATH-500 samp 완료, 미측정)
     python scripts/run_acl.py probe2 <prefix> [--cleanup]   # 메커니즘 측정 v2 → results/acl/probe2/<prefix>.json (Deviation 5)
     python scripts/run_acl.py textfeat2 [model ...]         # 첫 정답 후보 위치 → results/acl/textstats2/ (Deviation 5)
@@ -175,6 +179,15 @@ def main(argv=None):
     p2.add_argument("--cleanup", action="store_true")
     t2 = sub.add_parser("textfeat2")
     t2.add_argument("models", nargs="*")
+    sub.add_parser("rres-heldout")
+    dc = sub.add_parser("rres-detcheck")
+    dc.add_argument("prefix")
+    sub.add_parser("rres-hs")
+    rr = sub.add_parser("rres")
+    rr.add_argument("prefixes", nargs="*")
+    rr.add_argument("--main", action="store_true")     # 주 22개 (사전등록 12절)
+    rr.add_argument("--extra", action="store_true")    # 기술용 W4·AWQ·cl (판정에 쓰지 않음)
+    rr.add_argument("--cleanup", action="store_true")  # 여기서 다시 만든 모델은 잰 뒤 삭제
     st = sub.add_parser("status")
     st.add_argument("model", nargs="?")
     a = p.parse_args(argv)
@@ -245,6 +258,29 @@ def main(argv=None):
         from qwer.acl import textfeat
 
         print(f"[textfeat2] {textfeat.run_v2(a.models or None)} 셀 처리")
+        return 0
+    if a.cmd.startswith("rres"):
+        from qwer.acl import hessres
+
+        if a.cmd == "rres-heldout":
+            hessres.build_heldout()
+            return 0
+        if a.cmd == "rres-detcheck":
+            hessres.run_detcheck(a.prefix)
+            return 0
+        if a.cmd == "rres-hs":
+            hessres.run_hs()
+            return 0
+        pre = list(a.prefixes) + (list(hessres.MAIN_PREFIXES) if a.main else []) + \
+            (list(hessres.EXTRA_PREFIXES) if a.extra else [])
+        if not pre:
+            print("[rres] 설정 없음 (--main, --extra 또는 prefix)")
+            return 1
+        hessres.run_measure(list(dict.fromkeys(pre)), cleanup=a.cleanup)
+        missing = [p for p in pre if not hessres.out_path(p).exists()]
+        if missing:
+            print(f"[rres] 결과 없는 설정 {len(missing)}개: {missing}")
+            return 3
         return 0
     if a.cmd == "status":
         print(evaluate.status(a.model))
