@@ -14,6 +14,12 @@ sudo mkdir -p /workspace && sudo chown "$(id -u):$(id -g)" /workspace
 for t in git tmux curl; do
   command -v "$t" >/dev/null || { sudo apt-get update -y -qq && sudo apt-get install -y -qq git tmux curl >/dev/null; break; }
 done
+# g++: vLLM 0.33 의 FlashInfer 가 첫 실행 때 샘플링 커널을 nvcc 로 JIT 컴파일한다. Deep Learning VM 이미지에는 gcc 만 있고
+# g++(cc1plus)가 없어 엔진 시작이 실패했다(2026-12-28, docs/decision_log.md). 컴파일이 되는지로 확인한다
+echo 'int main(){return 0;}' | g++ -x c++ - -o /tmp/qwer_gxx_test >/dev/null 2>&1 || {
+  sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 update -y -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y -qq g++ >/dev/null
+}
 
 # Deep Learning VM 은 첫 부팅 때 드라이버를 설치한다(수 분). 끝날 때까지 기다린다.
 for i in $(seq 1 60); do

@@ -1,1 +1,0 @@
-{"vm": "qwer-a100", "tiers": "P8,P11", "models": "q4b,r1q7", "status": "done", "exit_code": 0, "started": "2026-12-28T03:35:11+0000", "finished": "2026-12-28T05:12:27+0000", "commit": "aa19b41"}
