@@ -161,3 +161,10 @@ conditional:
     - q4b__w3__self_s1__samp__aime
     - q4b__w3__self_s2__greedy__aime
     - q4b__w3__self_s2__samp__aime
+  # Deviation 9 (2026-12-28, 출력 생성 전 고정): docs/preregistration_acl.md 14절. E1 네 소스를 GSM8K 에서 기술만(검정 없음).
+  # 양자화 모델은 P6 의 draw 0 (같은 창·같은 가중치)을 쓴다. P6–P11 이 끝난 뒤 실행.
+  P15:  # E1 소스 × GSM8K samp, draw 0. 작성자 → 형식 → 내용 → self 생성 비수학 순(P6 과 같은 순서)
+    - q4b__w3__r1trace__samp__gsm8k
+    - q4b__w3__wikithink__samp__gsm8k
+    - q4b__w3__human__samp__gsm8k
+    - q4b__w3__selfchat__samp__gsm8k

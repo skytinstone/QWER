@@ -40,7 +40,7 @@ PY
     fi
   done
   du -sh "$ACL_WORK"/models/* 2>/dev/null | sort -h | tail -25 || true
-  for t in P6 P7 P8 P9 P10 P11 P12; do echo "[check] $t: $(python scripts/run_acl.py steps "$t" q4b,r1q7 | wc -l) 단계"; done
+  for t in P6 P7 P8 P9 P10 P11 P12 P15; do echo "[check] $t: $(python scripts/run_acl.py steps "$t" q4b,r1q7 | wc -l) 단계"; done
   python - <<'PY' || echo "[check] 경고: AWQ 클리핑 함수 점검 실패"
 import torch
 from qwer.quant import awq, rtn

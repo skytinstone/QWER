@@ -142,7 +142,7 @@ def is_dev4(prefix, bench=None):
 
 # Deviation 5 (2026-12-28)도 같은 원칙: plan.yaml 의 P6 이후 등급에만 있는 셀·설정은 이 파일(과 acl_reanalysis)에 넣지 않는다.
 # 셀 단위(greedy draw 1·2 처럼 기존 설정의 새 디코딩)와 설정 단위(AWQ, R1-7B draw 1 처럼 새 양자화 모델)를 나눠 본다.
-LATE_TIERS = ("P6", "P7", "P8", "P9", "P10", "P11")
+LATE_TIERS = ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P15")   # P12 = Deviation 6 (11절), P15 = Deviation 9 (14절)
 
 
 @lru_cache(maxsize=None)
