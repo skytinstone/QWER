@@ -19,16 +19,16 @@ lock 은 장비를 넘어 공유되지 않으므로 같은 등급을 두 곳에 
 # Mac, 한 번
 brew install --cask google-cloud-sdk && gcloud auth login && gcloud config set project <프로젝트 ID>
 bash gcp/create_vm.sh qwer-a100                       # a2-ultragpu-1g Spot, us-central1-a → -c
-gcloud compute ssh qwer-a100                          # VM 으로
-# VM
-git clone -b acl2027 https://github.com/skytinstone/QWER.git && bash QWER/gcp/setup_vm.sh   # 토큰 입력(화면에 안 보임)
-bash QWER/gcp/job.sh start P8,P11 q4b,r1q7            # tmux 세션 dev4, 로그 /workspace/logs/acl_dev4.log
-# Mac: Spot 회수 대비 감시 (VM 이 꺼지면 다시 켬, 끝 표시가 push 되면 멈춤)
-caffeinate -i bash gcp/watch.sh qwer-a100 P8,P11
+bash gcp/save_secrets.sh                              # 토큰을 Mac 의 ~/.config/qwer/secrets.env (600) 에
+# Mac: "될 때까지" 감시 — VM 켜기 → 첫 접속 때 토큰 전달·레포·작업 등록 → 회수될 때마다 다시 켜기 → 끝 표시가 push 되면 멈춤
+nohup caffeinate -i bash gcp/watch.sh qwer-a100 P8,P11 q4b,r1q7 >> ~/.cache/qwer/watch.log 2>&1 &
+tail -f ~/.cache/qwer/watch.log
+# VM 화면을 직접 볼 때
+gcloud compute ssh qwer-a100 -- -t tmux attach -t dev4   # 빠져나오기 Ctrl-b d
 ```
 
 ## 동작
-- 회수되면 VM 은 정지(STOP)되고 디스크는 남는다. 다시 켜지면 `gcp/startup.sh` → `job.sh resume` 이 끝난 단계를 건너뛰고 이어서 돈다.
+- 회수되면 VM 은 정지(STOP)되고 디스크는 남는다. 다시 켜지면 `gcp/startup.sh` → `job.sh resume` → (설정이 안 끝났으면 `setup_vm.sh` 부터, 표시 `~/.config/qwer/setup_done`) → 끝난 단계를 건너뛰고 이어서 돈다.
 - 끝나면 `results/acl/gcp/<VM>__P8-P11.json`(done|failed) 을 push 하고 60초 뒤 VM 을 끈다(`QWER_KEEP_VM=1` 이면 그대로).
 - 비밀값은 VM 의 `~/.config/qwer/secrets.env`(600)에만. 레포·노트북에 쓰지 않는다.
 - 생성 텍스트는 VM 디스크 `/workspace/texts` 에 남는다(공개 레포·외부로 내보내지 않음). VM 을 지우면 함께 지워진다.

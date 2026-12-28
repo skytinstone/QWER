@@ -56,5 +56,6 @@ print("transformers:", transformers.__version__, "| datasets", datasets.__versio
 PY
 python -m pytest -q tests/acl
 df -h /workspace | tail -1 | awk '{print "[setup] 디스크 여유 " $4 " / " $2}'
+touch "$CONF/setup_done"   # gcp/job.sh run 이 이 표시가 없으면 설정부터 다시 한다(설정 중 회수 대비)
 echo "[setup] 완료: $REPO (브랜치 $(git rev-parse --abbrev-ref HEAD), commit $(git rev-parse --short HEAD))"
 echo "다음: bash gcp/job.sh start P8,P11 q4b,r1q7"

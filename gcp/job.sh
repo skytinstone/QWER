@@ -49,6 +49,15 @@ case "$cmd" in
     launch
     ;;
   run)   # tmux 안에서만
+    git -C "$REPO" pull -q --rebase --autostash origin acl2027 || true
+    # 설정이 끝나지 않았으면(첫 부팅, 또는 설정 중 회수) 먼저 설정한다. 다시 돌려도 안전(설치된 것은 건너뜀)
+    [ -d "$WORK" ] || { sudo mkdir -p "$WORK" && sudo chown "$(id -u):$(id -g)" "$WORK"; }
+    if [ ! -f "$CONF/setup_done" ]; then
+      mkdir -p "$(dirname "$LOG")"
+      echo "[gcp] $(date '+%F %T') 설정부터 (gcp/setup_vm.sh)" | tee -a "$LOG"
+      bash "$REPO/gcp/setup_vm.sh" </dev/null 2>&1 | tee -a "$WORK/logs/gcp_setup.log" || true
+      [ -f "$CONF/setup_done" ] || { echo "[gcp] 설정 실패 → 로그 $WORK/logs/gcp_setup.log (다음 부팅 때 다시)" | tee -a "$LOG"; exit 1; }
+    fi
     # shellcheck disable=SC1091
     source "$HOME/venv/bin/activate"
     if [ -s "$SECRETS" ]; then source "$SECRETS"; fi
