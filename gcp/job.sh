@@ -21,6 +21,10 @@ marker() {   # $1 = 등급 → 끝 표시 파일 (레포 안, push 됨)
   echo "$REPO/results/acl/gcp/$(hostname -s)__${1//,/-}.json"
 }
 
+marker_any() {   # 이 등급을 어느 VM 이든 끝냈으면 그 표시 파일 (여러 존의 VM 이 번갈아 같은 작업을 맡을 때)
+  ls "$REPO"/results/acl/gcp/*__"${1//,/-}".json 2>/dev/null | head -1
+}
+
 launch() {
   if tmux has-session -t "$SESSION" 2>/dev/null; then echo "[gcp] 이미 실행 중: tmux attach -t $SESSION"; return 0; fi
   tmux new-session -d -s "$SESSION" "bash '$REPO/gcp/job.sh' run; echo '[gcp] 끝. 엔터로 닫기'; read"
@@ -37,11 +41,17 @@ case "$cmd" in
   resume)
     [ -s "$JOB" ] || { echo "[gcp] 기록된 작업 없음"; exit 0; }
     read -r TIERS MODEL _ < "$JOB"
-    if [ -f "$(marker "$TIERS")" ]; then
-      # 끝났는데 다시 켜졌다 = 끝 표시 push 가 실패해 Mac 감시가 켠 경우 → 다시 push 하고 끈다
-      echo "[gcp] 이미 끝난 작업: $TIERS → push 재시도"
-      if [ -s "$SECRETS" ]; then source "$SECRETS"; fi
-      (cd "$REPO" && bash runpod/sync.sh "gcp $(hostname -s) $TIERS (재시도)") || true
+    git -C "$REPO" pull -q --rebase --autostash origin acl2027 || true
+    M="$(marker_any "$TIERS")"
+    if [ -n "$M" ]; then
+      if [ "$M" = "$(marker "$TIERS")" ]; then
+        # 이 VM 이 끝냈는데 다시 켜졌다 = 끝 표시 push 가 실패해 Mac 감시가 켠 경우 → 다시 push
+        echo "[gcp] 이미 끝난 작업: $TIERS → push 재시도"
+        if [ -s "$SECRETS" ]; then source "$SECRETS"; fi
+        (cd "$REPO" && bash runpod/sync.sh "gcp $(hostname -s) $TIERS (재시도)") || true
+      else
+        echo "[gcp] 다른 VM 이 끝낸 작업: $M"
+      fi
       [ "${QWER_KEEP_VM:-0}" = "1" ] || { sleep 60; sudo shutdown -h now; }
       exit 0
     fi
@@ -63,6 +73,11 @@ case "$cmd" in
     if [ -s "$SECRETS" ]; then source "$SECRETS"; fi
     cd "$REPO"
     read -r TIERS MODEL STARTED < "$JOB"
+    if [ -n "$(marker_any "$TIERS")" ]; then   # 다른 존의 VM 이 이미 끝냄 → 할 일 없음
+      echo "[gcp] 이미 끝난 작업($(marker_any "$TIERS")) → VM 을 끈다"
+      [ "${QWER_KEEP_VM:-0}" = "1" ] || sudo shutdown -h now
+      exit 0
+    fi
     # 이 VM 에서는 이 작업만 돈다 → 회수(강제 정지) 때 남은 lock 을 지운다 (재부팅 뒤 PID 가 겹치면 자동 정리가 안 될 수 있음)
     rm -f "${ACL_LOCK_DIR:-$WORK/locks}"/*.lock
     mkdir -p "$(dirname "$LOG")"

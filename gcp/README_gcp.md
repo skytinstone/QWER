@@ -21,7 +21,8 @@ brew install --cask google-cloud-sdk && gcloud auth login && gcloud config set p
 bash gcp/create_vm.sh qwer-a100                       # a2-ultragpu-1g Spot, us-central1-a → -c
 bash gcp/save_secrets.sh                              # 토큰을 Mac 의 ~/.config/qwer/secrets.env (600) 에
 # Mac: "될 때까지" 감시 — VM 켜기 → 첫 접속 때 토큰 전달·레포·작업 등록 → 회수될 때마다 다시 켜기 → 끝 표시가 push 되면 멈춤
-nohup caffeinate -i bash gcp/watch.sh qwer-a100 P8,P11 q4b,r1q7 >> ~/.cache/qwer/watch.log 2>&1 &
+nohup caffeinate -i bash gcp/watch.sh qwer-a100:us-central1-a,qwer-a100c:us-central1-c P8,P11 q4b,r1q7 >> ~/.cache/qwer/watch.log 2>&1 &
+# 두 존의 VM 을 번갈아 쓴다(재고 있는 쪽). 전체 GPU 할당량 1 이라 한 번에 하나만 켜짐. 없는 VM 은 감시가 만든다
 tail -f ~/.cache/qwer/watch.log
 # VM 화면을 직접 볼 때
 gcloud compute ssh qwer-a100 -- -t tmux attach -t dev4   # 빠져나오기 Ctrl-b d
