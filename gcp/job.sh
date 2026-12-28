@@ -22,7 +22,7 @@ marker() {   # $1 = 등급 → 끝 표시 파일 (레포 안, push 됨)
 }
 
 marker_any() {   # 이 등급을 어느 VM 이든 끝냈으면 그 표시 파일 (여러 존의 VM 이 번갈아 같은 작업을 맡을 때)
-  ls "$REPO"/results/acl/gcp/*__"${1//,/-}".json 2>/dev/null | head -1
+  ls "$REPO"/results/acl/gcp/*__"${1//,/-}".json 2>/dev/null | head -1 || true   # 없을 때 실패 코드로 set -e 가 끝내지 않게
 }
 
 launch() {
