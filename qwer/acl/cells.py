@@ -132,7 +132,7 @@ def sample_seed(cell_id, problem_id, sample_idx):
 
 
 # 원고 표용 읽기 쉬운 이름 (내부 셀 ID → 본문 표기). 본문 매크로 \qwen 등과 같은 이름을 쓴다.
-MODEL_NAME = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B"}
+MODEL_NAME = {"q4b": "Qwen3-4B-T", "q4h": "Qwen3-4B-H", "r1q7": "R1-7B", "r1q1": "R1-1.5B", "q3r1": "R1-8B", "r1l8": "R1-Llama-8B"}
 DEC_NAME = {"samp": "samp.", "greedy": "greedy", "samp2": "samp.\\ rep.", "greedy2": "greedy rep.",
             "t03": "$T{=}0.3$", "t10": "$T{=}1.0$"}
 BENCH_NAME = {"math500": "MATH", "aime": "AIME", "gsm8k": "GSM8K", "gpqa": "GPQA-D"}

@@ -618,3 +618,59 @@ E1 표에 GSM8K 열을 둘지 물었다. 9절 동기 (b)(확증 결과가 MATH-5
 - 시간이 모자라면 9·10·11절의 빼는 순서보다 앞서 이 절 전체를 가장 먼저 뺀다. 덜 끝난 셀은 보고하지 않고 이유를 적는다.
 - 기존 분석(`analysis/acl_mech.py`, `acl_reanalysis.py`)의 표·그림에는 P15 셀을 넣지 않는다(`is_dev4`, `LATE_TIERS`).
 - 생성 텍스트는 git 밖(9절과 같음).
+
+## 15. Deviation 10 (2026-12-29): Qwen 밖 계열의 보정 효과(R1-Distill-Llama-8B), 출력 생성 전 고정
+
+번호: 13절은 Deviation 8(초안, 실행하지 않음) 자리로 비워 둔다. 맹검 해제 뒤에 정했다. 결정 시점에 P6–P11 의 값(E1, R1-7B 의
+R_C: draw 두 개 평균이 기각되었지만 여유 안, draw 0 이 draw 1 보다 큼)과 원고 개정본(Revision 0.2)을 이미 보았다. 이 절의 셀은
+커밋 시점에 하나도 생성되지 않았다(r1l8 의 BF16 출력·보정 궤적·양자화 모델 모두 없음). 동기: 다섯 모델이 모두 Qwen 바탕이다
+(R1-Distill-Qwen 은 Qwen2.5, R1-0528-Qwen3-8B 는 Qwen3). "Qwen 계열에만 해당하는가"에 답할 셀이 없다. R1-7B 와 같은 R1 증류
+데이터로 Llama-3.1-8B 를 학습한 DeepSeek-R1-Distill-Llama-8B 를 더하면 바탕 계열만 다르다. 저자 승인(2026-12-29).
+
+### 15.1 셀 (`configs/acl/plan.yaml` P16, 실행 `ACL_INSIDE_TMUX=1 ACL_NO_PROBE=1 ACL_PRUNE_AFTER_EVAL=1 bash runpod/dev4.sh P16 r1l8 --stay`)
+- 모델 `r1l8` = `deepseek-ai/DeepSeek-R1-Distill-Llama-8B`(LlamaForCausalLM, 32층). 프롬프트는 r1q7 과 같다(system prompt 없음,
+  R1 지시문 + 문제, 생성 시작 `<think>\n` 강제). 허브 tokenizer_config 의 chat_template 이 r1q7 과 같은 문자열을 만든다
+  (`tests/acl/fixtures/chat_templates.json`, 2026-12-29 내려받음). 실행 시 `verify_against_tokenizer` 가 다시 맞춰 본다.
+- 셀(이 순서로): `r1l8__bf16__none__samp__math500`, `r1l8__w3__self__samp__math500`, `r1l8__w3__wiki__samp__math500`,
+  `r1l8__w3__self_s1__samp__math500`, `r1l8__w3__wiki_s1__samp__math500`. MATH-500, 문제당 1샘플, 권장 샘플링(T 0.6, top-p 0.95,
+  top-k 없음; 허브 generation_config), 32,768 토큰 예산, 채점은 다른 MATH-500 셀과 같다.
+- 보정: self = r1l8 BF16 이 OpenR1 256문제에서 만든 궤적(16,384 토큰까지, T 0.6, top-p 0.95), 창 128 × 2,048. draw 0 은 궤적 시드
+  crc32(id)·창 시드 0, draw 1 은 crc32(id) + 1·창 시드 1. wiki = WikiText-2 train(r1l8 토크나이저), 창 시드 0·1.
+  다른 모델과 같은 절차(`qwer/acl/calib.py`)다.
+- 양자화: GPTQ W3 g128 비대칭, damp 0.01, mb 4. Cholesky 실패 시 float64 재수집 규칙(2026-12-29, 84d45ec)은 그대로 적용한다.
+
+### 15.2 검정 (`analysis/acl_dev10.py`, 합성 데이터 시험 `tests/acl/test_dev10.py`)
+| 검정 | 정의 | 주장 |
+|---|---|---|
+| L_C | ½ Σ_{d=0,1} [L(wiki_d) − L(self_d)] (r1l8, MATH-500 samp) | p < 0.05 + 추정 > δ(2,2) = 0.152 |
+- L·공통 P*(BF16 과 양자화 셀 네 개 모두 정답 샘플이 있는 문제)·문제 단위 대응 부트스트랩(B = 10,000, 시드 0)은 10절의 R_C 와
+  같다(`acl_dev4.mean_contrast`). 검정은 하나이고 다른 가족과 Holm 으로 묶지 않는다(α = 0.05).
+- δ 는 q4b 에서 잰 σ = 0.0778(9.3)을 쓴다. r1l8 의 draw 간 SD 는 모른다; 이 가정을 본문에 적는다(R_C 와 같음).
+- 주장이 없는 검정은 효과 없음의 증거가 아니다.
+
+### 15.3 기술 (검정 밖)
+- draw 별 C_d = L(wiki_d) − L(self_d) (그 draw 의 세 셀 공통 P*), 셀마다 BF16 대비 L·CTIR·정확도·Δacc·잘림 수.
+- 같은 증류 데이터의 R1-7B 결과(R_C, draw 별 C_d)와 나란히 적는다. 두 모델의 차이는 검정하지 않는다.
+- 사후 측정(probe v1·v2, 메커니즘)과 Deviation 7 의 R 은 이 셀에서 재지 않는다.
+
+### 15.4 해석 (결과 전에 정한 대응)
+| 결과 | 원고에 쓸 해석 |
+|---|---|
+| L_C 주장 | Llama 바탕의 R1 증류 모델에서도 보정 효과가 draw 두 개 평균으로 draw 간 여유를 넘는다: 효과는 Qwen 바탕에만 있지 않다(R1 증류 모델 범위) |
+| L_C 기각, 추정 ≤ δ | 차이는 검출되지만 draw 간 여유 안이다: Qwen 밖 재현을 주장하지 않고 크기만 적는다 |
+| L_C 기각 안 됨 | R1-Llama-8B 에서 보정 효과가 검출되지 않는다(효과 없음의 증거는 아니다) |
+| 기각, 추정 < −δ | 방향이 반대다: 그대로 적는다(주장 규칙은 한쪽 방향이라 주장으로 세지 않는다) |
+- 어느 결과든 원고에 적는다(§5.4 의 다른 모델 단락에 한 문장, 다른 모델 표에 열 또는 부록 표에 행). 확증 주장의 범위
+  (Qwen3-4B-Thinking, 9.3·10.3 의 가족)와 다른 절의 판정·해석은 바꾸지 않는다. 원고는 R_C 처럼 다른 모델의 결과로 적는다.
+
+### 15.5 운영
+- 실행: Pod A 에서 Deviation 7 이 끝난 뒤. 먼저 형식 스모크(`python scripts/run_acl.py smoke r1l8`, 담당자 결정 B9 규칙:
+  MATH-500 10문제 형식 오류율 > 5% 면 P16 을 돌리지 않고 결정 기록에 적는다).
+- 사후 측정은 하지 않는다(`ACL_NO_PROBE=1`). 평가가 끝난 양자화 모델은 바로 지운다(`ACL_PRUNE_AFTER_EVAL=1` 이면
+  `run_acl.py eval` 이 끝난 뒤 `prune P16 --no-probe` 와 같은 삭제). 창은 git(`results/acl/calib/r1l8_*.pt`)에 있어 다시
+  만들 수 있다. 실행 전에 P11 의 R1-7B draw 1 양자화 모델 두 개(사후 측정이 끝나 다시 쓰지 않음)를 `run_acl.py prune P11` 로 지운다.
+- 가림: 다섯 셀이 다 끝나기 전에는 값을 열지 않는다(`acl_dev10.py` 가 값을 내지 않는다; 로그의 단계 시작·끝 줄만 본다).
+- 마감: 최종 분석은 P16 완료와 2026-12-31 12:00 KST 중 이른 때에 한 번 돌린다. 그때 draw 1 짝이 없으면 L_C 는 계산하지 않고
+  draw 0 의 C_0 만 기술로 적는다(`ACL_DEV10_FINAL=1`). 시간이 모자라면 이 절 전체를 남은 모든 절보다 먼저 뺀다.
+- 기존 분석(`analysis/acl_mech.py`, `acl_reanalysis.py`)의 표·그림에는 P16 셀을 넣지 않는다(`LATE_TIERS`).
+- 생성 텍스트는 git 밖(9절과 같음).

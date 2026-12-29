@@ -26,7 +26,7 @@ RE_EVAL0 = re.compile(r"^\[eval\] (\S+): (\d+)/(\d+) 완료, (\d+) 남음")
 RE_SYNC = re.compile(r"^\[sync\] (.*)$")
 RE_RUNMODEL = re.compile(r"^\[launch\] 실행 모델: (\S+) ")   # 스모크 실패로 모델이 빠졌을 때
 
-DEFAULT_QUANT_MIN = {"q4b": 25.0, "r1q7": 50.0, "q4h": 25.0, "r1q1": 12.0, "q3r1": 55.0}   # 실측이 없을 때 양자화 1개 (분)
+DEFAULT_QUANT_MIN = {"q4b": 25.0, "r1q7": 50.0, "q4h": 25.0, "r1q1": 12.0, "q3r1": 55.0, "r1l8": 55.0}   # 실측이 없을 때 양자화 1개 (분)
 DEFAULT_CALIB_MIN = {"openr1": 90.0, "numina": 90.0, "wiki": 2.0}  # 궤적 생성(재사용이면 바로 끝남)
 MATH500_FACTOR = 0.35  # 실측이 없을 때 MATH-500 샘플은 AIME 샘플보다 짧다고 본 비율 (대략)
 

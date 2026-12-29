@@ -168,3 +168,13 @@ conditional:
     - q4b__w3__wikithink__samp__gsm8k
     - q4b__w3__human__samp__gsm8k
     - q4b__w3__selfchat__samp__gsm8k
+  # Deviation 10 (2026-12-29, 출력 생성 전 고정): docs/preregistration_acl.md 15절, 분석 analysis/acl_dev10.py.
+  # Qwen 밖 계열의 보정 효과(검정 L_C = draw 0·1 평균). Pod A 에서 Dev7 다음(tmux 세션 안에서, 환경변수가 넘어가도록):
+  #   ACL_INSIDE_TMUX=1 ACL_NO_PROBE=1 ACL_PRUNE_AFTER_EVAL=1 bash runpod/dev4.sh P16 r1l8 --stay
+  # 순서: BF16 → draw 0 짝(self → wiki) → draw 1 짝. 양자화 모델은 평가가 끝나면 지운다(run_acl.py prune_after_eval).
+  P16:
+    - r1l8__bf16__none__samp__math500
+    - r1l8__w3__self__samp__math500
+    - r1l8__w3__wiki__samp__math500
+    - r1l8__w3__self_s1__samp__math500
+    - r1l8__w3__wiki_s1__samp__math500

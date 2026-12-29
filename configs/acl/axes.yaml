@@ -18,6 +18,10 @@ models:
   q3r1:
     hf_id: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
     prompt: q3r1
+  # Deviation 10 (2026-12-29, docs/preregistration_acl.md 15절): Qwen 밖 계열. R1-7B 와 같은 R1 증류 데이터, Llama-3.1-8B 바탕
+  r1l8:
+    hf_id: deepseek-ai/DeepSeek-R1-Distill-Llama-8B
+    prompt: r1l8
 
 # 정밀도와 calibration 조합. 셀 ID 의 precision/calib 두 칸이 이 표의 키다.
 # windows: 저장소 기준 경로(기존 창 재사용) 또는 calib 소스 이름(/workspace/calib/<model>/<source>/windows.pt 를 만들어 씀)
@@ -37,8 +41,9 @@ quant:
   # 담당자 결정 B4 (2026-12-18): calibration 반복. 같은 소스, calibration 시드 1
   # (self: 궤적 샘플링 시드 crc32(id)+1 로 새 궤적 + 창 추출 시드 1, wiki: 창 추출 시드 1). q4b samp × MATH-500 만.
   # Deviation 5 (2026-12-28): r1q7 도 draw 1 (2차 확증 T1 을 draw 두 개로). 규칙은 q4b 와 같음
-  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b, r1q7]}
-  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b, r1q7]}
+  # Deviation 10 (2026-12-29): r1l8 도 draw 1 (규칙 같음)
+  w3/self_s1: {method: gptq, bits: 3, source: openr1, seed: 1, models: [q4b, r1q7, r1l8]}
+  w3/wiki_s1: {method: gptq, bits: 3, source: wiki, seed: 1, models: [q4b, r1q7, r1l8]}
   # 사후 탐색(2026-12-19, 맹검 해제 후): calibration 표본 간 변동 추정용 시드 2–4. 규칙은 시드 1 과 같음(crc32(id)+시드, 창 시드).
   w3/self_s2: {method: gptq, bits: 3, source: openr1, seed: 2, models: [q4b]}
   w3/wiki_s2: {method: gptq, bits: 3, source: wiki, seed: 2, models: [q4b]}
@@ -87,7 +92,7 @@ calib_sources:
 calib_windows: {n_windows: 128, seq_len: 2048, seed: 0}
 
 # 모델별 권장 샘플링: q4b·q4h 는 T 0.6, top-p 0.95, top-k 20 (generation_config 확인).
-# r1q7·r1q1·q3r1 은 T 0.6, top-p 0.95, top-k 없음.
+# r1q7·r1q1·q3r1·r1l8 은 T 0.6, top-p 0.95, top-k 없음 (r1l8: 허브 generation_config, 2026-12-29 확인).
 decoding:
   samp: &DEC_SAMP
     q4b: {temperature: 0.6, top_p: 0.95, top_k: 20}
@@ -95,6 +100,7 @@ decoding:
     r1q7: {temperature: 0.6, top_p: 0.95, top_k: -1}
     r1q1: {temperature: 0.6, top_p: 0.95, top_k: -1}
     q3r1: {temperature: 0.6, top_p: 0.95, top_k: -1}
+    r1l8: {temperature: 0.6, top_p: 0.95, top_k: -1}
     samples: {aime: 4, math500: 1, gsm8k: 1, gpqa: 4}   # gsm8k·gpqa: Deviation 4 (문제가 적은 gpqa 는 AIME 처럼 4샘플)
     engine: {max_num_seqs: 256}   # A100 에서의 vLLM 0.33 기본값을 고정 (H100 기본값은 1024)
   greedy: &DEC_GREEDY
@@ -103,6 +109,7 @@ decoding:
     r1q7: {temperature: 0.0, top_p: 1.0, top_k: -1}
     r1q1: {temperature: 0.0, top_p: 1.0, top_k: -1}
     q3r1: {temperature: 0.0, top_p: 1.0, top_k: -1}
+    r1l8: {temperature: 0.0, top_p: 1.0, top_k: -1}
     samples: {aime: 1, math500: 1, gsm8k: 1, gpqa: 1}
     engine: {max_num_seqs: 256}
   samp8:

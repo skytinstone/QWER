@@ -7,6 +7,8 @@ q4h  : Qwen/Qwen3-4B (원본, hybrid). 공식 템플릿의 thinking 기본값(en
        생성 프롬프트는 "<|im_start|>assistant\\n" 로 끝나고 <think> 는 모델이 직접 쓴다(강제하지 않음).
 r1q1 : DeepSeek-R1-Distill-Qwen-1.5B. r1q7 과 같은 템플릿·지시문·<think>\\n 강제.
 q3r1 : DeepSeek-R1-0528-Qwen3-8B. r1q7 과 같은 지시문, system prompt 없음. 공식 템플릿이 <think> 를 붙이지 않으며 강제하지 않는다.
+r1l8 : DeepSeek-R1-Distill-Llama-8B (Deviation 10). r1q7 과 같은 템플릿·지시문·<think>\\n 강제(허브 tokenizer_config 의
+       chat_template 이 r1q7 과 같은 문자열을 만든다, 2026-12-29 확인).
 아래 문자열은 허브의 공식 템플릿을 사용자 메시지 하나로 렌더링한 결과와 같다(tests/acl/test_prompts.py 가 고정).
 실행 시에는 verify_against_tokenizer 로 실제 토크나이저의 apply_chat_template 와 다시 맞춰 보고, 다르면 멈춘다.
 """
@@ -23,10 +25,11 @@ _TEMPLATES = {
     "q4h": "<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n",
     "r1q1": "<｜begin▁of▁sentence｜><｜User｜>{content}<｜Assistant｜><think>\n",
     "q3r1": "<｜begin▁of▁sentence｜><｜User｜>{content}<｜Assistant｜>",
+    "r1l8": "<｜begin▁of▁sentence｜><｜User｜>{content}<｜Assistant｜><think>\n",
 }
 QWEN_STYLE = ("q4b", "q4h")          # 사용자 메시지 = 문제 + PROMPT_SUFFIX
-R1_STYLE = ("r1q7", "r1q1", "q3r1")  # 사용자 메시지 = R1 지시문 + 문제
-FORCE_THINK = ("r1q7", "r1q1")       # 생성 시작을 "<think>\n" 로 강제
+R1_STYLE = ("r1q7", "r1q1", "q3r1", "r1l8")  # 사용자 메시지 = R1 지시문 + 문제
+FORCE_THINK = ("r1q7", "r1q1", "r1l8")       # 생성 시작을 "<think>\n" 로 강제
 
 
 def user_message(model, problem):

@@ -23,8 +23,11 @@ EXPECTED = {
              "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜><think>\n"),
     "q3r1": ("<｜begin▁of▁sentence｜><｜User｜>Please reason step by step, and put your final answer within \\boxed{}.\n\n"
              "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜>"),
+    # Deviation 10 모델: 허브 공식 템플릿(2026-12-29 내려받음, r1q7 과 같은 문자열)
+    "r1l8": ("<｜begin▁of▁sentence｜><｜User｜>Please reason step by step, and put your final answer within \\boxed{}.\n\n"
+             "Find the remainder when $2^{10}$ is divided by $7$.<｜Assistant｜><think>\n"),
 }
-ALL = ["q4b", "r1q7", "q4h", "r1q1", "q3r1"]
+ALL = ["q4b", "r1q7", "q4h", "r1q1", "q3r1", "r1l8"]
 
 
 @pytest.mark.parametrize("model", ALL)

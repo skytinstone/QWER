@@ -29,6 +29,7 @@
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -93,9 +94,10 @@ def _cell_complete(cell):
     return len({(r["problem_id"], r["sample_idx"]) for r in store.read(store.cell_path(cell))}) >= need
 
 
-def prune(tier):
+def prune(tier, need_probe=True):
     """등급의 양자화 모델 중 다시 쓸 일이 없는 것을 지운다 (Deviation 5, 디스크 절약; dev4.sh 가 P10 뒤에 부른다).
-    조건: 그 모델을 쓰는 계획 셀(모든 등급)이 다 끝났고, 사후 측정(M, v1)이 있고, 메커니즘 측정 v2 대상이 아님."""
+    조건: 그 모델을 쓰는 계획 셀(모든 등급)이 다 끝났고, 사후 측정(M, v1)이 있고, 메커니즘 측정 v2 대상이 아님.
+    need_probe=False (--no-probe): 사후 측정을 하지 않는 등급(Deviation 10 의 P16)용. 측정 조건만 빼고 나머지는 같다."""
     import shutil
 
     from qwer.acl import probe
@@ -106,12 +108,28 @@ def prune(tier):
     out = []
     for pre in dict.fromkeys(c.prefix for c in tier_cells(tier) if not c.is_bf16):
         path = quantize.models_dir() / pre
-        if not path.exists() or pre in probe.MECH_PREFIXES or not probe.out_path(pre).exists():
+        if not path.exists() or pre in probe.MECH_PREFIXES or (need_probe and not probe.out_path(pre).exists()):
             continue
         if all(_cell_complete(c) for c in every if c.prefix == pre):
             shutil.rmtree(path, ignore_errors=True)
             out.append(pre)
             print(f"[prune] 삭제: {path}")
+    return out
+
+
+PRUNE_AFTER_EVAL_TIERS = ("P16",)   # Deviation 10 (15절): 사후 측정을 하지 않는 등급
+
+
+def prune_after_eval(cell_id):
+    """ACL_PRUNE_AFTER_EVAL=1 일 때 eval 이 끝난 뒤 부른다: 셀이 PRUNE_AFTER_EVAL_TIERS 에 있으면 그 등급의 끝난 양자화 모델을
+    지운다(prune --no-probe 와 같음). dev4.sh 는 바꾸지 않는다(실행 중인 셸 스크립트를 git pull 이 바꾸지 않도록)."""
+    from qwer.acl.cells import plan
+
+    groups = {**plan()["tiers"], **plan().get("conditional", {})}
+    out = []
+    for t in PRUNE_AFTER_EVAL_TIERS:
+        if cell_id in groups.get(t, []) and not parse(cell_id).is_bf16:
+            out += prune(t, need_probe=False)
     return out
 
 
@@ -173,6 +191,7 @@ def main(argv=None):
     tf.add_argument("models", nargs="*")
     pn = sub.add_parser("prune")
     pn.add_argument("tier")
+    pn.add_argument("--no-probe", action="store_true", help="사후 측정(M) 여부를 보지 않는다 (P16)")
     sub.add_parser("probe2-list")
     p2 = sub.add_parser("probe2")
     p2.add_argument("prefix")
@@ -194,6 +213,8 @@ def main(argv=None):
 
     if a.cmd == "eval":
         done, total = evaluate.run_cell(a.cell, limit=a.limit)
+        if done == total and os.environ.get("ACL_PRUNE_AFTER_EVAL") == "1":
+            prune_after_eval(a.cell)
         return 0 if done == total else 3
     if a.cmd == "calib":
         with store.Lock(f"calib__{a.model}__{a.source}" + (f"_s{a.seed}" if a.seed else "")):
@@ -246,7 +267,7 @@ def main(argv=None):
         print(f"[examples] {examples.run()} 셀")
         return 0
     if a.cmd == "prune":
-        prune(a.tier)
+        prune(a.tier, need_probe=not a.no_probe)
         return 0
     if a.cmd == "probe2-list":
         for pfx in probe2_targets():
