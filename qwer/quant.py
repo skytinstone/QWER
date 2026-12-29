@@ -42,6 +42,11 @@ def rtn(W, bits, group):
 CHOL_MAX_DAMP = 0.10   # float64 에서도 실패할 때 damp 를 0.01 씩 올리는 상한
 
 
+class CholeskyError(RuntimeError):
+    """float64 · damp CHOL_MAX_DAMP 까지 올려도 Cholesky 가 실패함. quantize_model 이 그 층의 Hessian 을 float64 로
+    다시 모아 한 번 더 시도한다 (2026-12-29, r1q7 self draw 1)."""
+
+
 def _chol_hinv(H):
     return torch.linalg.cholesky(torch.cholesky_inverse(torch.linalg.cholesky(H)), upper=True)
 
@@ -52,8 +57,8 @@ def hessian_inverse(H, damp, info=None):
     같은 damp 로 float64 에서 다시, 그래도 실패하면 damp 를 0.01 씩 CHOL_MAX_DAMP 까지 올린다.
     info(dict) 가 주어지면 대체 계산을 썼을 때 {"dtype": "float64", "damp": 쓴 값} 을 채운다."""
     ncol = H.shape[0]
-    try:
-        return _chol_hinv(H + torch.eye(ncol, device=H.device) * damp * torch.mean(torch.diag(H)))
+    try:   # H 가 float32 면 .float() 는 아무것도 바꾸지 않는다. float64 H(아래 quantize_model 재시도)도 float32 로 돌려준다
+        return _chol_hinv(H + torch.eye(ncol, device=H.device) * damp * torch.mean(torch.diag(H))).float()
     except torch.linalg.LinAlgError:
         pass
     if not torch.isfinite(H).all():
@@ -70,7 +75,7 @@ def hessian_inverse(H, damp, info=None):
             return Hinv
         except torch.linalg.LinAlgError:
             d += 0.01
-    raise RuntimeError(f"Cholesky 실패: float64, damp {CHOL_MAX_DAMP} 까지 시도")
+    raise CholeskyError(f"Cholesky 실패: float64, damp {CHOL_MAX_DAMP} 까지 시도")
 
 
 def gptq(W, H, bits, group, damp=0.01, block=128, info=None):
@@ -182,7 +187,7 @@ def awq(W, H, act_mean, bits, group, grid=AWQ_GRID, clip=False):
 
 def rel_error(W, Q, H):
     """Hessian 가중 상대 재구성 오차 tr(ΔHΔᵀ)/tr(WHWᵀ): 층별 손실 그림에 쓴다."""
-    W, Q = W.float(), Q.float()
+    W, Q = W.to(H.dtype), Q.to(H.dtype)   # float32 H 면 이전과 같다(.float()). float64 H 는 float64 로 계산
     D = W - Q
     return (((D @ H) * D).sum() / ((W @ H) * W).sum()).item()
 
@@ -207,6 +212,90 @@ class _Stop(Exception):
 
 def _linears(layer):
     return {n: m for n, m in layer.named_modules() if isinstance(m, nn.Linear)}
+
+
+def _collect_hessians(model, layer, lin, windows, weights, mb, dev, with_absum, dtype):
+    """이 층 선형층들의 입력 Hessian Σ x xᵀ (토큰 가중이면 Σ w x xᵀ) 과 토큰 수, AWQ 용 Σ|x|. 층까지만 계산한다."""
+    Hs = {n: torch.zeros(m.in_features, m.in_features, device=dev, dtype=dtype) for n, m in lin.items()}
+    counts = dict.fromkeys(lin, 0.0)
+    absum = {n: torch.zeros(m.in_features, device=dev) for n, m in lin.items()} if with_absum else None
+    cur_w = [None]
+
+    def make_hook(name):
+        def hook(mod, inp, out):
+            x = inp[0].reshape(-1, inp[0].shape[-1]).to(dtype)
+            if absum is not None:
+                absum[name] += x.abs().sum(0)
+            if cur_w[0] is None:
+                Hs[name].addmm_(x.T, x)
+                counts[name] += x.shape[0]
+            else:
+                w = cur_w[0].reshape(-1, 1).to(x)
+                Hs[name].addmm_((x * w).T, x)
+                counts[name] += w.sum().item()
+        return hook
+
+    def stop(mod, inp, out):
+        raise _Stop
+
+    handles = [m.register_forward_hook(make_hook(n)) for n, m in lin.items()]
+    handles.append(layer.register_forward_hook(stop))  # 이 층까지만 계산
+    try:
+        for b in range(0, len(windows), mb):
+            cur_w[0] = None if weights is None else weights[b:b + mb].to(dev)
+            try:
+                model(input_ids=windows[b:b + mb].to(dev), use_cache=False)
+            except _Stop:
+                pass
+    finally:
+        for h in handles:
+            h.remove()
+    return Hs, counts, absum
+
+
+def _quantize_layer(model, layer, lin, method, bits, group, windows, weights, mb, dev, damp, awq_clip, dtype, i):
+    """한 층의 선형층을 모두 양자화한다(가중치를 바꾼다). 반환: {선형층 이름: 상대 오차, ...}."""
+    Hs, counts, absum = _collect_hessians(model, layer, lin, windows, weights, mb, dev, method == "awq", dtype)
+    errs = {}
+    for name, m in lin.items():
+        H = Hs.pop(name) * (2 / counts[name])
+        if method == "awq":
+            Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group,
+                       clip=awq_clip and not any(t in name for t in AWQ_NO_CLIP))
+            errs[name + ".awq_alpha"] = a
+        elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
+            fb = {}
+            try:
+                Q = gptq(m.weight.data, H, bits, group, damp=damp, info=fb)
+            except CholeskyError as e:   # 어느 선형층·어떤 Hessian 이었는지 로그에 남긴다(결과 값 아님)
+                raise CholeskyError(f"{e} | 층 {i} {name}, Hessian {str(dtype)[6:]}: {hessian_report(H)}") from None
+            if fb:   # float32 Cholesky 실패 → 대체 계산(hessian_inverse) 을 쓴 층
+                errs[name + ".chol_damp"] = fb["damp"]
+                print(f"[quant] 층 {i} {name}: float32 Cholesky 실패 → float64, damp {fb['damp']}", flush=True)
+        else:
+            raise ValueError(f"알 수 없는 양자화 방법: {method}")
+        errs[name] = rel_error(m.weight.data, Q, H)
+        m.weight.data = Q.to(m.weight.dtype)
+        del H
+    return errs
+
+
+def hessian_report(H, top=5):
+    """Cholesky 실패 진단 한 줄: 크기, 대각 평균·최대(채널), 상위 채널의 대각 몫, 0 대각 수, 비대칭, 고유값 범위(평균 대각 대비)."""
+    H64 = H.double()
+    d = torch.diag(H64)
+    mean = d.mean().item()
+    big = H64.abs().max().item()
+    asym = (H64 - H64.T).abs().max().item() / big if big else float("nan")
+    try:
+        ev = torch.linalg.eigvalsh(H64)
+        evs = f"고유값 최소 {ev[0].item() / mean:+.3e}, 최대 {ev[-1].item() / mean:.3e} (평균 대각 대비)"
+    except Exception as ex:  # noqa: BLE001
+        evs = f"eigvalsh 실패 {type(ex).__name__}"
+    t = torch.topk(d, min(top, len(d)))
+    return (f"n {len(d)}, 대각 평균 {mean:.3e}, 최대 {t.values[0].item():.3e} (채널 {t.indices.tolist()}), "
+            f"상위 {len(t.values)} 채널 대각 몫 {(t.values.sum() / d.sum()).item():.3f}, 0 대각 {int((d == 0).sum())}, "
+            f"비대칭 {asym:.2e}, {evs}")
 
 
 @torch.no_grad()
@@ -240,57 +329,27 @@ def quantize_model(model, method, bits, group, windows=None, weights=None, ckpt_
             for name, m in lin.items():
                 m.weight.data = rtn(m.weight.data, bits, group).to(m.weight.dtype)
         else:
-            Hs = {n: torch.zeros(m.in_features, m.in_features, device=dev) for n, m in lin.items()}
-            counts = dict.fromkeys(lin, 0.0)
-            absum = {n: torch.zeros(m.in_features, device=dev) for n, m in lin.items()} if method == "awq" else None
-            cur_w = [None]
-
-            def make_hook(name):
-                def hook(mod, inp, out):
-                    x = inp[0].reshape(-1, inp[0].shape[-1]).float()
-                    if absum is not None:
-                        absum[name] += x.abs().sum(0)
-                    if cur_w[0] is None:
-                        Hs[name].addmm_(x.T, x)
-                        counts[name] += x.shape[0]
-                    else:
-                        w = cur_w[0].reshape(-1, 1).to(x)
-                        Hs[name].addmm_((x * w).T, x)
-                        counts[name] += w.sum().item()
-                return hook
-
-            def stop(mod, inp, out):
-                raise _Stop
-
-            handles = [m.register_forward_hook(make_hook(n)) for n, m in lin.items()]
-            handles.append(layer.register_forward_hook(stop))  # 이 층까지만 계산
+            # 2026-12-29: float32 로 모은 Hessian 에서 Cholesky 가 float64·damp 0.1 까지 실패하면(CholeskyError),
+            # 이 층의 가중치를 되돌리고 Hessian 을 float64 로 다시 모아 같은 방법으로 한 번 더 양자화한다.
+            # 창·damp 규칙·방법은 같고 누적 정밀도만 다르다. 실패하지 않는 층은 이전과 비트 단위로 같다.
+            orig = {n: m.weight.data.clone() for n, m in lin.items()} if method in ("gptq", "qwer_ptq") else None
+            failed = None
             try:
-                for b in range(0, len(windows), mb):
-                    cur_w[0] = None if weights is None else weights[b:b + mb].to(dev)
-                    try:
-                        model(input_ids=windows[b:b + mb].to(dev), use_cache=False)
-                    except _Stop:
-                        pass
-            finally:
-                for h in handles:
-                    h.remove()
-            for name, m in lin.items():
-                H = Hs.pop(name) * (2 / counts[name])
-                if method == "awq":
-                    Q, a = awq(m.weight.data, H, absum[name] / counts[name], bits, group,
-                               clip=awq_clip and not any(t in name for t in AWQ_NO_CLIP))
-                    errs[name + ".awq_alpha"] = a
-                elif method in ("gptq", "qwer_ptq"):  # qwer_ptq 는 가중 Hessian 을 쓰는 GPTQ
-                    fb = {}
-                    Q = gptq(m.weight.data, H, bits, group, damp=damp, info=fb)
-                    if fb:   # float32 Cholesky 실패 → 대체 계산(hessian_inverse) 을 쓴 층
-                        errs[name + ".chol_damp"] = fb["damp"]
-                        print(f"[quant] 층 {i} {name}: float32 Cholesky 실패 → float64, damp {fb['damp']}", flush=True)
-                else:
-                    raise ValueError(f"알 수 없는 양자화 방법: {method}")
-                errs[name] = rel_error(m.weight.data, Q, H)
-                m.weight.data = Q.to(m.weight.dtype)
-                del H
+                errs = _quantize_layer(model, layer, lin, method, bits, group, windows, weights, mb, dev, damp,
+                                       awq_clip, torch.float32, i)
+            except CholeskyError as e:
+                if orig is None:
+                    raise
+                failed = str(e)   # 예외(와 실패한 시도의 float32 Hessian)를 붙잡지 않고 블록 밖에서 다시 시도
+            if failed is not None:
+                for n, m in lin.items():
+                    m.weight.data.copy_(orig[n])
+                print(f"[quant] {failed}", flush=True)
+                print(f"[quant] 층 {i}: float32 Hessian 에서 Cholesky 실패 → Hessian 을 float64 로 다시 모아 재시도", flush=True)
+                errs = _quantize_layer(model, layer, lin, method, bits, group, windows, weights, mb, dev, damp,
+                                       awq_clip, torch.float64, i)
+                errs["hess_fp64"] = 1.0
+            del orig
         errors.append(errs)
         if ck:
             tmp = ck.with_suffix(".tmp")

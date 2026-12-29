@@ -124,6 +124,10 @@ def ensure(cell, log=print):
         s["awq_alpha"] = alphas
     if s["cholesky_fallback"]:
         log(f"[quant] {cell.prefix}: Cholesky 대체 계산 {len(s['cholesky_fallback'])}개 층 {s['cholesky_fallback']}")
+    fp64 = [i for i, e in enumerate(errors) if e.get("hess_fp64")]
+    if fp64:   # 2026-12-29: float32 Hessian 에서 Cholesky 가 끝내 실패해 Hessian 을 float64 로 다시 모은 층 (없으면 키 없음)
+        s["hessian_fp64"] = fp64
+        log(f"[quant] {cell.prefix}: Hessian float64 재수집 {len(fp64)}개 층 {fp64}")
     tmp = out.with_name(out.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     model.save_pretrained(tmp, safe_serialization=True)
