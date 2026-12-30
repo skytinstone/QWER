@@ -68,6 +68,10 @@ def _mask(m):
     return "<commit withheld>" if any(c.startswith(h) for c in _commits) else h
 if not path.startswith("results/acl/"):
     s = re.sub(r"(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])", _mask, s)
+# 이전 보고서의 arXiv 번호는 v2 에서 실명판으로 이어지므로 뺀다 (2026-12-30, 익명판 PDF 와 같음)
+s = re.sub(r",\s*arXiv:?\s*2612\.01177(?:v\d+)?", "", s)
+s = re.sub(r"arXiv:?\s*2612\.01177(?:v\d+)?", "arXiv number withheld", s)
+s = re.sub(r"2612\.01177(?:v\d+)?", "(arXiv number withheld)", s)
 s = s.replace("QWER-CL", "KL-weighted GPTQ (W3-cl)")
 s = re.sub(r"QWER", "REPO", s)
 s = re.sub(r"(?<![A-Za-z0-9])qwer(?![A-Za-z0-9])", "calibinfl", s)
