@@ -1,0 +1,11 @@
+% derived from dev1_noise.tex by analysis/acl_rs_names.py: model names only, numbers unchanged
+\begin{tabular}{@{}lrrrrrrrl@{}}
+\toprule
+Cell & $|\Pstar|$ & $e^{\Lm}-1$ (\%) [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ & Loop (\%) & $\Delta$acc & Loss/Gain (\%) & Verdict \\
+\midrule
+\qwen{} BF16 (samp.\ rep., MATH-500) & 484 & $-$1.5 [$-$4.6, +1.8] & $-$1.6 & +0.2 & 0.0 & +0.0 & 1.0/1.0 & no infl. \\
+\qwen{} BF16 (greedy rep., MATH-500) & 488 & +0.2 [$-$2.4, +2.9] & $-$1.6 & $-$0.8 & 0.0 & +0.6 & 0.2/0.8 & no infl. \\
+\rone{} BF16 (samp.\ rep., MATH-500) & 446 & $-$1.5 [$-$7.3, +5.1] & $-$5.7 & +0.4 & 1.0 & +1.0 & 2.6/3.6 & no infl. \\
+\rone{} BF16 (greedy rep., MATH-500) & 417 & +6.1 [+0.6, +11.6] & +8.2 & +1.0 & 10.0 & +0.6 & 4.4/5.0 & inconcl. \\
+\bottomrule
+\end{tabular}

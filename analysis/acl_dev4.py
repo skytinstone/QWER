@@ -193,6 +193,93 @@ def label(pi):
 
 # ---------------------------------------------------------------- 기술
 
+def _two_stage_one(T, rows, b=B, seed=SEED):
+    """한 설정의 draw 평균 L 의 2단계 부트스트랩 값들 (draw 복원 추출 후 문제). T[0] = BF16."""
+    rng = np.random.default_rng(seed)
+    n, k = T.shape[1], len(rows)
+    out = np.empty(b)
+    for r in range(b):
+        di = rng.integers(0, k, k)
+        pi = rng.integers(0, n, n)
+        base = T[0][pi].mean()
+        out[r] = np.mean([math.log(T[rows[i]][pi].mean() / base) for i in di])
+    return out
+
+
+def table_row(bf, selfs, wikis, keep=None, ci=True, acc_all=False, seed=SEED, b=B):
+    """표 한 행의 기술값 (2026-12-28 구조 개편 원고의 표, 검정 밖). 판정은 만들지 않는다.
+
+    bf: BF16 셀, selfs·wikis: draw 별 셀 목록(None 은 빼고 쓴다). 공통 문제 = BF16 과 넣은 모든 셀이 정답 샘플을 가진 문제.
+    L 은 draw 별 L(식 1)의 평균, Gap = L̄_wiki − L̄_self. 구간: draw 가 여럿이면 2단계 부트스트랩(Gap 은 self·wiki 가 다섯
+    draw 씩일 때 acl_reanalysis.two_stage), draw 하나면 문제 부트스트랩. draw 0 하나씩인 GSM8K·GPQA 샘플링 행의 Gap 은
+    9.3 의 C_b, AWQ 행의 Gap 은 10.3 의 Q_C 와 같은 공통 문제·같은 추정값이다(구간 방식도 같다).
+    정확도: acc_all 이면 모든 문제, 아니면 keep 안의 모든 문제."""
+    import acl_reanalysis as R
+
+    def acc(d, kp=None):
+        v = [s["correct"] for p, ss in d.items() if kp is None or p in kp for s in ss]
+        return 100 * float(np.mean(v)) if v else None
+
+    def trunc(d, kp=None):   # 잘린 샘플 비율(%), 정확도와 같은 범위
+        v = [bool(s.get("truncated")) for p, ss in d.items() if kp is None or p in kp for s in ss]
+        return 100 * float(np.mean(v)) if v else None
+
+    selfs = [c for c in (selfs or []) if c is not None]
+    wikis = [c for c in (wikis or []) if c is not None]
+    if bf is None or not (selfs or wikis):
+        return None
+    conds = [bf] + selfs + wikis
+    if keep is not None:
+        conds = [{p: v for p, v in c.items() if p in keep} for c in conds]
+    P, T = S.t_table(*conds)
+    ks, kw = len(selfs), len(wikis)
+    ak = None if acc_all else keep
+    if len(P) < S.MIN_PROBLEMS:   # 길이는 없음. 정확도·잘림은 공통 문제와 무관하므로 남긴다
+        out = {"n": len(P), "acc_bf": acc(bf, ak), "trunc_bf": trunc(bf, ak)}
+        for name, cells in (("self", selfs), ("wiki", wikis)):
+            if cells:
+                out[name] = {"acc": float(np.mean([acc(c, ak) for c in cells])),
+                             "trunc": float(np.mean([trunc(c, ak) for c in cells]))}
+        return out
+    si, wi = list(range(1, 1 + ks)), list(range(1 + ks, 1 + ks + kw))
+    out = {"n": len(P), "acc_bf": acc(bf, ak), "trunc_bf": trunc(bf, ak), "tok_bf": float(T[0].mean()) / 1000,
+           "k_self": ks, "k_wiki": kw}
+    for name, idx, cells in (("self", si, selfs), ("wiki", wi, wikis)):
+        if not idx:
+            continue
+        Ls = [float(S._L(T[i], T[0])) for i in idx]
+        out[name] = {"L": float(np.mean(Ls)), "Ls": Ls, "acc": float(np.mean([acc(c, ak) for c in cells])),
+                     "trunc": float(np.mean([trunc(c, ak) for c in cells])),
+                     "tok": float(np.mean([T[i].mean() for i in idx])) / 1000}
+    if si and wi:
+        out["gap"] = {"L": out["wiki"]["L"] - out["self"]["L"], "dacc": out["wiki"]["acc"] - out["self"]["acc"]}
+    if not ci:
+        return out
+    if ks > 1 or kw > 1:
+        for name, idx in (("self", si), ("wiki", wi)):
+            if idx:
+                out[name]["ci"] = S.ci(_two_stage_one(T, idx, b=b, seed=seed))
+        if si and wi and ks == kw == 5:
+            out["gap"]["ci"] = S.ci(R.two_stage(T, k=5, b=b, seed=seed))
+    else:
+        bi = S.boot_index(len(P), np.random.default_rng(seed), b)
+        for name, idx in (("self", si), ("wiki", wi)):
+            if idx:
+                out[name]["ci"] = S.ci(S._L(T[idx[0]][bi], T[0][bi]))
+        if si and wi:
+            out["gap"]["ci"] = S.ci(S._L(T[wi[0]][bi], T[0][bi]) - S._L(T[si[0]][bi], T[0][bi]))
+    return out
+
+
+def cell_stats(d):
+    """셀 하나의 정확도·잘림 비율(%, 모든 문제·모든 샘플). 표의 full precision 행처럼 비교 대상 없이 쓰는 값. 없으면 None."""
+    if not d:
+        return None
+    v = [s for ss in d.values() for s in ss]
+    return {"acc": 100 * float(np.mean([s["correct"] for s in v])),
+            "trunc": 100 * float(np.mean([bool(s.get("truncated")) for s in v])), "n_samples": len(v)}
+
+
 def describe(cond, base):
     if not cond or not base:
         return None

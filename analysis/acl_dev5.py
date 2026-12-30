@@ -32,6 +32,7 @@ import acl_dev4 as D4  # noqa: E402
 import acl_mech as M  # noqa: E402
 
 B, SEED = D4.B, D4.SEED
+table_row = D4.table_row   # 표 한 행의 기술값(검정 밖): Deviation 4 와 같은 함수
 SIGMA, Z = D4.SIGMA, D4.Z
 GPTQ_DRAWS = ("", "_s1", "_s2", "_s3", "_s4")
 G_DRAWS = ("", "_s1", "_s2")

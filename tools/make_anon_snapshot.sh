@@ -5,7 +5,7 @@
 # 넣는 것: ACL 연구 코드·설정·사전등록·결정 기록·테스트·RunPod 스크립트·결과(jsonl, 표, 보고서, acl 그림).
 # 빼는 것: paper/(실명 PDF·이전 원고), 이전 프로젝트 결과·설정·문서, 노트북, tools/.
 # runpod/ 의 저장소 주소·git 사용자 이름·이메일은 자리표시자로 바꾼다(익명화 사이트의 용어 치환은 PDF 에 적용되지 않으므로
-# 바이너리는 acl 그림만 넣는다).
+# 바이너리는 acl 그림과 원고 그림(rs_·rsn_acl_fig)만 넣는다).
 set -euo pipefail
 SRC=${1:-acl2027}
 DST=acl2027-anon
@@ -22,7 +22,7 @@ git read-tree --empty
 for p in "${INCLUDE[@]}"; do
   git ls-tree -r --full-tree "$SRC" -- "$p" | grep -v '/__pycache__/' | git update-index --index-info
 done
-git ls-tree -r --full-tree "$SRC" -- results/figures | grep -E 'results/figures/acl_fig' | git update-index --index-info
+git ls-tree -r --full-tree "$SRC" -- results/figures | grep -E 'results/figures/(acl_fig|rs_|rsn_acl_fig)' | git update-index --index-info
 git update-index --force-remove runpod/monitor.ipynb 2>/dev/null || true
 
 # runpod/ 텍스트의 신원 정보를 자리표시자로
@@ -83,18 +83,21 @@ while read -r mode sha _ path; do
 done < <(git ls-files -s)
 
 README=$(cat <<'EOF'
-# Calibration data, not decoding, drives token inflation in 3-bit reasoning models — code and data
+# The Calibration Trap: WikiText Calibration Lengthens Reasoning in Three-Bit GPTQ — code and data
 
 Anonymous snapshot for review.
 
-- `docs/preregistration_acl.md` — preregistration and its deviations (sections 6–8); `docs/decision_log.md` — every
-  later decision with its date and whether it was made before or after results were seen.
+- `docs/preregistration_acl.md` — preregistration and its deviations (sections 6–15; Deviations 1–10 there are
+  Amendments 1–10 in the paper); `docs/decision_log.md` — every later decision with its date and whether it was made
+  before or after results were seen. Both documents are written in Korean.
 - `configs/acl/` — cell definitions (`axes.yaml`) and run tiers (`plan.yaml`).
 - `calibinfl/acl/` — calibration windows, GPTQ quantization, generation, scoring, statistics, text features.
 - `scripts/run_acl.py` — entry point (`calib`, `quant`, `eval`, `probe`, `textfeat`); `runpod/` — the run scripts.
 - `analysis/acl_dev1.py` (confirmatory tests), `acl_study2.py` (second confirmatory study), `acl_mech.py` (post hoc),
-  `acl_report.py`, `acl_risk.py`, `acl_figures.py` — every number and table of the paper is computed from
-  `results/acl/**.jsonl` by these scripts.
+  `acl_report.py`, `acl_risk.py`, `acl_figures.py`, `acl_dev4.py`, `acl_dev5.py`, `acl_dev7.py`, `acl_dev10.py`
+  (registered tests of Amendments 4–10), `acl_restructure.py` and `acl_rs_names.py` (the tables, figures and in-text
+  numbers of the paper) — every number and table of the paper is computed from `results/acl/**.jsonl` by these
+  scripts.
 - `results/` — per-sample outputs (`results/acl/`), generated tables, reports and figures.
 - `tests/acl/` — CPU tests (`pytest -q tests/acl`).
 

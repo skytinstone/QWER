@@ -1,0 +1,61 @@
+% derived from dev1_metrics.tex by analysis/acl_rs_names.py: model names only, numbers unchanged
+\begin{tabular}{@{}lrrrrrrrl@{}}
+\toprule
+Cell & $|\Pstar|$ & $e^{\Lm}-1$ (\%) [95\% CI] & CTIR (\%) & Trunc.\ $\Delta$ & Loop (\%) & $\Delta$acc & Loss/Gain (\%) & Verdict \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Confirmatory $2\times2$: \qwen{}, MATH-500}} \\
+\quad W3-self (samp.) & 477 & $-$8.2 [$-$12.0, $-$4.1] & $-$7.5 & +0.0 & 0.2 & $-$1.4 & 2.4/1.0 & inconcl. \\
+\quad W3-self (greedy) & 476 & $-$9.3 [$-$13.1, $-$5.3] & $-$9.4 & $-$0.6 & 1.0 & $-$1.8 & 2.6/0.8 & inconcl. \\
+\quad W3-wiki (samp.) & 392 & +70.9 [+59.6, +83.6] & +61.0 & +0.0 & 4.6 & $-$19.4 & 19.4/0.0 & inflation \\
+\quad W3-wiki (greedy) & 380 & +69.5 [+58.4, +81.1] & +71.8 & +7.0 & 31.2 & $-$21.4 & 21.8/0.4 & inflation \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Second confirmatory study: MATH-500, sampling}} \\
+\rone{} W3-wiki (samp.) & 420 & +28.9 [+21.1, +36.8] & +35.2 & +2.4 & 3.0 & $-$5.4 & 7.8/2.4 & inflation \\
+\qwen{} W3, 25\% wiki (samp.) & 474 & +3.7 [$-$0.5, +8.1] & +3.7 & +1.4 & 0.6 & $-$2.4 & 3.0/0.6 & no infl. \\
+\qwen{} W3, 50\% wiki (samp.) & 474 & +4.1 [+0.3, +8.1] & +3.7 & +0.6 & 0.2 & $-$2.2 & 3.0/0.8 & no infl. \\
+\qwen{} W3, 75\% wiki (samp.) & 475 & $-$7.1 [$-$11.2, $-$2.8] & $-$7.2 & +0.4 & 0.8 & $-$2.2 & 2.8/0.6 & inconcl. \\
+\qwen{} W3-RTN (samp.) & 281 & +135.6 [+112.9, +160.3] & +138.1 & +19.8 & 34.8 & $-$41.6 & 41.6/0.0 & inflation \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Exploratory}} \\
+\quad\emph{\qwen{}, MATH-500} & & & & & & & & \\
+\quad W3-self, draw 1 (samp.) & 477 & +12.5 [+8.0, +17.0] & +12.3 & +0.2 & 0.4 & $-$1.2 & 2.4/1.2 & inflation \\
+\quad W3-self, draw 2 (samp.) & 479 & $-$3.3 [$-$7.2, +0.7] & $-$3.0 & +0.4 & 0.2 & $-$1.2 & 2.0/0.8 & no infl. \\
+\quad W3-self, draw 3 (samp.) & 475 & +6.6 [+2.1, +11.3] & +5.5 & +0.4 & 0.0 & $-$2.0 & 2.8/0.8 & inconcl. \\
+\quad W3-self, draw 4 (samp.) & 476 & +11.4 [+7.2, +15.8] & +11.2 & +0.4 & 0.8 & $-$1.8 & 2.6/0.8 & inflation \\
+\quad W3-self ($T{=}0.3$) & 475 & $-$8.8 [$-$12.5, $-$4.8] & $-$7.8 & $-$0.2 & 1.0 & $-$1.4 & 2.6/1.2 & inconcl. \\
+\quad W3-self ($T{=}1.0$) & 477 & $-$6.1 [$-$9.9, $-$2.1] & $-$6.2 & $-$0.8 & 0.2 & $-$1.0 & 2.0/1.0 & inconcl. \\
+\quad W3-\textsc{cl} (samp.) & 478 & +1.1 [$-$2.9, +5.2] & +1.2 & +0.6 & 0.6 & $-$1.2 & 2.2/1.0 & no infl. \\
+\quad W3-wiki, draw 1 (samp.) & 392 & +86.5 [+74.3, +99.7] & +76.5 & +1.2 & 13.2 & $-$19.0 & 19.4/0.4 & inflation \\
+\quad W3-wiki, draw 2 (samp.) & 401 & +67.2 [+56.1, +79.1] & +64.4 & +1.0 & 5.2 & $-$17.0 & 17.6/0.6 & inflation \\
+\quad W3-wiki, draw 3 (samp.) & 397 & +66.5 [+55.2, +79.1] & +54.4 & +0.4 & 10.0 & $-$18.2 & 18.4/0.2 & inflation \\
+\quad W3-wiki, draw 4 (samp.) & 397 & +56.4 [+46.1, +67.5] & +44.1 & $-$0.2 & 5.4 & $-$17.4 & 18.4/1.0 & inflation \\
+\quad W4-self (samp.) & 480 & +7.9 [+4.3, +11.7] & +9.2 & +0.8 & 0.2 & $-$1.4 & 1.8/0.4 & inconcl. \\
+\quad\emph{\qwen{}, AIME 2024+2025} & & & & & & & & \\
+\quad W3-self (samp.) & 44 & $-$6.6 [$-$13.5, $-$0.0] & $-$6.0 & $-$8.3 & 0.8 & $-$14.2 & -- & inconcl. \\
+\quad W3-self (greedy) & 38 & +10.8 [+0.2, +20.8] & +4.4 & $-$6.7 & 1.7 & $-$13.3 & -- & inflation \\
+\quad W3-\textsc{cl} (samp.) & 47 & +8.9 [+3.4, +14.8] & +5.3 & $-$4.2 & 0.8 & $-$12.5 & -- & inconcl. \\
+\quad W3-wiki (samp.) & 11 & +22.9 [$-$14.0, +74.8] & +0.3 & $-$15.0 & 7.5 & $-$64.6 & -- & inconcl. \\
+\quad W3-wiki (greedy) & 6 & +70.4 [+24.4, +141.2] & +17.9 & +10.0 & 56.7 & $-$68.3 & -- & inflation \\
+\quad W4-self (samp.) & 49 & +0.1 [$-$4.1, +4.2] & +0.6 & +0.0 & 0.0 & $-$2.1 & -- & no infl. \\
+\quad W4-self (greedy) & 43 & +3.9 [$-$3.7, +11.7] & +2.5 & $-$1.7 & 0.0 & +0.0 & -- & inconcl. \\
+\quad\emph{Qwen3-4B-H, MATH-500} & & & & & & & & \\
+\quad W3-self (samp.) & 468 & +3.0 [$-$2.1, +8.3] & +1.8 & +0.0 & 0.8 & $-$1.0 & 2.4/1.4 & no infl. \\
+\quad W3-wiki (samp.) & 344 & +150.5 [+131.5, +170.5] & +169.8 & +16.6 & 22.4 & $-$27.0 & 27.2/0.2 & inflation \\
+\quad\emph{\rone{}, MATH-500} & & & & & & & & \\
+\quad W3-self (samp.) & 441 & +3.2 [$-$2.3, +9.2] & $-$3.2 & $-$0.2 & 1.2 & +0.4 & 3.6/4.0 & no infl. \\
+\quad W3-self (greedy) & 402 & +8.0 [+0.6, +17.4] & +28.2 & +5.0 & 15.6 & $-$4.0 & 7.4/3.4 & inconcl. \\
+\quad W3-numina (samp.) & 440 & +15.5 [+8.7, +23.2] & +10.8 & +0.8 & 2.4 & $-$1.0 & 3.8/2.8 & inflation \\
+\quad W4-self (samp.) & 448 & $-$0.8 [$-$5.4, +4.2] & $-$2.2 & +0.6 & 1.2 & +0.6 & 2.2/2.8 & no infl. \\
+\quad\emph{\rone{}, AIME 2024+2025} & & & & & & & & \\
+\quad W3-self (samp.) & 30 & $-$2.8 [$-$14.4, +11.6] & $-$0.1 & +1.7 & 9.2 & $-$7.5 & -- & inconcl. \\
+\quad W3-self (greedy) & 19 & $-$4.2 [$-$27.2, +23.8] & +17.7 & +11.7 & 60.0 & $-$13.3 & -- & inconcl. \\
+\quad W3-numina (samp.) & 28 & +2.2 [$-$13.9, +20.9] & +10.4 & +5.4 & 8.8 & $-$7.5 & -- & inconcl. \\
+\quad W3-wiki (samp.) & 23 & +26.1 [+3.9, +50.7] & +21.7 & +6.2 & 12.5 & $-$17.1 & -- & inflation \\
+\quad W3-wiki (greedy) & 13 & +28.8 [+13.7, +49.3] & +41.4 & +26.7 & 75.0 & $-$25.0 & -- & inflation \\
+\quad\emph{\ronesmall{}, MATH-500} & & & & & & & & \\
+\quad W3-numina (samp.) & 342 & +7.1 [$-$4.4, +19.0] & +40.8 & +6.2 & 14.6 & $-$14.0 & 17.0/3.0 & inconcl. \\
+\quad\emph{\roneeight{}, MATH-500} & & & & & & & & \\
+\quad W3-self (samp.) & 370 & +45.1 [+38.7, +52.0] & +34.3 & +9.0 & 1.0 & $-$9.4 & 11.4/2.0 & inflation \\
+\quad W3-self (greedy) & 366 & +54.3 [+46.9, +62.5] & +38.8 & +9.4 & 4.0 & $-$10.4 & 12.0/1.6 & inflation \\
+\bottomrule
+\end{tabular}
