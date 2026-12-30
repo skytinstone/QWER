@@ -1,0 +1,233 @@
+{
+ "model": "q4b",
+ "hf_id": "Qwen/Qwen3-4B-Thinking-2507",
+ "heldout": "configs/subsets/openr1_heldout_128.json",
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "max_tokens": 16384
+ },
+ "seed_offset": 100,
+ "target_tokens": 262144,
+ "n_reasoning_tokens": 272852,
+ "n_traces_used": 26,
+ "n_traces": 128,
+ "n_layers": 36,
+ "end_token_id": 151668,
+ "dtype": "float32",
+ "tf32": false,
+ "per_trace": [
+  {
+   "id": "openr1_heldout-93732",
+   "prompt_tokens": 73,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93731",
+   "prompt_tokens": 113,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16210,
+   "truncated": true,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93730",
+   "prompt_tokens": 91,
+   "gen_tokens": 12021,
+   "reasoning_tokens": 10741,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93729",
+   "prompt_tokens": 74,
+   "gen_tokens": 8993,
+   "reasoning_tokens": 8477,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93728",
+   "prompt_tokens": 74,
+   "gen_tokens": 2006,
+   "reasoning_tokens": 1608,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93727",
+   "prompt_tokens": 121,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93726",
+   "prompt_tokens": 111,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93725",
+   "prompt_tokens": 165,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93724",
+   "prompt_tokens": 44,
+   "gen_tokens": 3327,
+   "reasoning_tokens": 2776,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93723",
+   "prompt_tokens": 61,
+   "gen_tokens": 12008,
+   "reasoning_tokens": 11044,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93722",
+   "prompt_tokens": 86,
+   "gen_tokens": 2204,
+   "reasoning_tokens": 1694,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93721",
+   "prompt_tokens": 93,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93720",
+   "prompt_tokens": 65,
+   "gen_tokens": 11325,
+   "reasoning_tokens": 10322,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93719",
+   "prompt_tokens": 98,
+   "gen_tokens": 14643,
+   "reasoning_tokens": 13673,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93718",
+   "prompt_tokens": 144,
+   "gen_tokens": 1790,
+   "reasoning_tokens": 1115,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93717",
+   "prompt_tokens": 142,
+   "gen_tokens": 12193,
+   "reasoning_tokens": 10994,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93716",
+   "prompt_tokens": 106,
+   "gen_tokens": 12369,
+   "reasoning_tokens": 11492,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93715",
+   "prompt_tokens": 240,
+   "gen_tokens": 10272,
+   "reasoning_tokens": 9151,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93714",
+   "prompt_tokens": 119,
+   "gen_tokens": 8636,
+   "reasoning_tokens": 7506,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93713",
+   "prompt_tokens": 87,
+   "gen_tokens": 13483,
+   "reasoning_tokens": 12447,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93712",
+   "prompt_tokens": 83,
+   "gen_tokens": 12577,
+   "reasoning_tokens": 11575,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93711",
+   "prompt_tokens": 61,
+   "gen_tokens": 16384,
+   "reasoning_tokens": 16384,
+   "truncated": true,
+   "has_end": false
+  },
+  {
+   "id": "openr1_heldout-93710",
+   "prompt_tokens": 148,
+   "gen_tokens": 2788,
+   "reasoning_tokens": 2130,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93709",
+   "prompt_tokens": 77,
+   "gen_tokens": 6607,
+   "reasoning_tokens": 5998,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93708",
+   "prompt_tokens": 374,
+   "gen_tokens": 14722,
+   "reasoning_tokens": 13714,
+   "truncated": false,
+   "has_end": true
+  },
+  {
+   "id": "openr1_heldout-93707",
+   "prompt_tokens": 94,
+   "gen_tokens": 12413,
+   "reasoning_tokens": 11881,
+   "truncated": false,
+   "has_end": true
+  }
+ ],
+ "git_commit": "redacted",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "minutes": 24.4
+}

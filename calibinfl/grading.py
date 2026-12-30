@@ -13,7 +13,15 @@ BENCHMARKS = {
     "amc23": ("math-ai/amc23", None, "test"),
     "gpqa_diamond": ("Idavidrein/gpqa", "gpqa_diamond", "train"),  # 접근 승인 필요(HF_TOKEN). 문제 원문은 저장하지 않는다
     "openr1_math": ("open-r1/OpenR1-Math-220k", "default", "train"),
+    "gsm8k": ("openai/gsm8k", "main", "test"),  # 답 = 해설 끝 "#### <수>" (gsm8k_answer)
 }
+
+
+def gsm8k_answer(solution):
+    """GSM8K 해설의 최종 답: 마지막 '####' 뒤, 천 단위 쉼표 제거."""
+    if "####" not in solution:
+        raise ValueError("GSM8K 해설에 '####' 가 없음")
+    return solution.rsplit("####", 1)[1].strip().replace(",", "")
 
 
 MC_LETTERS = "ABCD"
@@ -43,6 +51,13 @@ def load_problems(name, limit=None, seed=0, sources=None):
     ds = load_dataset(repo, conf, split=split)
     if name.startswith("gpqa"):
         out = _gpqa(ds, name)
+        if limit and limit < len(out):
+            import random
+
+            out = random.Random(seed).sample(out, limit)
+        return out
+    if name == "gsm8k":  # 'answer' 열이 해설 전체라 일반 경로를 쓰지 않는다. ID = 원래 행 번호
+        out = [{"id": f"gsm8k-{i}", "problem": r["question"], "answer": gsm8k_answer(r["answer"])} for i, r in enumerate(ds)]
         if limit and limit < len(out):
             import random
 

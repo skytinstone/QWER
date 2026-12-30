@@ -1,0 +1,21 @@
+{
+ "n": 252,
+ "n_identical": 252,
+ "max_abs_diff": 0.0,
+ "identical": true,
+ "differing": [],
+ "prefix": "q4b__w3__self_s2",
+ "windows": "/workspace/calibinfl/calib/q4b/openr1_s2/windows.pt",
+ "quant_done": {
+  "method": "gptq",
+  "bits": 3,
+  "group": 128,
+  "damp": 0.01,
+  "windows": "/workspace/calibinfl/calib/q4b/openr1_s2/windows.pt",
+  "cholesky_fallback": {}
+ },
+ "git_commit": "redacted",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.14.0+cu130",
+ "minutes": 10.1
+}

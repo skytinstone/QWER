@@ -229,3 +229,150 @@ def record_check(prefix, saved_spec):
         return {"record": str(cands[0]), "cholesky_match": None}
     return {"record": str(cands[0]),
             "cholesky_match": rec.get("cholesky_fallback", {}) == saved_spec.get("cholesky_fallback", {})}
+
+
+# ---------------------------------------------------------------- 메커니즘 측정 v2 (Deviation 5, 2026-12-28, 출력 생성 전 고정)
+# 같은 BF16 추적(위 load_traces, 64개, 16,384 토큰까지)을 teacher forcing 해서 응답 토큰 위치마다:
+#   H_b  — BF16 다음 토큰 엔트로피(nats). 구간: 낮음 < 0.1 ≤ 중간 < 1.0 ≤ 높음 (ENT_EDGES)
+#   KL(BF16‖Q) 를 구간별로 합산 → 높은 엔트로피 위치의 KL 몫 (Lotfi et al. 의 "불확실한 위치에 오차가 몰린다")
+#   경계 위치(직전 토큰에 줄바꿈이 있거나 . ? ! 로 끝남)에서 재검토 첫 토큰 집합 R(wait, hmm, hmmm, alternatively 로
+#   디코딩되는 토큰, 공백·대소문자 무시)에 주는 확률 질량 p_b(R), p_q(R) → Δlog 질량 (재검토로 가는 확률 이동)
+# 모든 합은 64개 추적의 응답 토큰 전체에서 모은다(토큰 가중). 결과: results/acl/probe2/<prefix>.json.
+ENT_EDGES = (0.1, 1.0)
+REFLECT_WORDS = ("wait", "hmm", "hmmm", "alternatively")
+MECH_PREFIXES = (   # 사전 고정 순서(중요한 것 먼저). MATH-500 samp 셀이 끝난 것만 잰다
+    "q4b__w3__self", "q4b__w3__wiki", "q4b__w3__r1trace", "q4b__w3__wikithink", "q4b__w3__human", "q4b__w3__selfchat",
+    "q4b__a3__self", "q4b__a3__wiki", "q4b__w4__self", "q4b__w4__wiki",
+    "q4b__w3__mix25", "q4b__w3__mix50", "q4b__w3__mix75", "q4b__w3__rtn",
+    "r1q7__w3__self", "r1q7__w3__wiki", "q4h__w3__self", "q4h__w3__wiki",
+)
+
+
+def out_path_v2(prefix):
+    return ROOT / "results" / "acl" / "probe2" / f"{prefix}.json"
+
+
+def vocab_masks(tok):
+    """(재검토 첫 토큰 id 목록, 경계 토큰 bool 목록[vocab]). 토큰마다 한 번 디코딩한다."""
+    n = len(tok)
+    refl, bnd = [], [False] * n
+    for i in range(n):
+        s = tok.decode([i])
+        t = s.strip().lower()
+        if t in REFLECT_WORDS:
+            refl.append(i)
+        if "\n" in s or s.rstrip(" ").endswith((".", "?", "!")):
+            bnd[i] = True
+    return refl, bnd
+
+
+def token_metrics_v2(lb, lq, prev, refl, bnd):
+    """한 조각. lb, lq: [T, V] log-softmax(float32), prev: [T] 각 예측 위치의 직전(문맥 마지막) 토큰 id,
+    refl: [k] 재검토 토큰 id 텐서, bnd: [V] bool 텐서. 반환: 합계 dict (구간 = 낮음, 중간, 높음)."""
+    import torch
+
+    pb = lb.exp()
+    H = -(pb * lb).sum(-1)
+    kl = (pb * (lb - lq)).sum(-1)
+    b = torch.bucketize(H, torch.tensor(ENT_EDGES, device=H.device), right=True)   # 0, 1, 2
+    out = {"n": int(H.numel()), "n_bin": [int((b == k).sum()) for k in range(3)],
+           "kl_bin": [float(kl[b == k].sum()) for k in range(3)]}
+    is_b = bnd[prev]
+    hi = is_b & (b == 2)
+    if len(refl):
+        rb = pb[:, refl].sum(-1)
+        rq = lq.exp()[:, refl].sum(-1)
+    else:
+        rb = rq = torch.zeros_like(H)
+    out.update({"n_bnd": int(is_b.sum()), "refl_b_bnd": float(rb[is_b].sum()), "refl_q_bnd": float(rq[is_b].sum()),
+                "n_bnd_hi": int(hi.sum()), "refl_b_bnd_hi": float(rb[hi].sum()), "refl_q_bnd_hi": float(rq[hi].sum())})
+    del pb, H, kl
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return out
+
+
+_SUM_KEYS = ("n", "n_bnd", "refl_b_bnd", "refl_q_bnd", "n_bnd_hi", "refl_b_bnd_hi", "refl_q_bnd_hi")
+
+
+def _add(acc, m):
+    for k in _SUM_KEYS:
+        acc[k] = acc.get(k, 0) + m[k]
+    for k in ("n_bin", "kl_bin"):
+        acc[k] = [x + y for x, y in zip(acc.get(k, [0, 0, 0]), m[k])]
+    return acc
+
+
+def trace_metrics_v2(mb, mq, ids, start, refl, bnd):
+    import torch
+
+    hb, hq = _hidden(mb, ids), _hidden(mq, ids)
+    tgt_all = ids[start:]
+    acc = {}
+    for s in range(0, len(tgt_all), CHUNK):
+        e = min(s + CHUNK, len(tgt_all))
+        pos = torch.arange(start - 1 + s, start - 1 + e, device=ids.device)
+        _add(acc, token_metrics_v2(_logp(mb, hb[pos]), _logp(mq, hq[pos]), ids[pos], refl, bnd))
+    del hb, hq
+    return acc
+
+
+def aggregate_v2(acc):
+    """토큰 가중 설정 수준 값. 질량이 0 이면 로그 비는 None."""
+    def ratio(q, b):
+        return math.log(q / b) if q > 0 and b > 0 else None
+
+    kl_tot = sum(acc["kl_bin"])
+    n = max(acc["n"], 1)
+    return {"kl": kl_tot / n, "kl_share_high": acc["kl_bin"][2] / kl_tot if kl_tot > 0 else None,
+            "kl_share_mid": acc["kl_bin"][1] / kl_tot if kl_tot > 0 else None,
+            "frac_pos_high": acc["n_bin"][2] / n, "frac_pos_mid": acc["n_bin"][1] / n,
+            "kl_mean_by_bin": [k / c if c else None for k, c in zip(acc["kl_bin"], acc["n_bin"])],
+            "refl_b": acc["refl_b_bnd"] / acc["n_bnd"] if acc["n_bnd"] else None,
+            "refl_q": acc["refl_q_bnd"] / acc["n_bnd"] if acc["n_bnd"] else None,
+            "d_log_refl": ratio(acc["refl_q_bnd"], acc["refl_b_bnd"]),
+            "d_log_refl_hi": ratio(acc["refl_q_bnd_hi"], acc["refl_b_bnd_hi"]),
+            "n_tokens": acc["n"], "n_bnd": acc["n_bnd"], "n_bnd_hi": acc["n_bnd_hi"]}
+
+
+def run_v2(prefix, model_path, n=N_TRACES, max_len=MAX_LEN, log=print, extra=None):
+    """메커니즘 측정 v2 하나 → results/acl/probe2/<prefix>.json."""
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    model = prefix.split("__")[0]
+    hf_id = axes()["models"][model]["hf_id"]
+    t0 = time.time()
+    tok = AutoTokenizer.from_pretrained(hf_id)
+    refl_ids, bnd_list = vocab_masks(tok)
+    kw = dict(torch_dtype=torch.bfloat16, device_map="cuda", attn_implementation="sdpa")
+    mb = AutoModelForCausalLM.from_pretrained(hf_id, **kw).eval()
+    mq = AutoModelForCausalLM.from_pretrained(model_path, **kw).eval()
+    dev = next(mb.parameters()).device
+    V = mb.lm_head.out_features
+    bnd = torch.zeros(V, dtype=torch.bool, device=dev)
+    bnd[:len(bnd_list)] = torch.tensor(bnd_list[:V], device=dev)
+    refl = torch.tensor([i for i in refl_ids if i < V], dtype=torch.long, device=dev)
+    acc = {}
+    for i, (pid, problem, text) in enumerate(load_traces(model, n)):
+        p_ids = prompts.prompt_ids(model, problem, tok)
+        r_ids = tok(text, add_special_tokens=False)["input_ids"]
+        ids = torch.tensor((p_ids + r_ids)[:max_len], device=dev)
+        _add(acc, trace_metrics_v2(mb, mq, ids, len(p_ids), refl, bnd))
+        if (i + 1) % 16 == 0:
+            log(f"[probe2] {prefix} trace {i + 1}/{n} ({(time.time() - t0) / 60:.1f}분)")
+    res = {"prefix": prefix, "model": model, "hf_id": hf_id, "model_path": str(model_path), "version": 2,
+           "trace_source": trace_cell(model).id, "n_traces": n, "max_len": max_len, "ent_edges": list(ENT_EDGES),
+           "reflect_tokens": [tok.decode([i]) for i in refl_ids], "agg": aggregate_v2(acc), "sums": acc,
+           "git_commit": _git_commit(), "gpu": torch.cuda.get_device_name(0),
+           "minutes": round((time.time() - t0) / 60, 1), **(extra or {})}
+    p = out_path_v2(prefix)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(res, indent=1))
+    tmp.rename(p)
+    del mb, mq
+    torch.cuda.empty_cache()
+    a = res["agg"]
+    log(f"[probe2] {prefix}: KL {a['kl']:.4f}, 높은 엔트로피 몫 {a['kl_share_high']}, Δlog 재검토 {a['d_log_refl']} → {p}")
+    return res

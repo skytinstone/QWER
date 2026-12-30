@@ -62,3 +62,83 @@ def run(models=None, log=print):
         done += 1
         log(f"[textfeat] {cell_id}: {len(recs)} 샘플 → {out}")
     return done
+
+
+# ---------------------------------------------------------------- 첫 정답 후보 위치 (Deviation 5, 2026-12-28, 출력 생성 전 고정)
+# 추론 구간의 답 후보(scoring.reasoning_candidates 와 같은 규칙: \boxed{}/\fbox{} 와 "answer is X")를 등장 순서로 보고,
+# 정답(calibinfl.grading.is_correct)인 첫 후보가 끝나는 글자 위치를 남긴다. 없으면 None.
+# 대상: MATH-500 셀(텍스트가 있는 것). 결과: results/acl/textstats2/<model>/<cell>.jsonl
+#   (problem_id, sample_idx, think_chars, first_correct_end; 정답 여부는 결과 jsonl 과 맞춘다). 분석은 analysis/acl_dev5.py (정답 샘플에서
+#   첫 정답 뒤 추론 글자 비율과, BF16 대비 늘어난 추론 길이 중 첫 정답 뒤에서 늘어난 몫).
+def candidate_spans(reasoning):
+    """[(끝 위치, 후보 문자열)] 등장 순서. scoring 의 \\boxed·answer is 추출과 같은 정규식."""
+    from .scoring import _ANSWER_IS, _BOX, _brace
+
+    out = []
+    for m in _BOX.finditer(reasoning):
+        i = m.end()
+        while i < len(reasoning) and reasoning[i] == " ":
+            i += 1
+        if i < len(reasoning) and reasoning[i] == "{":
+            body = _brace(reasoning, i)
+            if body is not None:
+                out.append((i + len(body) + 2, body))
+    for m in _ANSWER_IS.finditer(reasoning):
+        s = m.group(1).strip()
+        if s.startswith("$") and s.endswith("$"):
+            s = s.strip("$")
+        elif s.startswith("\\(") and s.endswith("\\)"):
+            s = s[2:-2]
+        s = s.strip().rstrip(".").strip()
+        if s:
+            out.append((m.end(), s))
+    return sorted(out, key=lambda x: x[0])
+
+
+def first_correct_end(text, gold, is_correct=None):
+    """추론 구간에서 정답인 첫 후보의 끝 글자 위치. 없으면 None."""
+    if is_correct is None:
+        from ..grading import is_correct
+    i = text.find(THINK_END)
+    think = text if i < 0 else text[:i]
+    for end, cand in candidate_spans(think):
+        try:
+            if is_correct(cand, gold):
+                return end
+        except Exception:  # noqa: BLE001  (math-verify 파싱 실패는 오답 후보로)
+            continue
+    return None
+
+
+def out_path_v2(model, cell_id):
+    return ROOT / "results" / "acl" / "textstats2" / model / f"{cell_id}.jsonl"
+
+
+def run_v2(models=None, log=print, gold=None):
+    """MATH-500 samp 텍스트 파일(기본 q4b 만; 분석이 쓰는 범위)마다 첫 정답 후보 위치 파일을 만든다.
+    줄 수가 같으면 건너뛴다. 반환: 처리한 셀 수."""
+    root, done = text_root(), 0
+    files = [f for m in (models or ("q4b",)) for f in sorted(root.glob(f"{m}/*__samp__math500.jsonl"))]
+    for f in files:
+        model, cell_id = f.parent.name, f.stem
+        recs = [r for r in store.read(f) if "text" in r]
+        out = out_path_v2(model, cell_id)
+        if out.exists() and sum(1 for _ in open(out, encoding="utf-8")) == len(recs):
+            continue
+        if gold is None:
+            from . import data
+
+            gold = {p["id"]: p["answer"] for p in data.load_benchmark("math500")}
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(f".{os.getpid()}.tmp")   # 두 Pod 가 함께 돌아도 임시 파일이 겹치지 않게
+        with open(tmp, "w", encoding="utf-8") as g:
+            for r in recs:
+                t = r["text"]
+                i = t.find(THINK_END)
+                g.write(json.dumps({"problem_id": r["problem_id"], "sample_idx": r["sample_idx"],
+                                    "think_chars": len(t if i < 0 else t[:i]),
+                                    "first_correct_end": first_correct_end(t, gold[r["problem_id"]])}) + "\n")
+        tmp.rename(out)
+        done += 1
+        log(f"[textfeat2] {cell_id}: {len(recs)} 샘플 → {out}")
+    return done

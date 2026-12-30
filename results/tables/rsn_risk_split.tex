@@ -1,0 +1,17 @@
+% derived from risk_split.tex by analysis/acl_rs_names.py: model names only, numbers unchanged
+\begin{tabular}{lrrrr}
+\toprule
+Model & $\alpha$ & Selected & Held-out risk $>\alpha$ (\%) & Mean held-out risk (\%) \\
+\midrule
+\qwen{} & 0.05 & 867/1000 & 0.0 & 2.7 \\
+\qwen{} & 0.10 & 1000/1000 & 0.0 & 2.6 \\
+\rone{} & 0.05 & 741/1000 & 12.4 & 3.0 \\
+\rone{} & 0.10 & 1000/1000 & 0.0 & 4.0 \\
+Qwen3-4B-H & 0.05 & 648/1000 & 0.0 & 2.9 \\
+Qwen3-4B-H & 0.10 & 1000/1000 & 0.0 & 2.5 \\
+\ronesmall{} & 0.05 & 0/1000 & -- & -- \\
+\ronesmall{} & 0.10 & 0/1000 & -- & -- \\
+\roneeight{} & 0.05 & 0/1000 & -- & -- \\
+\roneeight{} & 0.10 & 2/1000 & 100.0 & 15.8 \\
+\bottomrule
+\end{tabular}

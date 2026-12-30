@@ -1,0 +1,95 @@
+{
+ "model": "r1l8",
+ "cell_settings": "r1l8__bf16__none__samp__math500",
+ "n": 10,
+ "format_errors": 0,
+ "format_error_rate": 0.0,
+ "truncated": 0,
+ "max_rate": 0.05,
+ "passed": true,
+ "vllm_version": "0.33.0",
+ "gpu_name": "NVIDIA A100-SXM4-80GB",
+ "git_commit": "redacted",
+ "rows": [
+  {
+   "problem_id": "math500-test/algebra/1349.json",
+   "n_gen_tokens": 3097,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/algebra/2036.json",
+   "n_gen_tokens": 1272,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/algebra/2584.json",
+   "n_gen_tokens": 1722,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/intermediate_algebra/1994.json",
+   "n_gen_tokens": 2043,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/number_theory/515.json",
+   "n_gen_tokens": 2882,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/number_theory/572.json",
+   "n_gen_tokens": 1424,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/prealgebra/1139.json",
+   "n_gen_tokens": 10657,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/prealgebra/1622.json",
+   "n_gen_tokens": 1419,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/precalculus/807.json",
+   "n_gen_tokens": 1070,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  },
+  {
+   "problem_id": "math500-test/precalculus/927.json",
+   "n_gen_tokens": 2449,
+   "truncated": false,
+   "has_think_end": true,
+   "has_boxed": true,
+   "format_error": false
+  }
+ ]
+}

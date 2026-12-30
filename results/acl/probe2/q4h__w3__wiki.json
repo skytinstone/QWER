@@ -1,0 +1,71 @@
+{
+ "prefix": "q4h__w3__wiki",
+ "model": "q4h",
+ "hf_id": "Qwen/Qwen3-4B",
+ "model_path": "/workspace/calibinfl/models/q4h__w3__wiki",
+ "version": 2,
+ "trace_source": "q4h__bf16__none__samp__math500",
+ "n_traces": 64,
+ "max_len": 16384,
+ "ent_edges": [
+  0.1,
+  1.0
+ ],
+ "reflect_tokens": [
+  " wait",
+  "wait",
+  " Wait",
+  "Wait",
+  " Alternatively",
+  "\twait",
+  " WAIT",
+  " alternatively",
+  "WAIT",
+  "Hmm",
+  " hmm",
+  " Hmm",
+  "Alternatively"
+ ],
+ "agg": {
+  "kl": 0.28558036580609697,
+  "kl_share_high": 0.261733690524271,
+  "kl_share_mid": 0.5580082862594754,
+  "frac_pos_high": 0.0820535309239377,
+  "frac_pos_mid": 0.2803659458642069,
+  "kl_mean_by_bin": [
+   0.0807398443576302,
+   0.5683864708376432,
+   0.9109419453623442
+  ],
+  "refl_b": 0.08514601633321964,
+  "refl_q": 0.12664563886334104,
+  "d_log_refl": 0.3970253193912108,
+  "d_log_refl_hi": 0.3486306795950363,
+  "n_tokens": 330650,
+  "n_bnd": 21686,
+  "n_bnd_hi": 5285
+ },
+ "sums": {
+  "n": 330650,
+  "n_bnd": 21686,
+  "refl_b_bnd": 1846.476510202201,
+  "refl_q_bnd": 2746.437324390414,
+  "n_bnd_hi": 5285,
+  "refl_b_bnd_hi": 526.3668358727357,
+  "refl_q_bnd_hi": 745.9279813960518,
+  "n_bin": [
+   210816,
+   92703,
+   27131
+  ],
+  "kl_bin": [
+   17021.251028098166,
+   52691.13100606203,
+   24714.76591962576
+  ]
+ },
+ "git_commit": "redacted",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "minutes": 1.3,
+ "requantized": true
+}

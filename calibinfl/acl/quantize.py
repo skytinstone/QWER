@@ -23,6 +23,8 @@ def spec(cell):
         return None
     s = {"prefix": cell.prefix, "hf_id": cell.hf_id(), "method": q["method"], "bits": q["bits"],
          "group": ax["group"][q["bits"]], "damp": ax["ptq"]["damp"], "mb": ax["ptq"]["mb"], "windows": None, "weights": None}
+    if q.get("clip"):   # Deviation 5 (2026-12-28): AWQ 클리핑 탐색. 키가 없으면(기존 설정) QUANT_DONE 비교에서도 빠진다
+        s["clip"] = True
     if q.get("windows"):
         s["windows"] = str(ROOT / q["windows"])
     elif q.get("source"):
@@ -44,8 +46,8 @@ def is_done(cell):
     if not done.exists():
         return False
     saved = json.loads(done.read_text())
-    keys = ("method", "bits", "group", "damp", "hf_id")
-    if any(saved.get(k) != s[k] for k in keys):
+    keys = ("method", "bits", "group", "damp", "hf_id", "clip")
+    if any(saved.get(k) != s.get(k) for k in keys):
         raise RuntimeError(f"{done}: 저장된 설정 {({k: saved.get(k) for k in keys})} 이 현재 설정과 다름 → 확인 후 폴더를 지우고 다시")
     return True
 
@@ -112,13 +114,20 @@ def ensure(cell, log=print):
     windows = torch.load(s["windows"]).long() if s["windows"] else None
     weights = torch.load(s["weights"]).float() if s["weights"] else None
     errors = quantize_model(model, s["method"], s["bits"], s["group"], windows=windows, weights=weights, ckpt_dir=ck,
-                            damp=s["damp"], mb=s["mb"],
+                            damp=s["damp"], mb=s["mb"], awq_clip=bool(s.get("clip")),
                             progress=lambda j, n, dt: log(f"[quant] {cell.prefix} 층 {j}/{n} ({dt / 60:.1f}분)"))
     # float32 Cholesky 가 실패해 float64·damp 상향으로 계산한 층 (calibinfl.quant.hessian_inverse). 없으면 빈 dict.
     s["cholesky_fallback"] = {f"{i}.{k[:-len('.chol_damp')]}": v for i, e in enumerate(errors)
                               for k, v in e.items() if k.endswith(".chol_damp")}
+    alphas = {f"{i}.{k[:-len('.awq_alpha')]}": v for i, e in enumerate(errors) for k, v in e.items() if k.endswith(".awq_alpha")}
+    if alphas:   # AWQ: 층별로 고른 스케일 지수 (재현·점검용)
+        s["awq_alpha"] = alphas
     if s["cholesky_fallback"]:
         log(f"[quant] {cell.prefix}: Cholesky 대체 계산 {len(s['cholesky_fallback'])}개 층 {s['cholesky_fallback']}")
+    fp64 = [i for i, e in enumerate(errors) if e.get("hess_fp64")]
+    if fp64:   # 2026-12-29: float32 Hessian 에서 Cholesky 가 끝내 실패해 Hessian 을 float64 로 다시 모은 층 (없으면 키 없음)
+        s["hessian_fp64"] = fp64
+        log(f"[quant] {cell.prefix}: Hessian float64 재수집 {len(fp64)}개 층 {fp64}")
     tmp = out.with_name(out.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     model.save_pretrained(tmp, safe_serialization=True)

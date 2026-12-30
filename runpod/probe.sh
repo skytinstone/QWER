@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 사후 분석 (docs/decision_log.md 2026-12-20): 텍스트 특징(T, CPU) → 예측 측정(M, GPU)을 tmux 세션 probe 에서 돈다.
+# Deviation 5 (2026-12-28): 첫 정답 후보 위치(textfeat2, CPU)와 메커니즘 측정 v2(probe2, GPU)를 이어서 돈다.
 #   bash runpod/probe.sh            # 끝나면 결과 push 후 그대로 둔다
 #   bash runpod/probe.sh --stop     # 끝나면 결과 push 후 이 Pod 를 정지 (runpodctl)
 #   tmux attach -t probe            # 진행 보기, 로그 $ACL_WORK/logs/probe.log
@@ -23,6 +24,7 @@ git pull -q --rebase --autostash origin "$ACL_BRANCH" || true
 echo "[probe] $(date '+%F %T') 시작 commit=$(git rev-parse --short HEAD)"
 
 python scripts/run_acl.py textfeat
+python scripts/run_acl.py textfeat2 || echo "[probe] textfeat2 실패 (계속)"   # Deviation 5: 첫 정답 후보 위치
 bash runpod/sync.sh "textstats" || true
 
 mapfile -t TARGETS < <(python scripts/run_acl.py probe-list)
@@ -38,6 +40,20 @@ for P in "${TARGETS[@]}"; do
 done
 echo "[probe] $(date '+%F %T') 완료: 실패 $fail"
 bash runpod/sync.sh "probe 완료" || true
+
+# Deviation 5 (2026-12-28): 메커니즘 측정 v2 (사전 고정 순서 probe.MECH_PREFIXES; 다른 Pod 와 lock 으로 나눠 잰다)
+mapfile -t TARGETS2 < <(python scripts/run_acl.py probe2-list)
+echo "[probe2] 대상 ${#TARGETS2[@]}개: ${TARGETS2[*]:-없음}"
+for P in "${TARGETS2[@]}"; do
+  echo "[probe2] $(date '+%F %T') ▶ $P"
+  if python scripts/run_acl.py probe2 "$P" --cleanup; then
+    bash runpod/sync.sh "probe2 $P" || true
+  else
+    echo "[probe2] 실패: $P (다음 설정으로 계속)"; fail=$((fail + 1))
+  fi
+done
+echo "[probe2] $(date '+%F %T') 완료: 누적 실패 $fail"
+bash runpod/sync.sh "probe2 완료" || true
 
 if [ "$STOP" = "--stop" ]; then
   if command -v runpodctl >/dev/null 2>&1 && [ -n "${RUNPOD_POD_ID:-}" ]; then
